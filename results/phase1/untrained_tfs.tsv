@@ -3,7 +3,6 @@ fold	heldout_lineage	tf
 1	B cells	KLF8
 1	B cells	MYBL2
 1	B cells	PAX5
-1	B cells	ZFP3
 1	B cells	ZXDB
 2	Monocytes	EGR2
 2	Monocytes	EGR3
@@ -15,7 +14,9 @@ fold	heldout_lineage	tf
 2	Monocytes	MITF
 2	Monocytes	OLIG1
 2	Monocytes	PPARG
+2	Monocytes	VDR
 2	Monocytes	VENTX
+2	Monocytes	ZNF20
 2	Monocytes	ZNF768
 2	Monocytes	ZNF784
-3	ILC	ZXDB
+3	ILC	BNC2

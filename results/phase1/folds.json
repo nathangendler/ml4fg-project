@@ -20,11 +20,21 @@
     "Naive B cells"
    ],
    "cells": {
-    "train": 7794,
-    "val": 974,
-    "test": 1729
+    "train": 7774,
+    "val": 972,
+    "test": 1727
    },
    "heldout_cells": 755,
+   "excluded_predicted_heldout_class": 24,
+   "excluded_by_cell_type": {
+    "CD8a/a": 1,
+    "Classical monocytes": 2,
+    "MAIT cells": 1,
+    "Tcm/Naive helper T cells": 16,
+    "Tem/Effector helper T cells": 2,
+    "Tem/Temra cytotoxic T cells": 1,
+    "Tem/Trm cytotoxic T cells": 1
+   },
    "metacells": {
     "train": 260,
     "val": 31,
@@ -54,14 +64,14 @@
     }
    },
    "metacell_size": {
-    "min": 1,
+    "min": 2,
     "median": 30.0,
-    "p90": 42.0,
-    "max": 57
+    "p90": 43.400000000000034,
+    "max": 64
    },
-   "training_cells_in_metacells": 7771,
-   "pca_explained_variance_ratio_sum": 0.4225042462348938,
-   "untrained_tfs": 6
+   "training_cells_in_metacells": 7751,
+   "pca_explained_variance_ratio_sum": 0.427163302898407,
+   "untrained_tfs": 5
   },
   "2": {
    "fold": 2,
@@ -71,20 +81,31 @@
     "Non-classical monocytes"
    ],
    "cells": {
-    "train": 5790,
-    "val": 725,
-    "test": 3982
+    "train": 5754,
+    "val": 722,
+    "test": 3979
    },
    "heldout_cells": 3257,
+   "excluded_predicted_heldout_class": 42,
+   "excluded_by_cell_type": {
+    "CD16- NK cells": 1,
+    "CD8a/a": 1,
+    "DC2": 29,
+    "HSC/MPP": 1,
+    "Regulatory T cells": 1,
+    "Tcm/Naive helper T cells": 4,
+    "Tem/Effector helper T cells": 4,
+    "Tem/Trm cytotoxic T cells": 1
+   },
    "metacells": {
-    "train": 192,
+    "train": 191,
     "val": 23,
     "test": 131
    },
    "heldout_metacells": 108,
    "dropped_types": {
     "train": {
-     "CD16- NK cells": 12,
+     "CD16- NK cells": 11,
      "Plasma cells": 11
     },
     "val": {
@@ -107,14 +128,14 @@
     }
    },
    "metacell_size": {
-    "min": 3,
-    "median": 30.0,
-    "p90": 43.0,
-    "max": 62
+    "min": 1,
+    "median": 31.0,
+    "p90": 44.0,
+    "max": 70
    },
-   "training_cells_in_metacells": 5767,
-   "pca_explained_variance_ratio_sum": 0.35061269998550415,
-   "untrained_tfs": 13
+   "training_cells_in_metacells": 5732,
+   "pca_explained_variance_ratio_sum": 0.3497276306152344,
+   "untrained_tfs": 15
   },
   "3": {
    "fold": 3,
@@ -124,19 +145,31 @@
     "CD16- NK cells"
    ],
    "cells": {
-    "train": 8085,
-    "val": 1010,
-    "test": 1402
+    "train": 8014,
+    "val": 1003,
+    "test": 1395
    },
    "heldout_cells": 392,
+   "excluded_predicted_heldout_class": 85,
+   "excluded_by_cell_type": {
+    "CD8a/a": 4,
+    "Classical monocytes": 1,
+    "HSC/MPP": 1,
+    "Regulatory T cells": 7,
+    "Tcm/Naive helper T cells": 11,
+    "Tem/Effector helper T cells": 2,
+    "Tem/Temra cytotoxic T cells": 53,
+    "Tem/Trm cytotoxic T cells": 6
+   },
    "metacells": {
-    "train": 269,
+    "train": 265,
     "val": 32,
     "test": 46
    },
    "heldout_metacells": 14,
    "dropped_types": {
     "train": {
+     "CD8a/a": 14,
      "Plasma cells": 11
     },
     "val": {
@@ -159,11 +192,11 @@
    "metacell_size": {
     "min": 1,
     "median": 30.0,
-    "p90": 43.0,
-    "max": 71
+    "p90": 42.0,
+    "max": 65
    },
-   "training_cells_in_metacells": 8074,
-   "pca_explained_variance_ratio_sum": 0.4403548538684845,
+   "training_cells_in_metacells": 7989,
+   "pca_explained_variance_ratio_sum": 0.44317662715911865,
    "untrained_tfs": 1
   }
  }

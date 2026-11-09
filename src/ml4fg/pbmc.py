@@ -71,3 +71,9 @@ def scrublet_calls(counts, expected_doublet_rate: float, threshold: float, seed:
 def parse_peaks(names) -> pd.DataFrame:
     co = pd.Series(names).str.extract(r"^([^:]+):(\d+)-(\d+)$")
     return pd.DataFrame({"peak": list(names), "chrom": co[0].values, "start": co[1].astype(int).values, "end": co[2].astype(int).values})
+
+
+def coarse_map(hierarchy_xlsx: Path) -> pd.Series:
+    """CellTypist's Immune_All_Low -> Immune_All_High label hierarchy (Pan Immune CellTypist v2)."""
+    h = pd.read_excel(hierarchy_xlsx)
+    return h.set_index("Low-hierarchy cell types")["High-hierarchy cell types"]

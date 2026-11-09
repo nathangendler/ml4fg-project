@@ -13,24 +13,29 @@ TF_LIST = RESULTS / "tf_list_pbmc.tsv"
 
 
 def test_tf_rule_on_hand_built_data():
-    X = np.zeros((100, 4))
+    X = np.zeros((100, 5))
     X[:5, 0] = 1
     X[:1, 1] = 3
     X[:50, 2] = 2
     X[:50, 3] = 1
-    rna = ad.AnnData(X=sp.csr_matrix(X), var=pd.DataFrame(index=["SPI1", "RARE", "NOMOTIF", "RXRA"]))
+    X[:10, 4] = 1
+    rna = ad.AnnData(X=sp.csr_matrix(X), var=pd.DataFrame(index=["SPI1", "RARE", "NOMOTIF", "RXRA", "JUN"]))
     motifs = pd.DataFrame(
         [
             {"tf": "SPI1", "matrix_id": "MA0080.7", "dimer": False},
             {"tf": "RARE", "matrix_id": "MA9999.1", "dimer": False},
             {"tf": "RXRA", "matrix_id": "MA0159.2", "dimer": True},
             {"tf": "RARA", "matrix_id": "MA0159.2", "dimer": True},
+            {"tf": "JUN", "matrix_id": "MA0488.2", "dimer": False},
+            {"tf": "FOS", "matrix_id": "MA0099.4", "dimer": True},
+            {"tf": "JUN", "matrix_id": "MA0099.4", "dimer": True},
         ]
     )
-    table = tf_table(rna, {"SPI1", "RARE", "NOMOTIF", "RXRA", "RARA"}, motifs, min_detection=0.02)
-    assert table["gene"].tolist() == ["RXRA", "SPI1"]
-    assert table["dimer_only"].tolist() == [True, False]
-    assert table["detection"].tolist() == pytest.approx([0.5, 0.05])
+    table = tf_table(rna, {"SPI1", "RARE", "NOMOTIF", "RXRA", "RARA", "JUN", "FOS"}, motifs, min_detection=0.02)
+    assert table["gene"].tolist() == ["JUN", "RXRA", "SPI1"]
+    assert table["dimer_only"].tolist() == [False, True, False]
+    assert table["matrices"].tolist() == ["MA0099.4,MA0488.2", "MA0159.2", "MA0080.7"]
+    assert table["detection"].tolist() == pytest.approx([0.1, 0.5, 0.05])
 
 
 @pytest.mark.skipif(not TF_LIST.exists(), reason="run scripts/pbmc_tfs.py")

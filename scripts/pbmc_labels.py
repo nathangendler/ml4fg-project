@@ -8,20 +8,22 @@ import pandas as pd
 import scanpy as sc
 from celltypist import models
 
-from ml4fg.manifest import sha256
+from ml4fg.manifest import verified
 from ml4fg.paths import PROCESSED, RESULTS
-from ml4fg.pbmc import HELDOUT_LINEAGES, LABEL_MARKERS, MIN_LABEL_CELLS, lognorm
+from ml4fg.pbmc import HELDOUT_LINEAGES, LABEL_MARKERS, MIN_LABEL_CELLS, coarse_map, lognorm
 
-LOW, HIGH = "Immune_All_Low.pkl", "Immune_All_High.pkl"
+LOW = str(verified("data/raw/Immune_All_Low.pkl"))
+HIGH = str(verified("data/raw/Immune_All_High.pkl"))
+COARSE = coarse_map(verified("data/raw/celltypist_immune_hierarchy.xlsx"))
 
 rna = ad.read_h5ad(PROCESSED / "rna_retained.h5ad")
 lg = lognorm(rna)
 
-models.download_models(model=[LOW, HIGH])
 info = {}
-for name in (LOW, HIGH):
-    m = models.Model.load(name)
-    info[name] = {"version": m.description["version"], "date": m.description["date"], "sha256": sha256(models.get_model_path(name))}
+for path in (LOW, HIGH):
+    m = models.Model.load(path)
+    assert set(m.cell_types) <= set(COARSE.index if path == LOW else COARSE.values)
+    info[path.rsplit("/", 1)[-1]] = {"version": m.description["version"], "date": m.description["date"]}
 
 low = celltypist.annotate(ad.AnnData(X=lg.X.copy(), obs=pd.DataFrame(index=lg.obs_names), var=pd.DataFrame(index=lg.var_names)), model=LOW, majority_voting=True)
 over = low.predicted_labels["over_clustering"].astype(str).values
@@ -31,12 +33,13 @@ high = celltypist.annotate(
 )
 fine = low.predicted_labels["majority_voting"].astype(str).values
 high_cell = high.predicted_labels["majority_voting"].astype(str).values
-coarse_of = pd.crosstab(fine, high_cell).idxmax(axis=1)
-coarse = coarse_of.loc[fine].values
+low_cell = low.predicted_labels["predicted_labels"].astype(str).values
+coarse = COARSE.loc[fine].values
 
 rna.obs["cell_type"] = pd.Categorical(fine)
 rna.obs["coarse_type"] = pd.Categorical(coarse)
-rna.obs["low_predicted"] = low.predicted_labels["predicted_labels"].astype(str).values
+rna.obs["low_predicted"] = low_cell
+rna.obs["low_predicted_coarse"] = COARSE.loc[low_cell].values
 rna.obs["high_majority"] = high_cell
 rna.obs["over_clustering"] = over
 
@@ -67,7 +70,7 @@ summary = {
     "fine_labels": int(rna.obs.cell_type.nunique()),
     "coarse_labels": int(rna.obs.coarse_type.nunique()),
     "over_clusters": int(len(set(over))),
-    "fine_to_coarse_agreement": float((coarse == high_cell).mean()),
+    "coarse_agrees_with_high_majority_vote": float((coarse == high_cell).mean()),
     "heldout_lineage_cells": {k: int(coarse_counts.get(k, 0)) for k in HELDOUT_LINEAGES},
     "plasma_cells": int((rna.obs.cell_type == "Plasma cells").sum()),
     "marker_peak_label": {g: means[g].idxmax() for g in LABEL_MARKERS},

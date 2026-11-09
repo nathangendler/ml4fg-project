@@ -30,6 +30,7 @@ rna_total = np.asarray(counts.sum(1)).ravel()
 lg = lognorm(rna)
 cell_type = rna.obs["cell_type"].astype(str).values
 coarse = rna.obs["coarse_type"].astype(str).values
+predicted_coarse = rna.obs["low_predicted_coarse"].astype(str).values
 
 summary = {
     "regions": {s: int(n) for s, n in regions["split"].value_counts().sort_index().items()},
@@ -39,7 +40,8 @@ summary = {
 untrained_rows = []
 for k, lineage in F.FOLDS.items():
     heldout = coarse == lineage
-    split = F.split_cells(cell_type, heldout)
+    excluded = (predicted_coarse == lineage) & ~heldout
+    split = F.split_cells(cell_type, heldout, excluded)
     train = split == "train"
 
     hvg = sc.pp.highly_variable_genes(lg[train].copy(), n_top_genes=2000, inplace=False)["highly_variable"].values
@@ -61,7 +63,10 @@ for k, lineage in F.FOLDS.items():
         obs=mc_obs,
         var=pd.DataFrame(index=regions["peak"].values),
         obsm={"tf_counts": (M @ tf_counts).toarray().astype(np.float32), "X_pca": (sp.diags(1 / n_cells) @ M @ pcs).astype(np.float32)},
-        uns={"tfs": tfs, "fold": k, "heldout_lineage": lineage},
+        uns={
+            "tfs": tfs, "fold": k, "heldout_lineage": lineage,
+            "pca": {"hvg": lg.var_names[hvg].tolist(), "mean": pca.mean_, "components": pca.components_},
+        },
     )
 
     train_members = (labels >= 0) & train
@@ -72,13 +77,15 @@ for k, lineage in F.FOLDS.items():
         {"cell_type": cell_type, "coarse_type": coarse, "split": split, "heldout": heldout, "metacell": [f"mc{i}" if i >= 0 else "" for i in labels]},
         index=rna.obs_names,
     )
-    dropped = groups[labels < 0].groupby(["split", "cell_type"]).size()
+    dropped = groups[(labels < 0) & ~excluded].groupby(["split", "cell_type"]).size()
     info = {
         "fold": k,
         "heldout_lineage": lineage,
         "heldout_fine_types": sorted(set(cell_type[heldout])),
         "cells": {s: int((split == s).sum()) for s in ["train", "val", "test"]},
         "heldout_cells": int(heldout.sum()),
+        "excluded_predicted_heldout_class": int(excluded.sum()),
+        "excluded_by_cell_type": {t: int(n) for t, n in pd.Series(cell_type[excluded]).value_counts().sort_index().items()},
         "metacells": {s: int((mc_obs.split == s).sum()) for s in ["train", "val", "test"]},
         "heldout_metacells": int(mc_obs.heldout.sum()),
         "dropped_types": {s: {t: int(n) for (sp_, t), n in dropped.items() if sp_ == s} for s in ["train", "val", "test"]},

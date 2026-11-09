@@ -57,3 +57,24 @@ def test_sequence_counts_recorded():
         assert s["regions_out"] + s["regions_dropped_chrom_end"] == s["regions_in"]
         assert (np.diff(f["atac_index"][:]) > 0).all()
     assert 0 <= s["n_base_fraction"] < 0.01
+
+
+@pytest.mark.skipif(not SEQS.exists(), reason="run scripts/pbmc_sequences.py")
+def test_rows_align_with_atac_and_hg38():
+    import anndata as ad
+    import pyfaidx
+
+    from ml4fg.paths import RAW
+
+    atac = ad.read_h5ad(PROCESSED / "atac.h5ad", backed="r")
+    fasta = pyfaidx.Fasta(str(RAW / "hg38.fa"), as_raw=True)
+    with h5py.File(SEQS, "r") as f:
+        peak = f["peak"][:].astype(str)
+        chrom = f["chrom"][:].astype(str)
+        wstart, wend, atac_index = f["wstart"][:], f["wend"][:], f["atac_index"][:]
+        assert (atac.var_names[atac_index] == peak).all()
+        assert (wend - wstart == SEQ_LEN).all()
+        rows = np.sort(np.random.default_rng(0).choice(len(peak), 500, replace=False))
+        onehot = f["onehot"][rows]
+    for x, i in zip(onehot, rows):
+        assert (x == one_hot(fasta[chrom[i]][int(wstart[i]) : int(wend[i])])).all(), peak[i]

@@ -2,20 +2,18 @@
  "models": {
   "Immune_All_Low.pkl": {
    "version": "v2",
-   "date": "2022-07-16 00:20:42.927778",
-   "sha256": "290874d35dac039d4c9218c343fde4aac1077709b72a331ce7266f6828c36502"
+   "date": "2022-07-16 00:20:42.927778"
   },
   "Immune_All_High.pkl": {
    "version": "v2",
-   "date": "2022-07-16 08:53:00.959521",
-   "sha256": "a715fec36c2c421f7c4e31cf4cb4bea883eedab7fd7b20a4b76f091c22660448"
+   "date": "2022-07-16 08:53:00.959521"
   }
  },
  "cells": 10497,
  "fine_labels": 19,
  "coarse_labels": 8,
  "over_clusters": 135,
- "fine_to_coarse_agreement": 1.0,
+ "coarse_agrees_with_high_majority_vote": 0.9979041630942174,
  "heldout_lineage_cells": {
   "B cells": 755,
   "Monocytes": 3257,

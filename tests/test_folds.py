@@ -14,10 +14,13 @@ def test_region_split_by_chromosome():
 
 
 def test_split_cells_holds_out_lineage_and_stratifies():
-    types = np.array(["B"] * 20 + ["T"] * 100 + ["M"] * 50)
+    types = np.array(["B"] * 20 + ["T"] * 100 + ["M"] * 52)
     heldout = types == "B"
-    split = F.split_cells(types, heldout, seed=0)
+    excluded = np.zeros(len(types), bool)
+    excluded[-2:] = True
+    split = F.split_cells(types, heldout, excluded, seed=0)
     assert (split[heldout] == "test").all()
+    assert (split[excluded] == "excluded").all()
     for t, n in [("T", 100), ("M", 50)]:
         s = pd.Series(split[types == t]).value_counts()
         assert (s["train"], s["val"], s["test"]) == (n - 2 * round(n / 10), round(n / 10), round(n / 10))
@@ -39,7 +42,14 @@ def test_assign_metacells_one_per_15_and_drops_under_15():
 
 @pytest.fixture(scope="module", params=sorted(F.FOLDS))
 def fold(request):
-    return F.load_fold(request.param)
+    return F.load_fold(request.param, sequences=False)
+
+
+@pytest.fixture(scope="module")
+def cell_data():
+    rna = ad.read_h5ad(PROCESSED / "rna.h5ad")
+    atac = ad.read_h5ad(PROCESSED / "atac.h5ad")
+    return rna, atac
 
 
 @needs_folds
@@ -56,7 +66,8 @@ def test_regions_in_one_split(fold):
 def test_no_cell_in_two_splits_and_lineage_fully_test(fold):
     cells, lineage = fold["cells"], fold["info"]["heldout_lineage"]
     assert cells.index.is_unique
-    assert set(cells["split"]) == {"train", "val", "test"}
+    assert set(cells["split"]) == {"train", "val", "test", "excluded"}
+    assert (cells.loc[cells.split == "excluded", "metacell"].isna()).all()
     assert (cells.loc[cells.coarse_type == lineage, "split"] == "test").all()
     assert not set(cells.loc[cells.split != "test", "cell_type"]) & set(fold["info"]["heldout_fine_types"])
 
@@ -74,21 +85,66 @@ def test_metacell_members_share_split_and_type(fold):
 
 
 @needs_folds
-def test_metacell_sums_member_cells(fold):
+def test_cells_match_atac_barcodes(fold, cell_data):
+    rna, atac = cell_data
+    assert (fold["cells"].index == atac.obs_names).all()
+    assert (rna.obs_names == atac.obs_names).all()
+
+
+@needs_folds
+def test_no_cell_predicted_as_heldout_class_in_any_split(fold, cell_data):
+    rna, _ = cell_data
+    cells, lineage = fold["cells"], fold["info"]["heldout_lineage"]
+    predicted = rna.obs["low_predicted_coarse"].astype(str).values == lineage
+    in_split = cells["split"].isin(F.SPLITS).values
+    assert not (predicted & in_split & ~cells["heldout"].values).any()
+    assert (predicted & ~cells["heldout"].values).sum() == fold["info"]["excluded_predicted_heldout_class"]
+
+
+@needs_folds
+def test_every_metacell_sums_its_member_cells(fold, cell_data):
+    rna, atac = cell_data
     cells, mc, regions = fold["cells"], fold["metacells"], fold["regions"]
-    rna = ad.read_h5ad(PROCESSED / "rna.h5ad", backed="r")
-    atac = ad.read_h5ad(PROCESSED / "atac.h5ad", backed="r")
-    name = mc.obs_names[len(mc.obs_names) // 2]
-    idx = np.where(cells["metacell"].values == name)[0]
-    open_counts = np.asarray(atac.X[idx][:, regions["atac_index"].values].sum(0)).ravel()
-    assert (mc[name].X.toarray().ravel() == open_counts).all()
-    tf = "SPI1"
-    j = list(mc.uns["tfs"]).index(tf)
-    assert mc[name].obsm["tf_counts"][0, j] == rna.X[idx][:, rna.var_names.get_loc(tf)].sum()
-    assert F.fraction_open(mc).max() <= 1.0
+    member = cells["metacell"].map({m: i for i, m in enumerate(mc.obs_names)}).fillna(-1).astype(int).values
+    M = F.membership(member, mc.n_obs)
+    open_counts = M @ atac.X[:, regions["atac_index"].values].astype(np.float32)
+    assert (open_counts != mc.X).nnz == 0
+    tf_counts = (M @ rna[:, list(mc.uns["tfs"])].X).toarray()
+    assert np.array_equal(tf_counts, mc.obsm["tf_counts"])
+    assert (F.fraction_open(mc).max() <= 1.0)
+
+
+@needs_folds
+def test_pca_fit_on_training_cells_only(fold, cell_data):
+    rna, _ = cell_data
+    pca = fold["metacells"].uns["pca"]
+    train = fold["cells"]["split"].values == "train"
+    sub = rna[train, list(pca["hvg"])]
+    total = np.asarray(rna[train].X.sum(1)).ravel()
+    lg = np.log1p(sub.X.toarray() / total[:, None] * 1e4)
+    assert np.allclose(lg.mean(0), pca["mean"], atol=1e-5)
+
+
+@needs_folds
+def test_pinned_fold_counts():
+    expected = {
+        1: ({"train": 7774, "val": 972, "test": 1727}, 24, {"train": 260, "val": 31, "test": 56}),
+        2: ({"train": 5754, "val": 722, "test": 3979}, 42, {"train": 191, "val": 23, "test": 131}),
+        3: ({"train": 8014, "val": 1003, "test": 1395}, 85, {"train": 265, "val": 32, "test": 46}),
+    }
+    for k, (cells, excluded, metacells) in expected.items():
+        info = F.load_fold(k, sequences=False)["info"]
+        assert (info["cells"], info["excluded_predicted_heldout_class"], info["metacells"]) == (cells, excluded, metacells)
+
+
+@needs_folds
+def test_load_fold_exposes_sequences():
+    fold = F.load_fold(1)
+    assert fold["sequences"].shape == (len(fold["regions"]), 1344, 4)
+    assert fold["sequences"].dtype == np.uint8
 
 
 @needs_folds
 def test_b_fold_lists_pax5_and_ebf1_untrained():
-    info = F.load_fold(1)["info"]
+    info = F.load_fold(1, sequences=False)["info"]
     assert {"PAX5", "EBF1"} <= set(info["untrained_tfs"])

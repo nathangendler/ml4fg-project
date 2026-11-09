@@ -1,5 +1,8 @@
+import h5py
 import numpy as np
 import pandas as pd
+
+from ml4fg.paths import PROCESSED
 
 SEQ_LEN = 1344
 BASES = "ACGT"
@@ -27,3 +30,9 @@ def one_hot(seq: str) -> np.ndarray:
 def decode(onehot: np.ndarray) -> str:
     idx = np.where(onehot.any(1), onehot.argmax(1), 4)
     return "".join("ACGTN"[i] for i in idx)
+
+
+def load_sequences() -> np.ndarray:
+    """The whole one-hot array in memory, rows in `regions.tsv.gz` order."""
+    with h5py.File(PROCESSED / "sequences.h5", "r") as f:
+        return f["onehot"][:]
