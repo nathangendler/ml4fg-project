@@ -64,7 +64,7 @@ def rope_tables(n, dh, base=10000.0):
 
 def rope(x, cos, sin):
     x1, x2 = x.chunk(2, -1)
-    return x * cos + torch.cat([-x2, x1], -1) * sin
+    return x * cos.to(x.dtype) + torch.cat([-x2, x1], -1) * sin.to(x.dtype)
 
 
 def heads(x, h):
@@ -99,8 +99,11 @@ class Block(nn.Module):
         self.norm_ff = nn.LayerNorm(d, elementwise_affine=affine)
         self.ff = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
 
-    def forward(self, x, cos, sin, tf_table=None, key_idx=None, mask=None, mods=(None, None)):
-        """x: (M, R, L, D). Cross-attention keys: tf_table (n_tf + 1, D), key_idx (M, K), mask (M, 1, 1, K)."""
+    def forward(self, x, cos, sin, tf_table=None, key_idx=None, mask=None, mods=(None, None), weights=None):
+        """x: (M, R, L, D). Cross-attention keys: tf_table (n_tf + 1, D), key_idx (M, K), mask (M, 1, 1, K).
+
+        If `weights` is a list, cross-attention is computed explicitly and its weights (M, H, R, L, K) are appended.
+        """
         M, R, L, D = x.shape
         q, k, v = self.qkv(modulate(x, self.norm_sa, mods[0])).reshape(M * R, L, 3 * D).chunk(3, -1)
         q, k, v = heads(q, self.h), heads(k, self.h), heads(v, self.h)
@@ -109,7 +112,13 @@ class Block(nn.Module):
         if self.cross:
             q = heads(self.ca_q(self.norm_ca(x)).reshape(M, R * L, D), self.h)
             k, v = self.ca_kv(tf_table)[key_idx].chunk(2, -1)
-            a = F.scaled_dot_product_attention(q, heads(k, self.h), heads(v, self.h), attn_mask=mask.to(q.dtype))
+            k, v, mask = heads(k, self.h), heads(v, self.h), mask.to(q.dtype)
+            if weights is None:
+                a = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+            else:
+                w = (q @ k.transpose(-1, -2) / q.shape[-1] ** 0.5 + mask).softmax(-1)
+                weights.append(w.unflatten(2, (R, L)))
+                a = w @ v
             x = x + self.ca_out(merge(a)).reshape(M, R, L, D)
         return x + self.ff(modulate(x, self.norm_ff, mods[1]))
 
@@ -131,6 +140,20 @@ def build_keys(expr, multiple=8):
     bias = torch.where(real, expr.gather(1, order), float("-inf"))
     null_idx = torch.full((M, 1), n_tf, dtype=idx.dtype, device=expr.device)
     return torch.cat([null_idx, idx], 1), torch.cat([torch.zeros_like(bias[:, :1]), bias], 1)
+
+
+def loss(logits, frac_open):
+    """BCE with logits against the fraction of member cells open, computed in fp32."""
+    return F.binary_cross_entropy_with_logits(logits.float(), frac_open.float())
+
+
+def weights_by_tf(w, key_idx, n_tf):
+    """Map cross-attention weights (M, H, R, L, K) by key position to (M, H, R, L, n_tf + 1) by TF index.
+
+    Column n_tf is the null key; padding positions carry zero weight.
+    """
+    idx = key_idx[:, None, None, None, :].expand_as(w)
+    return w.new_zeros(*w.shape[:-1], n_tf + 1).scatter_add_(-1, idx, w)
 
 
 class Trunk(nn.Module):
@@ -160,9 +183,15 @@ class CrossAttnModel(Trunk):
         super().__init__(cross=True, affine=True, **kw)
         self.tf_emb = nn.Embedding(n_tf + 1, self.head.in_features)
 
-    def forward(self, seq, key_idx, key_bias):
+    def forward(self, seq, key_idx, key_bias, weights=None):
         mask = key_bias[:, None, None, :]
-        return self.run(seq, key_idx.shape[0], tf_table=self.tf_emb.weight, key_idx=key_idx, mask=mask)
+        return self.run(seq, key_idx.shape[0], tf_table=self.tf_emb.weight, key_idx=key_idx, mask=mask, weights=weights)
+
+    @torch.no_grad()
+    def cross_attention(self, seq, key_idx, key_bias):
+        """Inference only. Returns logits (M, R) and per-layer cross-attention weights (M, H, R, L, K) by key position."""
+        weights = []
+        return self.forward(seq, key_idx, key_bias, weights=weights), weights
 
 
 class AdaLNModel(Trunk):

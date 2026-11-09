@@ -2,7 +2,7 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from ml4fg.model import AdaLNModel, CrossAttnModel, Stem, build_keys
+from ml4fg.model import AdaLNModel, CrossAttnModel, Stem, build_keys, loss, weights_by_tf
 
 N_TF = 40
 
@@ -103,7 +103,7 @@ def test_unit_with_no_expressed_tfs_has_finite_gradients():
     torch.manual_seed(0)
     model = CrossAttnModel(N_TF).train()
     out = model(one_hot(4), *build_keys(torch.zeros(2, N_TF)))
-    F.binary_cross_entropy_with_logits(out, torch.full_like(out, 0.3)).backward()
+    loss(out, torch.full_like(out, 0.3)).backward()
     assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
 
 
@@ -150,3 +150,45 @@ def test_adaln_starts_tf_independent_and_learns_dependence():
     with torch.no_grad():
         out = model(seq, expr)
     assert (out[0] - out[1]).abs().max() > 1e-4
+
+
+def test_null_key_embedding_drives_zero_expressed_unit(model):
+    seq = one_hot(5)
+    keys = build_keys(torch.zeros(2, N_TF))
+    with torch.no_grad():
+        before = model(seq, *keys)
+        model.tf_emb.weight[N_TF].add_(1.0)
+        after = model(seq, *keys)
+    assert (before - after).abs().max() > 1e-3
+
+
+def test_raising_expression_raises_that_tfs_attention_weight(model):
+    seq, expr = one_hot(3), expression(2)
+    tf = int(expr[0].nonzero()[0])
+    raised = expr.clone()
+    raised[0, tf] += 1.0
+    keys, keys_raised = build_keys(expr), build_keys(raised)
+    assert torch.equal(keys[0], keys_raised[0])
+    w = weights_by_tf(model.cross_attention(seq, *keys)[1][0], keys[0], N_TF)
+    w_raised = weights_by_tf(model.cross_attention(seq, *keys_raised)[1][0], keys[0], N_TF)
+    assert (w_raised[0, ..., tf] > w[0, ..., tf]).all()
+    torch.testing.assert_close(w_raised[1], w[1])
+
+
+def test_explicit_cross_attention_matches_sdpa(model):
+    seq, expr = one_hot(4), expression(3)
+    expr[2] = 0
+    key_idx, key_bias = build_keys(expr)
+    with torch.no_grad():
+        want = model(seq, key_idx, key_bias)
+    got, weights = model.cross_attention(seq, key_idx, key_bias)
+    torch.testing.assert_close(got, want, rtol=0, atol=1e-5)
+    assert len(weights) == 4 and weights[0].shape == (3, 4, 4, 28, key_idx.shape[1])
+    pad = torch.isinf(key_bias)[:, None, None, None, :].expand_as(weights[0])
+    for w in weights:
+        torch.testing.assert_close(w.sum(-1), torch.ones_like(w[..., 0]))
+        assert (w[pad] == 0).all()
+        by_tf = weights_by_tf(w, key_idx, N_TF)
+        torch.testing.assert_close(by_tf.sum(-1), torch.ones_like(w[..., 0]))
+        assert (by_tf[..., :N_TF][(expr == 0)[:, None, None, None, :].expand_as(by_tf[..., :N_TF])] == 0).all()
+        torch.testing.assert_close(by_tf[2, ..., N_TF], torch.ones_like(by_tf[2, ..., N_TF]))

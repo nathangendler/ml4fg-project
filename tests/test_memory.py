@@ -1,4 +1,5 @@
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -7,10 +8,10 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from ml4fg.model import AdaLNModel, CrossAttnModel, build_keys
+from ml4fg.model import AdaLNModel, CrossAttnModel, build_keys, loss
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "trackM" / "memory_mps.json"
-N_TF = 409
+N_TF = 406
 REGIONS, UNITS = 16, 64
 MAX_EXPRESSED = 387
 TIMED_STEPS = 3
@@ -49,28 +50,34 @@ def test_real_size_amp_step_on_mps():
             opt.zero_grad(set_to_none=True)
             with torch.autocast(dev, dtype=torch.float16):
                 out = model(seq, *inputs)
-            loss = F.binary_cross_entropy_with_logits(out.float(), y)
-            scaler.scale(loss).backward()
+            value = loss(out, y)
+            scaler.scale(value).backward()
             scaler.step(opt)
             scaler.update()
             torch.mps.synchronize()
-            return out, loss
+            return out, value
 
+        scale = scaler.get_scale()
+        before = [p.detach().clone() for p in model.parameters()]
         times = []
         for _ in range(TIMED_STEPS + 1):
             t0 = time.perf_counter()
-            out, loss = step()
+            out, value = step()
             times.append(time.perf_counter() - t0)
+            assert scaler.get_scale() == scale
+        moved = [not torch.equal(b, p) for b, p in zip(before, model.parameters()) if p.grad is not None and p.grad.any()]
+        assert moved and all(moved)
         assert out.shape == (UNITS, REGIONS) and out.dtype == torch.float16
-        assert torch.isfinite(loss)
+        assert torch.isfinite(value)
         median = statistics.median(times[1:])
         result["models"][name] = {
             "first_step_s": round(times[0], 3),
             "median_step_s": round(median, 3),
             "pairs_per_s": round(REGIONS * UNITS / median),
             "mps_driver_allocated_GB": round(torch.mps.driver_allocated_memory() / 1e9, 2),
-            "loss": loss.item(),
+            "loss": value.item(),
         }
         del model, opt, scaler
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, indent=1) + "\n")
+    if os.environ.get("ML4FG_WRITE_RESULTS") == "1":
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(result, indent=1) + "\n")

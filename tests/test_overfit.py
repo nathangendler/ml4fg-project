@@ -1,4 +1,5 @@
 import json
+import os
 import platform
 import time
 from pathlib import Path
@@ -7,7 +8,7 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from ml4fg.model import CrossAttnModel, build_keys
+from ml4fg.model import AdaLNModel, CrossAttnModel, build_keys, loss
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "trackM" / "overfit.json"
 N_TF, PLANTED, R, M = 12, 0, 16, 32
@@ -46,41 +47,54 @@ def motif_effect(p, has):
     return (expressing[:, has].mean() - expressing[:, ~has].mean()).item()
 
 
+def predict(model, seq, expr):
+    inputs = build_keys(expr) if isinstance(model, CrossAttnModel) else (expr,)
+    return model(seq, *inputs)
+
+
+def scaled(expr, factor):
+    out = expr.clone()
+    out[:, PLANTED] *= factor
+    return out
+
+
 @pytest.mark.slow
-def test_overfit_planted_motif_and_knockout():
+@pytest.mark.parametrize("name, cls", [("cross_attention", CrossAttnModel), ("adaln", AdaLNModel)])
+def test_overfit_planted_motif_and_knockout(name, cls):
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     torch.manual_seed(0)
     g = torch.Generator().manual_seed(0)
-    model = CrossAttnModel(N_TF).to(dev)
+    model = cls(N_TF).to(dev)
     opt = torch.optim.AdamW(model.parameters(), LR, weight_decay=0.0)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, LR, total_steps=STEPS, pct_start=0.1)
     t0 = time.perf_counter()
     for _ in range(STEPS):
         seq, expr, y, _ = synthetic_batch(g)
         seq, expr, y = seq.to(dev), expr.to(dev), y.to(dev)
-        loss = F.binary_cross_entropy_with_logits(model(seq, *build_keys(expr)), y)
+        value = loss(predict(model, seq, expr), y)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        value.backward()
         opt.step()
         sched.step()
     train_s = time.perf_counter() - t0
 
     model.eval()
     g = torch.Generator().manual_seed(123)
-    losses, floors, effects, effects_ko, base_ko = [], [], [], [], []
+    losses, floors, effects, effects_half, effects_ko, base_ko = [], [], [], [], [], []
     with torch.no_grad():
         for _ in range(EVAL_BATCHES):
             seq, expr, y, has = synthetic_batch(g)
-            seq, expr, y = seq.to(dev), expr.to(dev), y.to(dev)
-            p = torch.sigmoid(model(seq, *build_keys(expr)))
-            ko = expr.clone()
-            ko[:, PLANTED] = 0
-            p_ko = torch.sigmoid(model(seq, *build_keys(ko)))
-            losses.append(F.binary_cross_entropy(p, y).item())
+            seq, expr, y, has = seq.to(dev), expr.to(dev), y.to(dev), has.to(dev)
+            logits = predict(model, seq, expr)
+            p = torch.sigmoid(logits)
+            p_half = torch.sigmoid(predict(model, seq, scaled(expr, 0.5)))
+            p_ko = torch.sigmoid(predict(model, seq, scaled(expr, 0.0)))
+            losses.append(loss(logits, y).item())
             floors.append(entropy(y).item())
-            effects.append(motif_effect(p, has.to(dev)))
-            effects_ko.append(motif_effect(p_ko, has.to(dev)))
-            base_ko.append(p_ko[: M // 2][:, has.to(dev)].mean().item())
+            effects.append(motif_effect(p, has))
+            effects_half.append(motif_effect(p_half, has))
+            effects_ko.append(motif_effect(p_ko, has))
+            base_ko.append(p_ko[: M // 2][:, has].mean().item())
 
     mean = lambda v: sum(v) / len(v)
     result = {
@@ -96,14 +110,21 @@ def test_overfit_planted_motif_and_knockout():
         "label_entropy_floor": mean(floors),
         "loss_over_floor": mean(losses) / mean(floors),
         "planted_effect": mean(effects),
+        "planted_effect_at_half_expression": mean(effects_half),
+        "half_over_full_effect": mean(effects_half) / mean(effects),
         "planted_effect_after_knockout": mean(effects_ko),
         "motif_regions_pred_after_knockout": mean(base_ko),
         "expected_planted_effect": GAIN / 2,
         "base_rate": BASE,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, indent=1) + "\n")
+    if os.environ.get("ML4FG_WRITE_RESULTS") == "1":
+        recorded = json.loads(OUT.read_text()) if OUT.exists() else {}
+        recorded = {k: v for k, v in recorded.items() if k in ("cross_attention", "adaln")}
+        recorded[name] = result
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(recorded, indent=1, sort_keys=True) + "\n")
 
     assert result["loss_over_floor"] <= 1.05
     assert result["planted_effect"] > 0.3
+    assert 0.4 < result["half_over_full_effect"] < 0.6
     assert abs(result["planted_effect_after_knockout"]) < 0.1 * result["planted_effect"]

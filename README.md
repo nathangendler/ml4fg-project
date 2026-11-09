@@ -29,6 +29,8 @@ The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead.
 make test
 ```
 
+The synthetic overfit test is marked `slow` (about 6 minutes on MPS for both models); `python -m pytest -m 'not slow' tests/` skips it. Tests write their measured results to `results/trackM/` only when `ML4FG_WRITE_RESULTS=1` is set; without it they leave tracked files alone.
+
 ## Data
 
 Raw and processed data live under `data/` and are not tracked. `data_manifest.tsv` lists each raw file with its download URL, size and SHA-256; download each to the path in its `file` column. `python -I scripts/fetch_data.py` downloads any missing file, checks size and SHA-256, and decompresses `hg38.fa.gz` to `data/raw/hg38.fa`. `bench/data_facts.py` recomputes the dataset counts in section 3 of the plan from `data/raw/`:
