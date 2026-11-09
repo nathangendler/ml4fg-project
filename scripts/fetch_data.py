@@ -5,6 +5,7 @@ import zipfile
 
 from ml4fg.manifest import check, read_manifest
 from ml4fg.paths import RAW, ROOT
+from ml4fg.xchrom import checked_weights
 
 for row in read_manifest().itertuples():
     path = ROOT / row.file
@@ -33,3 +34,5 @@ if not xchrom.exists():
     (part / xchrom.name).rename(xchrom)
     part.rmdir()
     print("extracted", xchrom.name)
+checked_weights()
+print("ok", xchrom.name)

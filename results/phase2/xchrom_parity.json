@@ -1,5 +1,6 @@
 {
   "weights": "data/raw/xchrom/2_cross_samples/E1000best_model.h5",
+  "weights_sha256": "e398eee92225428fb8bdd61239d05ccf28567ee3b175c3f5537bf03614d34893",
   "keras_tower_filters": [
     288,
     323,

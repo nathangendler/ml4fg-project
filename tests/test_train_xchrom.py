@@ -7,6 +7,8 @@ import torch
 
 from ml4fg import train_xchrom as tx
 
+CPU = torch.device("cpu")
+
 
 def metacells():
     mc = ad.AnnData(sp.csr_matrix(np.array([[2, 0], [1, 1], [0, 3]], np.float32)))
@@ -14,6 +16,10 @@ def metacells():
     mc.obsm["X_pca"] = np.array([[1.0, 10.0], [3.0, 30.0], [9.0, -5.0]])
     mc.obsm["tf_counts"] = np.array([[0.0, 1.0], [2.0, 0.0], [0.0, 0.0]])
     return mc
+
+
+def one_hot(rng, r):
+    return np.eye(4, dtype=np.uint8)[rng.integers(0, 4, (r, 1344))]
 
 
 def test_rna_input_is_zscored_with_training_metacells_only():
@@ -26,19 +32,102 @@ def test_tf_input_is_log1p_cp10k():
     np.testing.assert_allclose(x, np.log1p([[0, 1], [1, 0], [0, 0]]), rtol=1e-6)
 
 
-def test_targets_are_fraction_of_member_cells_open():
-    np.testing.assert_allclose(tx.targets(metacells(), np.array([0, 2]), np.array([1, 0])), [[0, 1], [1, 0]])
+def toy_fold():
+    """Metacell m has PC0 = m; region r's sequence has its first r + 1 positions set to A."""
+    split = ["train", "val", "train", "val", "train", "test"]
+    counts = np.arange(30, dtype=np.float32).reshape(6, 5) % 7
+    mc = ad.AnnData(sp.csr_matrix(counts))
+    mc.obs = pd.DataFrame({"split": split, "cell_type": ["t1", "t1", "t2", "t2", "t1", "t2"], "heldout": False, "n_cells": 10,
+                           "rna_total": 1e4}, index=[f"mc{i}" for i in range(6)])
+    mc.obsm["X_pca"] = np.stack([np.arange(6.0), [1.0, 5.0, 2.0, 7.0, 3.0, 0.0]], 1)
+    regions = pd.DataFrame({"split": ["train", "val", "train", "test", "train"]})
+    seqs = np.zeros((5, 1344, 4), np.uint8)
+    for r in range(5):
+        seqs[r, : r + 1, 0] = 1
+    return {"metacells": mc, "regions": regions, "sequences": seqs}, counts / 10
 
 
-def test_train_returns_the_best_validation_model():
+def region_ids(seqs):
+    return seqs[:, :, 0].sum(1) - 1
+
+
+def test_gate_data_takes_training_and_validation_metacells_and_regions_in_order():
+    fold, frac = toy_fold()
+    d = tx.gate_data(fold, "rna", n_fit=2, seed=0)
+    train_chroms = np.array([0, 2, 4])
+    fit_ids = train_chroms[d["fit"]]
+    assert len(fit_ids) == 2 and set(fit_ids) <= {0, 2, 4} and list(fit_ids) == sorted(fit_ids)
+    seqs, y, cells = d["train"]
+    np.testing.assert_array_equal(region_ids(seqs), fit_ids)
+    np.testing.assert_allclose(y, frac[[0, 2, 4]][:, fit_ids], rtol=1e-6)
+    pc0 = (np.arange(6.0) - 2.0) / np.std([0.0, 2.0, 4.0])
+    np.testing.assert_allclose(cells[:, 0], pc0[[0, 2, 4]], rtol=1e-6)
+    vseqs, vy, vcells = d["val"]
+    np.testing.assert_array_equal(region_ids(vseqs), [1])
+    np.testing.assert_allclose(vy, frac[[1, 3]][:, [1]], rtol=1e-6)
+    np.testing.assert_allclose(vcells[:, 0], pc0[[1, 3]], rtol=1e-6)
+    np.testing.assert_array_equal(region_ids(d["score_seqs"]), [0, 2, 4])
+    np.testing.assert_allclose(d["score_cells"][:, 0], pc0[[1, 3]], rtol=1e-6)
+    np.testing.assert_allclose(d["cell"].obs, frac[[1, 3]][:, [0, 2, 4]], rtol=1e-6)
+
+
+class Bias(torch.nn.Module):
+    """One shared logit for every (metacell, region)."""
+
+    def __init__(self):
+        super().__init__()
+        self.b = torch.nn.Parameter(torch.zeros(()))
+
+    def forward(self, seq, cells):
+        return self.b.expand(len(cells), len(seq))
+
+
+def test_train_keeps_the_best_validation_state_and_the_last_epoch_model():
+    """Training targets near 0.1 and validation targets near 0.9: training BCE falls every epoch while validation
+    BCE rises, so the best validation state is the first evaluation and the last epoch is the worst."""
     rng = np.random.default_rng(0)
-    seqs = np.eye(4, dtype=np.uint8)[rng.integers(0, 4, (16, 1344))]
-    y = rng.random((6, 16)).astype(np.float32)
-    cells = rng.standard_normal((6, 30)).astype(np.float32)
+    seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
+    y = (0.2 * rng.random((6, 16))).astype(np.float32)
+    val = (seqs, 1 - y, cells)
+    model = Bias()
+    best_state, history = tx.train(model, seqs, y, cells, val, CPU, max_epochs=5, eval_every=2, batch=8, log=lambda h: None)
+    assert [h["epoch"] for h in history] == [2, 4, 5]
+    assert history[0]["train_bce"] > history[-1]["train_bce"] and history[0]["val_bce"] < history[-1]["val_bce"]
+
+    def val_bce(state):
+        model.load_state_dict(state)
+        return tx.bce_loss(torch.from_numpy(tx.predict_logits(model, seqs, cells, CPU)), torch.from_numpy(val[1])).item()
+
+    assert val_bce(model.state_dict()) == pytest.approx(history[-1]["val_bce"], rel=1e-6)
+    assert val_bce(best_state) == pytest.approx(history[0]["val_bce"], rel=1e-6)
+
+
+def test_train_stops_after_patience_evaluations_without_a_new_best():
+    """Validation BCE rises at every evaluation after the first, so patience 2 stops at the third."""
+    rng = np.random.default_rng(0)
+    seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
+    y = (0.2 * rng.random((6, 16))).astype(np.float32)
+    _, history = tx.train(Bias(), seqs, y, cells, (seqs, 1 - y, cells), CPU, max_epochs=10, patience=2, batch=8, log=lambda h: None)
+    assert [h["epoch"] for h in history] == [1, 2, 3]
+
+
+def test_train_learns_a_cell_dependent_target_with_every_parameter():
+    """Region r is open (0.9) in cells of its group and closed (0.05) elsewhere; regions r and 7 - r are in
+    different groups, so the per-region mean predicts 0.475 everywhere and only cell-specific predictions beat it."""
+    rng = np.random.default_rng(1)
+    seqs = one_hot(rng, 8)
+    group = np.arange(6) % 2
+    cells = (rng.standard_normal((6, 30)) + 3 * group[:, None]).astype(np.float32)
+    y = np.where(group[:, None] == np.arange(8)[None] % 2, 0.9, 0.05).astype(np.float32)
+    torch.manual_seed(0)
     model = tx.build(30)
-    model, history = tx.train(model, seqs, y, cells, (seqs[:8], y[:3, :8], cells[:3]), torch.device("cpu"),
-                              max_epochs=3, patience=1, batch=8, log=lambda h: None)
-    assert 1 <= len(history) <= 3
-    logits = torch.from_numpy(tx.predict_logits(model, seqs[:8], cells[:3], torch.device("cpu")))
-    best = min(h["val_bce"] for h in history)
-    assert tx.bce_loss(logits, torch.from_numpy(y[:3, :8])).item() == pytest.approx(best, rel=1e-5)
+    init = {k: v.clone() for k, v in model.state_dict().items()}
+    tx.train(model, seqs, y, cells, (seqs, y, cells), CPU, max_epochs=60, eval_every=60, batch=8, log=lambda h: None)
+    pred = tx.predict(model, seqs, cells, CPU)
+    q = np.clip(pred, 1e-7, 1 - 1e-7)
+    bce = -(y * np.log(q) + (1 - y) * np.log(1 - q)).mean()
+    m = y.mean(0, keepdims=True)
+    region_mean_bce = -(y * np.log(m) + (1 - y) * np.log(1 - m)).mean()
+    assert bce < region_mean_bce - 0.1, (bce, region_mean_bce)
+    moved = {k for k, v in model.state_dict().items() if v.dtype.is_floating_point and not torch.equal(v, init[k])}
+    assert moved == {k for k, v in init.items() if v.dtype.is_floating_point}

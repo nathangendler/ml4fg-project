@@ -3,18 +3,32 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from ml4fg.manifest import sha256
 from ml4fg.model import GELU, SEQ_LEN, ConvBlock
+from ml4fg.paths import RAW
 
 SHIFT_MAX = 3
 SHIFT_PAD = 0.25
+EMBED = 32
+NOISE = 0.01
+DROPOUT = 0.2
+WEIGHTS = RAW / "xchrom" / "2_cross_samples" / "E1000best_model.h5"
+WEIGHTS_SHA256 = "e398eee92225428fb8bdd61239d05ccf28567ee3b175c3f5537bf03614d34893"
 
 
-def keras_tower_filters(init=288, mult=1.122, repeat=6):
-    """Keras `conv_tower` channels: a running float filter count, rounded once per block."""
-    out, c = [], float(init)
-    for _ in range(repeat):
+def checked_weights():
+    """The extracted Zenodo `2_cross_samples` checkpoint, after checking its SHA-256."""
+    assert sha256(WEIGHTS) == WEIGHTS_SHA256, f"{WEIGHTS.name}: SHA-256 differs from the zip member"
+    return WEIGHTS
+
+
+def keras_tower_filters():
+    """Keras `conv_tower(filters_init=288, filters_mult=1.122, repeat=6)` channels: a running float filter count,
+    rounded once per block."""
+    out, c = [], 288.0
+    for _ in range(6):
         out.append(int(np.round(c)))
-        c *= mult
+        c *= 1.122
     return out
 
 
@@ -42,10 +56,11 @@ class XChrom(nn.Module):
     """PyTorch port of XChrom's `XChrom_model`.
 
     forward(seq (R, SEQ_LEN, 4) one-hot, cells (M, n_in), depth (M,) if `depth`) -> logits (M, R).
-    Train mode applies XChrom's sequence augmentation, cell-input noise and dense dropout.
+    Train mode applies XChrom's sequence augmentation, dense dropout and cell-input noise, drawn per
+    (region, metacell, feature) because Keras adds it after broadcasting the cells to every peak of the batch.
     """
 
-    def __init__(self, n_in, d=32, depth=False, noise=0.01, dropout=0.2):
+    def __init__(self, n_in, depth=False):
         super().__init__()
         blocks, c = [keras_block(4, 288, 17, 3)], 288
         for nc in keras_tower_filters():
@@ -55,11 +70,10 @@ class XChrom(nn.Module):
         self.tower = nn.Sequential(*blocks)
         n_pos = SEQ_LEN // 3 // 2 ** (len(blocks) - 2)
         self.act = GELU()
-        self.dense = nn.Linear(n_pos * 256, d, bias=False)
-        self.dense_norm = nn.BatchNorm1d(d, eps=1e-3)
-        self.dropout = nn.Dropout(dropout)
-        self.noise = noise
-        self.cell = nn.Sequential(nn.LayerNorm(n_in, eps=1e-3), nn.Linear(n_in, 64), nn.ReLU(), nn.Linear(64, d))
+        self.dense = nn.Linear(n_pos * 256, EMBED, bias=False)
+        self.dense_norm = nn.BatchNorm1d(EMBED, eps=1e-3)
+        self.dropout = nn.Dropout(DROPOUT)
+        self.cell = nn.Sequential(nn.LayerNorm(n_in, eps=1e-3), nn.Linear(n_in, 64), nn.ReLU(), nn.Linear(64, EMBED))
         self.depth = nn.Linear(1, 1) if depth else None
 
     def peak_embedding(self, seq):
@@ -68,13 +82,13 @@ class XChrom(nn.Module):
         h = self.act(self.tower(seq.transpose(1, 2))).transpose(1, 2).flatten(1)
         return self.act(self.dropout(self.dense_norm(self.dense(h))))
 
-    def cell_embedding(self, cells):
-        if self.training and self.noise:
-            cells = cells + self.noise * torch.randn_like(cells)
-        return self.cell(cells)
-
     def forward(self, seq, cells, depth=None):
-        logits = self.cell_embedding(cells) @ self.peak_embedding(seq).T
+        peaks = self.peak_embedding(seq)
+        if self.training:
+            noisy = cells + NOISE * torch.randn(len(peaks), *cells.shape, device=cells.device)
+            logits = torch.einsum("rmd,rd->mr", self.cell(noisy), peaks)
+        else:
+            logits = self.cell(cells) @ peaks.T
         if self.depth is not None:
             logits = logits + self.depth(depth[:, None])
         return logits

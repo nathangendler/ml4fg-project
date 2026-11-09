@@ -6,7 +6,9 @@ import time
 import numpy as np
 import torch
 
-from ml4fg.folds import fraction_open, tf_cp10k
+from ml4fg import metrics as M
+from ml4fg.folds import tf_cp10k
+from ml4fg.grid import grid_cell
 from ml4fg.model import loss as bce_loss
 from ml4fg.xchrom import XChrom
 
@@ -34,8 +36,24 @@ def cell_inputs(mc, kind: str, train: np.ndarray) -> np.ndarray:
     raise ValueError(kind)
 
 
-def targets(mc, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
-    return fraction_open(mc)[rows][:, cols].toarray().astype(np.float32)
+def gate_data(fold, kind: str, n_fit: int, seed: int) -> dict:
+    """Inputs for the fold's XChrom gate, from the validation grid cells. `fit` holds the positions, within the
+    train-chromosome columns of `cell`, of `n_fit` regions drawn with `default_rng(seed)`; the model trains on
+    training metacells x those regions and picks its checkpoint on validation metacells x chr16."""
+    cell = grid_cell(fold, "val_metacells_x_train_chroms")
+    stop = grid_cell(fold, "val_metacells_x_chr16")
+    mc, seqs = fold["metacells"], fold["sequences"]
+    cells = cell_inputs(mc, kind, mc.obs["split"].to_numpy() == "train")
+    cols = np.where(cell.regions)[0]
+    fit = np.sort(np.random.default_rng(seed).choice(len(cols), min(n_fit, len(cols)), replace=False))
+    return {
+        "cell": cell,
+        "fit": fit,
+        "train": (seqs[cols[fit]], cell.obs_train[:, fit].astype(np.float32), cells[cell.train_units]),
+        "val": (seqs[stop.regions], stop.obs.astype(np.float32), cells[stop.units]),
+        "score_seqs": seqs[cols],
+        "score_cells": cells[cell.units],
+    }
 
 
 def keras_init(model: XChrom) -> None:
@@ -64,24 +82,26 @@ def predict_logits(model, seqs, cells, dev, batch=512) -> np.ndarray:
 
 def predict(model, seqs, cells, dev) -> np.ndarray:
     """Predicted fraction open (metacells, regions)."""
-    return 1 / (1 + np.exp(-predict_logits(model, seqs, cells, dev).astype(np.float64)))
+    return M.sigmoid(predict_logits(model, seqs, cells, dev))
 
 
-def train(model, seqs, y, cells, val, dev, max_epochs, patience, batch=128, seed=0, log=print):
-    """Train on (training metacells x `seqs` regions) with BCE against fraction open `y` (metacells, regions).
-    Early stopping on BCE over `val` = (seqs, y, cells). Returns the best-validation model and its history."""
+def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print):
+    """Train on (training metacells x `seqs` regions) with BCE against fraction open `y` (metacells, regions),
+    computing BCE on `val` = (seqs, y, cells) every `eval_every` epochs and after the last. With a `patience`, stops
+    after that many evaluations without a new lowest validation BCE. Leaves `model` at its last epoch; returns the
+    state dict with the lowest validation BCE and the history."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
-    opt = torch.optim.Adam(model.parameters(), lr=LR, betas=BETAS, eps=ADAM_EPS)
+    opt = torch.optim.Adam(model.parameters(), lr=lr, betas=BETAS, eps=ADAM_EPS)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: DECAY_RATE ** (step / DECAY_STEPS))
     c = torch.from_numpy(cells).to(dev)
     yt = torch.from_numpy(y).to(dev)
     st = torch.from_numpy(seqs).to(dev)
-    best, best_state, bad, history = math.inf, None, 0, []
-    for epoch in range(max_epochs):
+    best, best_state, history, stale = math.inf, None, [], 0
+    t0, total, n = time.time(), torch.zeros((), device=dev), 0
+    for epoch in range(1, max_epochs + 1):
         model.train()
-        t0, total = time.time(), torch.zeros((), device=dev)
         order = torch.from_numpy(rng.permutation(len(seqs))).to(dev)
         for i in range(0, len(order), batch):
             idx = order[i : i + batch].sort().values
@@ -93,18 +113,21 @@ def train(model, seqs, y, cells, val, dev, max_epochs, patience, batch=128, seed
                     torch.nn.utils.clip_grad_norm_(p, CLIPNORM)
             opt.step()
             sched.step()
-            total += l.detach() * len(idx)
+            total, n = total + l.detach() * len(idx), n + len(idx)
+        if epoch % eval_every and epoch != max_epochs:
+            continue
         val_bce = bce_loss(torch.from_numpy(predict_logits(model, val[0], val[2], dev)), torch.from_numpy(val[1])).item()
-        history.append({"epoch": epoch + 1, "train_bce": total.item() / len(seqs), "val_bce": val_bce, "seconds": time.time() - t0})
+        history.append({"epoch": epoch, "train_bce": total.item() / n, "val_bce": val_bce, "seconds": time.time() - t0})
         log(history[-1])
+        t0, total, n = time.time(), torch.zeros((), device=dev), 0
         if val_bce < best:
-            best, best_state, bad = val_bce, copy.deepcopy(model.state_dict()), 0
+            best, best_state, stale = val_bce, copy.deepcopy(model.state_dict()), 0
         else:
-            bad += 1
-            if bad >= patience:
-                break
-    model.load_state_dict(best_state)
-    return model, history
+            stale += 1
+        if patience is not None and stale >= patience:
+            break
+    assert best_state is not None, "no finite validation BCE"
+    return best_state, history
 
 
 def build(n_in: int) -> XChrom:

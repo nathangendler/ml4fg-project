@@ -1,14 +1,15 @@
 import json
 
+import numpy as np
 import pytest
 import torch
 import torch.nn.functional as F
 
-from ml4fg.paths import RAW, ROOT
+from ml4fg.paths import ROOT
 from ml4fg.seqs import one_hot
-from ml4fg.xchrom import XChrom, augment, keras_tower_filters, load_keras_weights
+from ml4fg.xchrom import WEIGHTS, XChrom, augment, checked_weights, keras_tower_filters, load_keras_weights
 
-WEIGHTS = RAW / "xchrom" / "2_cross_samples" / "E1000best_model.h5"
+FIXTURE = ROOT / "tests" / "data" / "xchrom_tf_logits.npz"
 PARITY = ROOT / "results" / "phase2" / "xchrom_parity.json"
 
 
@@ -36,6 +37,21 @@ def test_eval_forward_shape_and_depth_term():
     assert torch.equal(b, again)
 
 
+def test_train_mode_cell_noise_is_drawn_per_region():
+    torch.manual_seed(0)
+    m = XChrom(30).train()
+    m.dropout.p = 0.0
+    s = seqs(3)
+    s[2] = s[0]
+    logits = m(s, torch.randn(5, 30))
+    assert logits[:, 0].abs().max() > 1e-3
+    assert not torch.allclose(logits[:, 0], logits[:, 2])
+    m.eval()
+    with torch.no_grad():
+        logits = m(s, torch.randn(5, 30))
+    torch.testing.assert_close(logits[:, 0], logits[:, 2])
+
+
 def test_augment_is_reverse_complement_and_or_shift_with_quarter_padding():
     s = "ACGTTGCAAC" * 134 + "ACGT"
     x = torch.from_numpy(one_hot(s)).float()[None]
@@ -55,12 +71,17 @@ def test_augment_is_reverse_complement_and_or_shift_with_quarter_padding():
     assert seen == set(expected)
 
 
-@pytest.mark.skipif(not WEIGHTS.exists(), reason="XChrom archive not downloaded; run scripts/fetch_data.py")
-def test_archive_weights_load_into_the_port():
+@pytest.mark.skipif(not WEIGHTS.exists(), reason="XChrom weights absent (data/raw/xchrom/2_cross_samples/E1000best_model.h5); run scripts/fetch_data.py to run the port against the TensorFlow logits")
+def test_port_matches_committed_tensorflow_logits():
+    """64 sequences (32 random, 32 PBMC) from the parity run, with the original model's logits."""
     m = XChrom(32, depth=True)
-    load_keras_weights(m, WEIGHTS)
-    assert [b.conv.out_channels for b in m.tower] == [288, 288, 323, 363, 407, 456, 512, 256]
-    assert m.tower[3].batch_norm.running_var.abs().sum() > 0
+    load_keras_weights(m, checked_weights())
+    m.eval()
+    f = np.load(FIXTURE)
+    assert f["seq"].shape == (64, 1344, 4) and f["logits"].shape == (64, 64)
+    with torch.no_grad():
+        ours = m(torch.from_numpy(f["seq"]).float(), torch.from_numpy(f["cells"]), torch.from_numpy(f["depth"])).T.numpy()
+    assert np.abs(ours - f["logits"]).max() < 1e-4
 
 
 def test_recorded_parity_passes():

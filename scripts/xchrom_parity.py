@@ -7,17 +7,19 @@ import numpy as np
 import torch
 
 from ml4fg.manifest import verified
-from ml4fg.paths import RAW, ROOT
+from ml4fg.paths import ROOT
 from ml4fg.seqs import load_sequences
-from ml4fg.xchrom import XChrom, keras_tower_filters, load_keras_weights
+from ml4fg.xchrom import WEIGHTS_SHA256, XChrom, checked_weights, keras_tower_filters, load_keras_weights
 
 N_SEQ, N_CELLS, SEED, TOL = 1000, 64, 0, 1e-4
-WEIGHTS = RAW / "xchrom" / "2_cross_samples" / "E1000best_model.h5"
+WEIGHTS = checked_weights()
+N_FIXTURE = 32
 SRC = verified("data/raw/xchrom/src/_utils.py").parent
 verified("data/raw/xchrom/src/_scbasset_utils.py")
 verified("data/raw/xchrom/2_cross_samples.zip")
 WORK = ROOT / "data" / "processed" / "xchrom_parity"
 OUT = ROOT / "results" / "phase2" / "xchrom_parity.json"
+FIXTURE = ROOT / "tests" / "data" / "xchrom_tf_logits.npz"
 
 rng = np.random.default_rng(SEED)
 real = load_sequences()
@@ -35,6 +37,7 @@ port.eval()
 WORK.mkdir(parents=True, exist_ok=True)
 report = {
     "weights": str(WEIGHTS.relative_to(ROOT)),
+    "weights_sha256": WEIGHTS_SHA256,
     "keras_tower_filters": keras_tower_filters(),
     "n_cells": N_CELLS,
     "seed": SEED,
@@ -61,6 +64,14 @@ for name, seq in inputs.items():
         "max_abs_prob_diff": float(np.abs(1 / (1 + np.exp(-ours)) - ref["prob"]).max()),
         "logit_range_tf": [float(ref["logits"].min()), float(ref["logits"].max())],
     }
+refs = {name: np.load(WORK / f"{name}_tf.npz") for name in inputs}
+np.savez_compressed(
+    FIXTURE,
+    seq=np.concatenate([inputs[n][:N_FIXTURE] for n in inputs]).astype(np.uint8),
+    cells=cells,
+    depth=depth,
+    logits=np.concatenate([refs[n]["logits"][:N_FIXTURE] for n in inputs]),
+)
 report["max_abs_logit_diff"] = max(v["max_abs_logit_diff"] for v in report["inputs"].values())
 report["pass"] = report["max_abs_logit_diff"] < TOL
 OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -44,3 +44,7 @@ python -I bench/data_facts.py data/raw data/facts.json
 ## Phase 1 pipeline (Mac only)
 
 `make data` runs the PBMC pipeline in order (fetch, QC and doublets, CellTypist labels, TF list, sequences, folds and metacells) and writes `data/processed/pbmc/` plus summaries in `results/phase1/`. `make figures` regenerates `figures/phase1/`. Later phases load a fold with `ml4fg.folds.load_fold(k)`.
+
+## XChrom port (steps 2.4 and 2.5)
+
+`python -I scripts/xchrom_parity.py` compares the PyTorch port (`src/ml4fg/xchrom.py`) with the original TensorFlow model on the published `2_cross_samples` weights and writes `results/phase2/xchrom_parity.json` and the test fixture `tests/data/xchrom_tf_logits.npz`. The maximum logit difference is 1.5e-5, under the 1e-4 limit. The second parity check (the port's AUROC on the archive's data within 0.01 of XChrom's reported value) is still open and runs after the midcourse report. `python -I scripts/xchrom_fold1.py` trains XChrom on fold 1 metacells with RNA and TF cell inputs and writes `results/phase2/xchrom_fold1_val.json`. `--kinds tf` trains one input and keeps the saved entries that ran under the same config.
