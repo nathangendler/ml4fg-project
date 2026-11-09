@@ -179,6 +179,16 @@ def test_chr16_tripwire(threshold, n_evals, tripped):
     assert len(run.history) == (n_evals if tripped else 4)
 
 
+def test_patience_counts_evaluations_since_the_last_best_and_tripwire_uses_the_best(monkeypatch):
+    vals = iter([0.5, 0.6, 0.4, 0.45, 0.47, 0.2, 0.2, 0.2])
+    monkeypatch.setattr(T, "bce", lambda model, data, amp=False: next(vals))
+    run = trainer(steps=8, every=1, patience=2).run(**quiet)
+    assert [h["val_bce"] for h in run.history] == [0.5, 0.6, 0.4, 0.45, 0.47]
+    vals = iter([0.3, 0.5, 0.6, 0.2])
+    run = trainer(steps=4, every=1, tripwire=(0.4, 3)).run(**quiet)
+    assert not run.tripped and len(run.history) == 4
+
+
 def test_resume_equals_uninterrupted():
     full = trainer(steps=4, every=2).run(**quiet)
     first = trainer(steps=4, every=2)
