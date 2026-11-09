@@ -172,6 +172,13 @@ def test_pairs_cap_best_state_and_patience():
     assert len(v) < 40 and v[-1] >= min(v[:-1])
 
 
+@pytest.mark.parametrize("threshold, n_evals, tripped", [(0.0, 2, True), (10.0, 2, False)])
+def test_chr16_tripwire(threshold, n_evals, tripped):
+    run = trainer(steps=4, every=1, tripwire=(threshold, n_evals)).run(**quiet)
+    assert run.tripped is tripped
+    assert len(run.history) == (n_evals if tripped else 4)
+
+
 def test_resume_equals_uninterrupted():
     full = trainer(steps=4, every=2).run(**quiet)
     first = trainer(steps=4, every=2)

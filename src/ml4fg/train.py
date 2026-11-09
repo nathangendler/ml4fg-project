@@ -151,15 +151,17 @@ class Trainer:
     GradScaler when `amp` (default: on CUDA only). Every `eval_every_pairs` and after the last step it recomputes the
     stem BatchNorm statistics on BN_REGIONS fixed training regions, then records BCE on `val` (checkpoint selection)
     and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
+    With a tripwire (threshold, n), it stops and sets `tripped` when none of the first n evaluations has `val` BCE below
+    the threshold.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
-                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None):
+                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None):
         self.model, self.data, self.val, self.monitor = model, data, val, monitor or {}
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
         self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
-        self.patience, self.seed = patience, seed
+        self.patience, self.seed, self.tripwire, self.tripped = patience, seed, tripwire, False
         model.to(self.dev)
         self.opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
         self.sched = torch.optim.lr_scheduler.LambdaLR(self.opt, warmup_cosine(self.steps))
@@ -173,7 +175,7 @@ class Trainer:
 
     @property
     def done(self) -> bool:
-        return self.step >= self.steps or (self.patience is not None and self.bad >= self.patience)
+        return self.tripped or self.step >= self.steps or (self.patience is not None and self.bad >= self.patience)
 
     def train_step(self):
         t0 = time.time()
@@ -210,6 +212,8 @@ class Trainer:
             self.best_state = {k: t.detach().cpu().clone() for k, t in self.model.state_dict().items()}
         else:
             self.bad += 1
+        if self.tripwire is not None and len(self.history) == self.tripwire[1]:
+            self.tripped = self.best >= self.tripwire[0]
 
     def run(self, log=print):
         while not self.done:
@@ -223,7 +227,7 @@ class Trainer:
         """Everything a resumed run needs; the sampler is restored by replaying `step` batches from the seed."""
         return {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict(),
                 "scaler": self.scaler.state_dict(), "step": self.step, "bad": self.bad, "best": self.best,
-                "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n,
+                "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n, "tripped": self.tripped,
                 "train_seconds": self.train_seconds, "lr_used": self.lr_used}
 
     def load_state_dict(self, state: dict):
@@ -231,7 +235,7 @@ class Trainer:
         self.opt.load_state_dict(state["opt"])
         self.sched.load_state_dict(state["sched"])
         self.scaler.load_state_dict(state["scaler"])
-        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used"):
+        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used", "tripped"):
             setattr(self, k, state[k])
         self.draws = batches(self.data.y.shape[1], self.data.y.shape[0], self.seed)
         for _ in range(self.step):
