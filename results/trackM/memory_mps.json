@@ -1,0 +1,26 @@
+{
+ "torch": "2.14.1",
+ "device": "mps",
+ "amp": "fp16",
+ "regions": 16,
+ "units": 64,
+ "n_tf": 409,
+ "keys_with_null": 388,
+ "keys_padded": 392,
+ "models": {
+  "cross_attention": {
+   "first_step_s": 1.207,
+   "median_step_s": 0.966,
+   "pairs_per_s": 1060,
+   "mps_driver_allocated_GB": 3.33,
+   "loss": 0.7277176976203918
+  },
+  "adaln": {
+   "first_step_s": 0.8,
+   "median_step_s": 0.65,
+   "pairs_per_s": 1575,
+   "mps_driver_allocated_GB": 2.27,
+   "loss": 0.6952682733535767
+  }
+ }
+}

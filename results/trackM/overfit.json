@@ -1,0 +1,18 @@
+{
+ "device": "mps",
+ "torch": "2.14.1",
+ "machine": "arm64",
+ "steps": 400,
+ "batch_regions": 16,
+ "batch_units": 32,
+ "n_tf": 12,
+ "train_seconds": 114.3,
+ "eval_loss": 0.3883035443723202,
+ "label_entropy_floor": 0.3871671073138714,
+ "loss_over_floor": 1.0029352624150674,
+ "planted_effect": 0.3923155292868614,
+ "planted_effect_after_knockout": -0.0002589616924524307,
+ "motif_regions_pred_after_knockout": 0.09921418130397797,
+ "expected_planted_effect": 0.4,
+ "base_rate": 0.1
+}

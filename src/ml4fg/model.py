@@ -1,0 +1,183 @@
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+SEQ_LEN = 1344
+N_TOKENS = 28
+D_MODEL = 128
+N_HEADS = 4
+N_LAYERS = 4
+
+
+class GELU(nn.Module):
+    def forward(self, x):
+        return torch.sigmoid(1.702 * x) * x
+
+
+class ConvBlock(nn.Module):
+    def __init__(self, cin, cout, kernel, pool):
+        super().__init__()
+        self.act = GELU()
+        self.conv = nn.Conv1d(cin, cout, kernel, padding="same", bias=False)
+        self.batch_norm = nn.BatchNorm1d(cout, eps=1e-3)
+        self.pool = nn.MaxPool1d(pool, padding=(pool - 1) // 2)
+
+    def forward(self, x):
+        return self.pool(self.batch_norm(self.conv(self.act(x))))
+
+
+def tower_filters(n_tower=4, init=288, mult=1.122):
+    out, c = [], init
+    for i in range(n_tower):
+        c = int(round(c * mult)) if i > 0 else c
+        out.append(c)
+    return out
+
+
+class Stem(nn.Module):
+    """scBasset conv stem and tower, stopped after the fourth tower pool, projected to D_MODEL.
+
+    seq: (R, SEQ_LEN, 4) one-hot. Returns (R, N_TOKENS, D_MODEL).
+    """
+
+    def __init__(self, d=D_MODEL):
+        super().__init__()
+        blocks, c = [ConvBlock(4, 288, 17, 3)], 288
+        for nc in tower_filters():
+            blocks.append(ConvBlock(c, nc, 5, 2))
+            c = nc
+        self.blocks = nn.Sequential(*blocks)
+        self.act = GELU()
+        self.proj = nn.Linear(c, d)
+
+    def forward(self, seq):
+        h = self.blocks(seq.transpose(1, 2))
+        return self.proj(self.act(h.transpose(1, 2)))
+
+
+def rope_tables(n, dh, base=10000.0):
+    inv = base ** (-torch.arange(0, dh, 2, dtype=torch.float32) / dh)
+    ang = torch.arange(n, dtype=torch.float32)[:, None] * inv[None]
+    ang = torch.cat([ang, ang], -1)
+    return ang.cos(), ang.sin()
+
+
+def rope(x, cos, sin):
+    x1, x2 = x.chunk(2, -1)
+    return x * cos + torch.cat([-x2, x1], -1) * sin
+
+
+def heads(x, h):
+    return x.unflatten(-1, (h, -1)).transpose(-3, -2)
+
+
+def merge(x):
+    return x.transpose(-3, -2).flatten(-2)
+
+
+def modulate(x, norm, mod):
+    x = norm(x)
+    if mod is None:
+        return x
+    scale, shift = mod
+    return x * (1 + scale) + shift
+
+
+class Block(nn.Module):
+    def __init__(self, d, h, cross, affine):
+        super().__init__()
+        self.h = h
+        self.norm_sa = nn.LayerNorm(d, elementwise_affine=affine)
+        self.qkv = nn.Linear(d, 3 * d)
+        self.sa_out = nn.Linear(d, d)
+        self.cross = cross
+        if cross:
+            self.norm_ca = nn.LayerNorm(d, elementwise_affine=affine)
+            self.ca_q = nn.Linear(d, d)
+            self.ca_kv = nn.Linear(d, 2 * d)
+            self.ca_out = nn.Linear(d, d)
+        self.norm_ff = nn.LayerNorm(d, elementwise_affine=affine)
+        self.ff = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+
+    def forward(self, x, cos, sin, tf_table=None, key_idx=None, mask=None, mods=(None, None)):
+        """x: (M, R, L, D). Cross-attention keys: tf_table (n_tf + 1, D), key_idx (M, K), mask (M, 1, 1, K)."""
+        M, R, L, D = x.shape
+        q, k, v = self.qkv(modulate(x, self.norm_sa, mods[0])).reshape(M * R, L, 3 * D).chunk(3, -1)
+        q, k, v = heads(q, self.h), heads(k, self.h), heads(v, self.h)
+        a = F.scaled_dot_product_attention(rope(q, cos, sin), rope(k, cos, sin), v)
+        x = x + self.sa_out(merge(a)).reshape(M, R, L, D)
+        if self.cross:
+            q = heads(self.ca_q(self.norm_ca(x)).reshape(M, R * L, D), self.h)
+            k, v = self.ca_kv(tf_table)[key_idx].chunk(2, -1)
+            a = F.scaled_dot_product_attention(q, heads(k, self.h), heads(v, self.h), attn_mask=mask.to(q.dtype))
+            x = x + self.ca_out(merge(a)).reshape(M, R, L, D)
+        return x + self.ff(modulate(x, self.norm_ff, mods[1]))
+
+
+def build_keys(expr, multiple=8):
+    """Keys for each unit from dense expr (M, n_tf) of log1p(CP10k).
+
+    Returns key_idx (M, K) and key_bias (M, K): position 0 is the null key (index n_tf, bias 0),
+    then each expressed TF with its expression as bias, then padding (bias -inf). K is a multiple of `multiple`.
+    """
+    M, n_tf = expr.shape
+    nz = expr > 0
+    n = nz.sum(1)
+    k = -(-(int(n.max()) + 1) // multiple) * multiple
+    order = torch.argsort((~nz).to(torch.int8), dim=1, stable=True)[:, : k - 1]
+    order = F.pad(order, (0, k - 1 - order.shape[1]))
+    real = torch.arange(k - 1, device=expr.device)[None] < n[:, None]
+    idx = torch.where(real, order, n_tf)
+    bias = torch.where(real, expr.gather(1, order), float("-inf"))
+    null_idx = torch.full((M, 1), n_tf, dtype=idx.dtype, device=expr.device)
+    return torch.cat([null_idx, idx], 1), torch.cat([torch.zeros_like(bias[:, :1]), bias], 1)
+
+
+class Trunk(nn.Module):
+    def __init__(self, cross, affine, d=D_MODEL, h=N_HEADS, n_layers=N_LAYERS):
+        super().__init__()
+        self.stem = Stem(d)
+        self.blocks = nn.ModuleList(Block(d, h, cross, affine) for _ in range(n_layers))
+        self.norm = nn.LayerNorm(d, elementwise_affine=affine)
+        self.head = nn.Linear(d, 1)
+        cos, sin = rope_tables(N_TOKENS, d // h)
+        self.register_buffer("cos", cos, persistent=False)
+        self.register_buffer("sin", sin, persistent=False)
+
+    def run(self, seq, n_units, mods=None, **cross_kw):
+        tokens = self.stem(seq)
+        x = tokens[None].expand(n_units, -1, -1, -1)
+        mods = mods or [(None, None)] * len(self.blocks) + [None]
+        for block, m in zip(self.blocks, mods):
+            x = block(x, self.cos, self.sin, mods=m, **cross_kw)
+        return self.head(modulate(x, self.norm, mods[-1]).mean(2)).squeeze(-1)
+
+
+class CrossAttnModel(Trunk):
+    """Main model. forward(seq (R, SEQ_LEN, 4), key_idx (M, K), key_bias (M, K)) -> logits (M, R)."""
+
+    def __init__(self, n_tf, **kw):
+        super().__init__(cross=True, affine=True, **kw)
+        self.tf_emb = nn.Embedding(n_tf + 1, self.head.in_features)
+
+    def forward(self, seq, key_idx, key_bias):
+        mask = key_bias[:, None, None, :]
+        return self.run(seq, key_idx.shape[0], tf_table=self.tf_emb.weight, key_idx=key_idx, mask=mask)
+
+
+class AdaLNModel(Trunk):
+    """adaLN control. forward(seq (R, SEQ_LEN, 4), expr (M, n_tf) log1p(CP10k)) -> logits (M, R)."""
+
+    def __init__(self, n_tf, d=D_MODEL, **kw):
+        super().__init__(cross=False, affine=False, d=d, **kw)
+        self.n_norms = 2 * len(self.blocks) + 1
+        self.cond = nn.Sequential(nn.Linear(n_tf, d), nn.GELU(), nn.Linear(d, self.n_norms * 2 * d))
+        nn.init.zeros_(self.cond[-1].weight)
+        nn.init.zeros_(self.cond[-1].bias)
+
+    def forward(self, seq, expr):
+        M, d = expr.shape[0], self.head.in_features
+        c = self.cond(expr).view(M, self.n_norms, 2, 1, 1, d)
+        pairs = [(c[:, i, 0], c[:, i, 1]) for i in range(self.n_norms)]
+        mods = [(pairs[2 * i], pairs[2 * i + 1]) for i in range(len(self.blocks))] + [pairs[-1]]
+        return self.run(seq, M, mods=mods)
