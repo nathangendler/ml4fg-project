@@ -26,7 +26,7 @@ The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead.
 ## Tests
 
 ```
-pytest tests/
+make test
 ```
 
 ## Data
@@ -36,3 +36,7 @@ Raw and processed data live under `data/` and are not tracked. `data_manifest.ts
 ```
 python -I bench/data_facts.py data/raw data/facts.json
 ```
+
+## Phase 1 pipeline (Mac only)
+
+`make data` runs the PBMC pipeline in order (fetch, QC and doublets, CellTypist labels, TF list, sequences, folds and metacells) and writes `data/processed/pbmc/` plus summaries in `results/phase1/`. `make figures` regenerates `figures/phase1/`. Later phases load a fold with `ml4fg.folds.load_fold(k)`.
