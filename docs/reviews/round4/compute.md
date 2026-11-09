@@ -1,0 +1,3 @@
+Compute round 4. Correct: scBasset external_indexing (scvi-tools >= 1.2.0), validation_loss is BCE, parity host fallback, k=max(1,..), phase 7 sizing, budget ~$55, peak memory.
+Nits: C20 scBasset early_stopping_mode="min" and patience 3-5 via trainer_kwargs (default patience 45 > ~14 epochs), keep best checkpoint; C21 drop Cloud Shell (50 h/week, 40-min idle), use Cloud Scheduler HTTP instances.start with service-account token or Mac caffeinate -s on AC; C22 CPU test must use GradScaler('cpu', enabled=True) with fp16 autocast and assert scale and _growth_tracker; N6 "about 10" per half; N7 reset_peak_memory_stats, include backward and optimizer step.
+VERDICT: GOOD TO GO

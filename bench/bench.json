@@ -1,0 +1,42 @@
+{
+ "explicit_attn": true,
+ "device": "mps",
+ "torch": "2.8.0",
+ "n_tf": 409,
+ "ks": {
+  "cell_p90": 96,
+  "cell_max": 324,
+  "metacell_p90": 342,
+  "metacell_max": 387
+ },
+ "runs": [
+  {
+   "L": 7,
+   "K_name": "cell_p90",
+   "K": 96,
+   "flops_per_pair": 43638528.0,
+   "sweep": [
+    {
+     "batch": 512,
+     "step_s": 0.1629528119956376,
+     "pairs_per_s": 3142.0138979479943
+    },
+    {
+     "batch": 2048,
+     "step_s": 0.6056090210040566,
+     "pairs_per_s": 3381.7197712883503
+    },
+    {
+     "batch": 8192,
+     "step_s": 2.417772853994393,
+     "pairs_per_s": 3388.242194243363
+    }
+   ],
+   "best": {
+    "batch": 8192,
+    "step_s": 2.417772853994393,
+    "pairs_per_s": 3388.242194243363
+   }
+  }
+ ]
+}

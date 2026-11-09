@@ -1,0 +1,37 @@
+Matplotlib is building the font cache; this may take a moment.
+/private/tmp/claude-501/-Users-nathangendler-vscode/749626b5-2116-45f6-a422-c8ef7fb9353c/scratchpad/venv/lib/python3.12/site-packages/scanpy/readwrite.py:323: UserWarning: Variable names are not unique. To make them unique, call `.var_names_make_unique`.
+  return AnnData(matrix, obs=obs_dict, var=var_dict)
+{
+ "cells_raw": 11898,
+ "peaks_raw": 143887,
+ "genes_raw": 36601,
+ "qc_rule": "RNA genes>=200, mito<20%, ATAC peak counts>=1000",
+ "cells_qc": 11395,
+ "peaks_1pct": 102250,
+ "lambert_tfs": 1639,
+ "jaspar_human_core_matrices": 892,
+ "jaspar_human_names": 790,
+ "lambert_with_jaspar": 785,
+ "tfs_final": 409,
+ "tfs_lambert_detected_no_motif_filter": 981,
+ "tf_keys_per_cell": {
+  "median": 61.0,
+  "p90": 96.0,
+  "max": 324,
+  "mean": 65.47038174637999
+ },
+ "leiden_clusters": 19,
+ "metacells": 383,
+ "metacell_size": {
+  "median": 29.0,
+  "p90": 43.0,
+  "max": 95,
+  "mean": 29.75195822454308
+ },
+ "tf_keys_per_metacell": {
+  "median": 300.0,
+  "p90": 342.0,
+  "max": 387,
+  "mean": 295.44125326370755
+ }
+}
