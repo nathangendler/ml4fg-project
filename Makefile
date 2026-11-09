@@ -1,6 +1,6 @@
 PY = python -I
 
-.PHONY: data figures test
+.PHONY: data figures test baselines
 
 data:
 	$(PY) scripts/fetch_data.py
@@ -15,3 +15,6 @@ figures:
 
 test:
 	python -m pytest -q tests/
+
+baselines:
+	$(PY) scripts/run_baselines.py
