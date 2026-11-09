@@ -1,0 +1,45 @@
+{
+ "params": 102,
+ "params_without_gradient": [],
+ "tf_emb_rows_with_gradient": 407,
+ "tf_emb_rows_expressed_in_batch_plus_null": 407,
+ "overfit": {
+  "regions": 16,
+  "units": 260,
+  "label_entropy_floor": 0.14980845153331757,
+  "region_mean_bce": 0.1718263477087021,
+  "history": [
+   {
+    "step": 100,
+    "train_bce": 0.18151406660676003,
+    "val_bce": 0.16995996236801147
+   },
+   {
+    "step": 200,
+    "train_bce": 0.16921885907649994,
+    "val_bce": 0.16855137050151825
+   },
+   {
+    "step": 300,
+    "train_bce": 0.16767722144722938,
+    "val_bce": 0.16670379042625427
+   },
+   {
+    "step": 400,
+    "train_bce": 0.16615306973457336,
+    "val_bce": 0.16561174392700195
+   },
+   {
+    "step": 500,
+    "train_bce": 0.16511678367853164,
+    "val_bce": 0.1645851731300354
+   },
+   {
+    "step": 600,
+    "train_bce": 0.16448879793286322,
+    "val_bce": 0.16439370810985565
+   }
+  ],
+  "seconds": 768.3261969089508
+ }
+}

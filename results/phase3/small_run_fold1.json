@@ -1,11 +1,10 @@
 {
   "fold": 1,
-  "scope": "validation metacells x one train chromosome's regions (gate); validation metacells x chr16 (checkpoint selection); no test cells or test chromosomes",
-  "gate": "a model passes at a checkpoint when it beats region_mean on bce (lower) and pooled_auroc (higher) on fit_regions",
+  "scope": "validation metacells x chr21 regions (gate, and gate_bce in history); validation metacells x chr16 (checkpoint selection); no test cells or test chromosomes",
+  "gate": "the best_chr16 checkpoint passes when it beats region_mean on bce (lower) and pooled_auroc (higher); last is a diagnostic",
   "config": {
     "chrom": "chr21",
-    "n_chrom_regions": 1225,
-    "n_fit_regions": 1225,
+    "n_regions": 1225,
     "n_train_metacells": 260,
     "n_val_metacells": 31,
     "n_chr16_regions": 3635,
@@ -21,8 +20,10 @@
     "patience": null,
     "lr": 0.001,
     "weight_decay": 0.01,
+    "weight_decay_excludes": "norms, biases, embeddings",
     "warmup": 0.05,
     "clip_norm": 1.0,
+    "bn_recompute_regions": 1024,
     "seed": 0
   },
   "runtime": {
@@ -31,240 +32,167 @@
     "machine": "arm64"
   },
   "baselines": {
-    "fit_regions": {
-      "region_mean": {
-        "n_units": 31,
-        "n_regions": 1225,
-        "n_constant": 0,
-        "n_constant_pred": 1225,
-        "pearson_mean": 0.0,
-        "pearson_median": 0.0,
-        "auroc_mean": 0.5,
-        "auroc_median": 0.5,
-        "auprc_mean": 0.07402054254385732,
-        "auprc_median": 0.02956220913906739,
-        "pooled_auroc": 0.8345197716448631,
-        "pooled_auprc": 0.39787675882813706,
-        "bce": 0.19979640110319055
-      },
-      "type_mean": {
-        "n_units": 31,
-        "n_regions": 1225,
-        "n_constant": 0,
-        "n_constant_pred": 0,
-        "pearson_mean": 0.5369747559065852,
-        "pearson_median": 0.5805779256566934,
-        "auroc_mean": 0.692787660895506,
-        "auroc_median": 0.7005910794252433,
-        "auprc_mean": 0.11808273185571119,
-        "auprc_median": 0.06699813843657629,
-        "pooled_auroc": 0.8794988544511817,
-        "pooled_auprc": 0.437012557567985,
-        "bce": 0.18540253525246908
-      }
+    "region_mean": {
+      "n_units": 31,
+      "n_regions": 1225,
+      "n_constant": 0,
+      "n_constant_pred": 1225,
+      "pearson_mean": 0.0,
+      "pearson_median": 0.0,
+      "auroc_mean": 0.5,
+      "auroc_median": 0.5,
+      "auprc_mean": 0.07402054254385732,
+      "auprc_median": 0.02956220913906739,
+      "pooled_auroc": 0.8345197716448631,
+      "pooled_auprc": 0.39787675882813706,
+      "bce": 0.19979640110319055
     },
-    "chrom_regions": {
-      "region_mean": {
-        "n_units": 31,
-        "n_regions": 1225,
-        "n_constant": 0,
-        "n_constant_pred": 1225,
-        "pearson_mean": 0.0,
-        "pearson_median": 0.0,
-        "auroc_mean": 0.5,
-        "auroc_median": 0.5,
-        "auprc_mean": 0.07402054254385732,
-        "auprc_median": 0.02956220913906739,
-        "pooled_auroc": 0.8345197716448631,
-        "pooled_auprc": 0.39787675882813706,
-        "bce": 0.19979640110319055
-      },
-      "type_mean": {
-        "n_units": 31,
-        "n_regions": 1225,
-        "n_constant": 0,
-        "n_constant_pred": 0,
-        "pearson_mean": 0.5369747559065852,
-        "pearson_median": 0.5805779256566934,
-        "auroc_mean": 0.692787660895506,
-        "auroc_median": 0.7005910794252433,
-        "auprc_mean": 0.11808273185571119,
-        "auprc_median": 0.06699813843657629,
-        "pooled_auroc": 0.8794988544511817,
-        "pooled_auprc": 0.437012557567985,
-        "bce": 0.18540253525246908
-      }
+    "type_mean": {
+      "n_units": 31,
+      "n_regions": 1225,
+      "n_constant": 0,
+      "n_constant_pred": 0,
+      "pearson_mean": 0.5369747559065852,
+      "pearson_median": 0.5805779256566934,
+      "auroc_mean": 0.692787660895506,
+      "auroc_median": 0.7005910794252433,
+      "auprc_mean": 0.11808273185571119,
+      "auprc_median": 0.06699813843657629,
+      "pooled_auroc": 0.8794988544511817,
+      "pooled_auprc": 0.437012557567985,
+      "bce": 0.18540253525246908
     }
   },
   "train_pairs_region_mean_bce": 0.20240443281915335,
   "models": {
     "cross_attention": {
-      "train_seconds": 5249.61061000824,
+      "wall_seconds": 3592.4124138355255,
       "history": [
         {
           "step": 560,
           "pairs": 573440,
-          "train_bce": 0.2433274677821568,
-          "val_bce": 0.3200703561306,
-          "lr": 0.0009397368756032445,
-          "train_pairs_per_s": 499.47061510893667,
-          "seconds": 1191.3396911621094
+          "lr": 0.0009400176276514002,
+          "train_bce": 0.24300313171531474,
+          "val_bce": 0.27720391750335693,
+          "gate_bce": 0.22588226199150085,
+          "train_seconds": 558.6235315799713,
+          "train_pairs_per_s": 1026.523172731594,
+          "eval_seconds": 55.222864866256714
         },
         {
           "step": 1120,
           "pairs": 1146880,
-          "train_bce": 0.21716202327183315,
-          "val_bce": 0.3054956793785095,
-          "lr": 0.0007008477123264848,
-          "train_pairs_per_s": 634.3242877985303,
-          "seconds": 953.2391321659088
+          "lr": 0.0007013883591057642,
+          "train_bce": 0.2159060460249228,
+          "val_bce": 0.2793480455875397,
+          "gate_bce": 0.20277950167655945,
+          "train_seconds": 597.5724756717682,
+          "train_pairs_per_s": 959.6158179062056,
+          "eval_seconds": 51.41704607009888
         },
         {
           "step": 1680,
           "pairs": 1720320,
-          "train_bce": 0.2046358108520508,
-          "val_bce": 0.2824609577655792,
-          "lr": 0.00037725725642960036,
-          "train_pairs_per_s": 579.9755120475367,
-          "seconds": 1035.9479308128357
+          "lr": 0.00037782979693105304,
+          "train_bce": 0.20694619973323175,
+          "val_bce": 0.28733447194099426,
+          "gate_bce": 0.19719037413597107,
+          "train_seconds": 644.7955341339111,
+          "train_pairs_per_s": 889.3361843305013,
+          "eval_seconds": 64.54760789871216
         },
         {
           "step": 2240,
           "pairs": 2293760,
-          "train_bce": 0.1940439224243164,
-          "val_bce": 0.30221760272979736,
-          "lr": 0.00010542974530180327,
-          "train_pairs_per_s": 580.4365778854964,
-          "seconds": 1033.9625499248505
+          "lr": 0.00010579272832845654,
+          "train_bce": 0.19661039980128409,
+          "val_bce": 0.2935907542705536,
+          "gate_bce": 0.18984940648078918,
+          "train_seconds": 720.9479029178619,
+          "train_pairs_per_s": 795.3972786093705,
+          "eval_seconds": 59.89197587966919
         },
         {
           "step": 2800,
           "pairs": 2867200,
-          "train_bce": 0.18939685821533203,
-          "val_bce": 0.2972378730773926,
-          "lr": 0.0,
-          "train_pairs_per_s": 582.0565983247294,
-          "seconds": 1033.7245581150055
+          "lr": 3.487196582052654e-10,
+          "train_bce": 0.19086645083235843,
+          "val_bce": 0.2991744577884674,
+          "gate_bce": 0.18838737905025482,
+          "train_seconds": 772.8955063819885,
+          "train_pairs_per_s": 741.9372932886331,
+          "eval_seconds": 64.10936498641968
         }
       ],
       "checkpoints": {
         "last": {
           "step": 2800,
           "scores": {
-            "train_pairs_bce": 0.1892555058002472,
-            "fit_regions": {
-              "n_units": 31,
-              "n_regions": 1225,
-              "n_constant": 0,
-              "n_constant_pred": 0,
-              "pearson_mean": 0.46333490061541016,
-              "pearson_median": 0.5044424011405441,
-              "auroc_mean": 0.6720117895898702,
-              "auroc_median": 0.6719948506089881,
-              "auprc_mean": 0.11487234916936438,
-              "auprc_median": 0.0629554308705757,
-              "pooled_auroc": 0.8724125534887726,
-              "pooled_auprc": 0.426301826224918,
-              "bce": 0.18736835621110542,
-              "beats": {
-                "region_mean": {
-                  "bce": true,
-                  "pooled_auroc": true
-                },
-                "type_mean": {
-                  "bce": false,
-                  "pooled_auroc": false
-                }
+            "n_units": 31,
+            "n_regions": 1225,
+            "n_constant": 0,
+            "n_constant_pred": 0,
+            "pearson_mean": 0.4530062598422782,
+            "pearson_median": 0.4982660318620072,
+            "auroc_mean": 0.6698376975410445,
+            "auroc_median": 0.6697167038931762,
+            "auprc_mean": 0.11373129135495468,
+            "auprc_median": 0.06279675240329892,
+            "pooled_auroc": 0.8702432243064511,
+            "pooled_auprc": 0.4214170059448304,
+            "bce": 0.18838737344944254,
+            "beats": {
+              "region_mean": {
+                "bce": true,
+                "pooled_auroc": true
+              },
+              "type_mean": {
+                "bce": false,
+                "pooled_auroc": false
               }
             },
-            "chrom_regions": {
-              "n_units": 31,
-              "n_regions": 1225,
-              "n_constant": 0,
-              "n_constant_pred": 0,
-              "pearson_mean": 0.46333490061541016,
-              "pearson_median": 0.5044424011405441,
-              "auroc_mean": 0.6720117895898702,
-              "auroc_median": 0.6719948506089881,
-              "auprc_mean": 0.11487234916936438,
-              "auprc_median": 0.0629554308705757,
-              "pooled_auroc": 0.8724125534887726,
-              "pooled_auprc": 0.426301826224918,
-              "bce": 0.18736835621110542,
-              "beats": {
-                "region_mean": {
-                  "bce": true,
-                  "pooled_auroc": true
-                },
-                "type_mean": {
-                  "bce": false,
-                  "pooled_auroc": false
-                }
-              }
-            }
+            "margin_over_region_mean": {
+              "bce": 0.011409027653748016,
+              "pooled_auroc": 0.03572345266158794
+            },
+            "train_pairs_bce": 0.19029246270656586
           }
         },
         "best_chr16": {
-          "step": 1680,
+          "step": 560,
           "scores": {
-            "train_pairs_bce": 0.19927369058132172,
-            "fit_regions": {
-              "n_units": 31,
-              "n_regions": 1225,
-              "n_constant": 0,
-              "n_constant_pred": 0,
-              "pearson_mean": 0.36006832762418417,
-              "pearson_median": 0.41502315176550003,
-              "auroc_mean": 0.6344968665937685,
-              "auroc_median": 0.6413989296130409,
-              "auprc_mean": 0.1080203341731224,
-              "auprc_median": 0.054684047237977984,
-              "pooled_auroc": 0.8546897906732722,
-              "pooled_auprc": 0.41027891682932,
-              "bce": 0.19706420945333136,
-              "beats": {
-                "region_mean": {
-                  "bce": true,
-                  "pooled_auroc": true
-                },
-                "type_mean": {
-                  "bce": false,
-                  "pooled_auroc": false
-                }
+            "n_units": 31,
+            "n_regions": 1225,
+            "n_constant": 0,
+            "n_constant_pred": 0,
+            "pearson_mean": 0.17415215586605845,
+            "pearson_median": 0.19733240222927106,
+            "auroc_mean": 0.58536640874296,
+            "auroc_median": 0.567100037830527,
+            "auprc_mean": 0.09556539224491276,
+            "auprc_median": 0.04742997838942518,
+            "pooled_auroc": 0.7610582195217702,
+            "pooled_auprc": 0.2968751915001984,
+            "bce": 0.22588226982473594,
+            "beats": {
+              "region_mean": {
+                "bce": false,
+                "pooled_auroc": false
+              },
+              "type_mean": {
+                "bce": false,
+                "pooled_auroc": false
               }
             },
-            "chrom_regions": {
-              "n_units": 31,
-              "n_regions": 1225,
-              "n_constant": 0,
-              "n_constant_pred": 0,
-              "pearson_mean": 0.36006832762418417,
-              "pearson_median": 0.41502315176550003,
-              "auroc_mean": 0.6344968665937685,
-              "auroc_median": 0.6413989296130409,
-              "auprc_mean": 0.1080203341731224,
-              "auprc_median": 0.054684047237977984,
-              "pooled_auroc": 0.8546897906732722,
-              "pooled_auprc": 0.41027891682932,
-              "bce": 0.19706420945333136,
-              "beats": {
-                "region_mean": {
-                  "bce": true,
-                  "pooled_auroc": true
-                },
-                "type_mean": {
-                  "bce": false,
-                  "pooled_auroc": false
-                }
-              }
-            }
+            "margin_over_region_mean": {
+              "bce": -0.02608586872154539,
+              "pooled_auroc": -0.07346155212309291
+            },
+            "train_pairs_bce": 0.22808906435966492
           }
         }
       },
-      "pass": {
-        "last": true,
-        "best_chr16": true
-      }
+      "pass": false
     }
   }
 }
