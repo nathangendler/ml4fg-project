@@ -1,0 +1,170 @@
+{
+ "regions": {
+  "test": 7788,
+  "train": 84473,
+  "val": 3635
+ },
+ "seeds": {
+  "split": 0,
+  "pca": 0,
+  "kmeans": 0,
+  "kmeans_n_init": 3
+ },
+ "folds": {
+  "1": {
+   "fold": 1,
+   "heldout_lineage": "B cells",
+   "heldout_fine_types": [
+    "Age-associated B cells",
+    "Memory B cells",
+    "Naive B cells"
+   ],
+   "cells": {
+    "train": 7794,
+    "val": 974,
+    "test": 1729
+   },
+   "heldout_cells": 755,
+   "metacells": {
+    "train": 260,
+    "val": 31,
+    "test": 56
+   },
+   "heldout_metacells": 25,
+   "dropped_types": {
+    "train": {
+     "CD16- NK cells": 12,
+     "Plasma cells": 11
+    },
+    "val": {
+     "CD16- NK cells": 2,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    },
+    "test": {
+     "CD16- NK cells": 2,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    }
+   },
+   "metacell_size": {
+    "min": 1,
+    "median": 30.0,
+    "p90": 42.0,
+    "max": 57
+   },
+   "training_cells_in_metacells": 7771,
+   "pca_explained_variance_ratio_sum": 0.4225042462348938,
+   "untrained_tfs": 6
+  },
+  "2": {
+   "fold": 2,
+   "heldout_lineage": "Monocytes",
+   "heldout_fine_types": [
+    "Classical monocytes",
+    "Non-classical monocytes"
+   ],
+   "cells": {
+    "train": 5790,
+    "val": 725,
+    "test": 3982
+   },
+   "heldout_cells": 3257,
+   "metacells": {
+    "train": 192,
+    "val": 23,
+    "test": 131
+   },
+   "heldout_metacells": 108,
+   "dropped_types": {
+    "train": {
+     "CD16- NK cells": 12,
+     "Plasma cells": 11
+    },
+    "val": {
+     "Age-associated B cells": 9,
+     "CD16- NK cells": 2,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    },
+    "test": {
+     "Age-associated B cells": 9,
+     "CD16- NK cells": 2,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    }
+   },
+   "metacell_size": {
+    "min": 3,
+    "median": 30.0,
+    "p90": 43.0,
+    "max": 62
+   },
+   "training_cells_in_metacells": 5767,
+   "pca_explained_variance_ratio_sum": 0.35061269998550415,
+   "untrained_tfs": 13
+  },
+  "3": {
+   "fold": 3,
+   "heldout_lineage": "ILC",
+   "heldout_fine_types": [
+    "CD16+ NK cells",
+    "CD16- NK cells"
+   ],
+   "cells": {
+    "train": 8085,
+    "val": 1010,
+    "test": 1402
+   },
+   "heldout_cells": 392,
+   "metacells": {
+    "train": 269,
+    "val": 32,
+    "test": 46
+   },
+   "heldout_metacells": 14,
+   "dropped_types": {
+    "train": {
+     "Plasma cells": 11
+    },
+    "val": {
+     "Age-associated B cells": 9,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    },
+    "test": {
+     "Age-associated B cells": 9,
+     "CD8a/a": 2,
+     "HSC/MPP": 2,
+     "MAIT cells": 12,
+     "Plasma cells": 2,
+     "pDC": 10
+    }
+   },
+   "metacell_size": {
+    "min": 1,
+    "median": 30.0,
+    "p90": 43.0,
+    "max": 71
+   },
+   "training_cells_in_metacells": 8074,
+   "pca_explained_variance_ratio_sum": 0.4403548538684845,
+   "untrained_tfs": 1
+  }
+ }
+}
