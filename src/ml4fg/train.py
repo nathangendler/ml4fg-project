@@ -4,6 +4,7 @@ Each batch is REGIONS x UNITS training (metacell, region) pairs. `Trunk.run` run
 regions and expands its tokens across units. A run stops at its pairs ceiling or, given a patience, when BCE on
 validation metacells x chr16 stops improving. Before each evaluation the stem BatchNorm statistics are recomputed
 on a fixed set of training regions."""
+import copy
 import math
 import time
 from dataclasses import dataclass
@@ -11,7 +12,6 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from ml4fg.folds import fraction_open
 from ml4fg.grid import grid_cell
 from ml4fg.model import CrossAttnModel, build_keys
 from ml4fg.model import loss as bce_loss
@@ -19,7 +19,8 @@ from ml4fg.train_xchrom import cell_inputs
 
 REGIONS, UNITS = 16, 64
 PER_BATCH = REGIONS * UNITS
-LR, WEIGHT_DECAY, WARMUP, CLIP_NORM = 1e-3, 0.01, 0.05, 1.0
+LR, WEIGHT_DECAY, CLIP_NORM = 1e-3, 0.01, 1.0
+WARMUP_STEPS, PLATEAU_EVALS, MIN_LR = 1000, 3, 1e-5
 BN_REGIONS, BN_SEED = 1024, 0
 PAIRS_PER_FORWARD = 2048
 
@@ -138,25 +139,19 @@ def param_groups(model, weight_decay):
     return [{"params": decay, "weight_decay": weight_decay}, {"params": rest, "weight_decay": 0.0}]
 
 
-def warmup_cosine(steps: int):
-    """LR factor for the step after `s` scheduler steps: linear warmup over the first WARMUP of the steps, then cosine
-    decay that would reach 0 one step after the last."""
-    warm = max(1, round(WARMUP * steps))
-    return lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm)))
-
-
 class Trainer:
-    """Trains `model` on `data` (training metacells x training regions) for at most max_pairs // PER_BATCH steps:
-    AdamW with a linear warmup and cosine decay over those steps, global gradient-norm clip, fp16 autocast with a
-    GradScaler when `amp` (default: on CUDA only). Every `eval_every_pairs` and after the last step it recomputes the
-    stem BatchNorm statistics on BN_REGIONS fixed training regions, then records BCE on `val` (checkpoint selection)
-    and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
+    """Trains `model` on `data` (training metacells x training regions) for at most max_pairs // PER_BATCH steps, a
+    backstop: AdamW, global gradient-norm clip, fp16 autocast with a GradScaler when `amp` (default: on CUDA only). The
+    LR rises linearly to `lr` over `warmup_steps`, then stays there, halving (not below MIN_LR) after every
+    PLATEAU_EVALS consecutive evaluations without a new best `val` BCE; it does not depend on max_pairs.
+    Every `eval_every_pairs` and after the last step it recomputes the stem BatchNorm statistics on BN_REGIONS fixed
+    training regions, then records BCE on `val` (checkpoint selection) and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
     With a tripwire (threshold, n), it stops and sets `tripped` when none of the first n evaluations has `val` BCE below
     the threshold.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
-                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None):
+                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS):
         self.model, self.data, self.val, self.monitor = model, data, val, monitor or {}
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
@@ -164,7 +159,7 @@ class Trainer:
         self.patience, self.seed, self.tripwire, self.tripped = patience, seed, tripwire, False
         model.to(self.dev)
         self.opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
-        self.sched = torch.optim.lr_scheduler.LambdaLR(self.opt, warmup_cosine(self.steps))
+        self.peak, self.warmup_steps, self.scale, self.plateau = lr, warmup_steps, 1.0, 0
         self.scaler = torch.amp.GradScaler(self.dev.type, enabled=self.amp)
         n_regions = data.y.shape[1]
         bn = np.random.default_rng(BN_SEED).permutation(n_regions)[: min(BN_REGIONS, n_regions)]
@@ -188,10 +183,11 @@ class Trainer:
         self.scaler.scale(value).backward()
         self.scaler.unscale_(self.opt)
         torch.nn.utils.clip_grad_norm_(self.model.parameters(), CLIP_NORM)
-        self.lr_used = self.opt.param_groups[0]["lr"]
+        self.lr_used = self.peak * min(1.0, (self.step + 1) / self.warmup_steps) * self.scale
+        for g in self.opt.param_groups:
+            g["lr"] = self.lr_used
         self.scaler.step(self.opt)
         self.scaler.update()
-        self.sched.step()
         self.step += 1
         self.total, self.n = self.total + value.item(), self.n + 1
         self.train_seconds += time.time() - t0
@@ -208,10 +204,12 @@ class Trainer:
         log(h)
         self.total, self.n, self.train_seconds = 0.0, 0, 0.0
         if v < self.best:
-            self.best, self.bad = v, 0
+            self.best, self.bad, self.plateau = v, 0, 0
             self.best_state = {k: t.detach().cpu().clone() for k, t in self.model.state_dict().items()}
         else:
-            self.bad += 1
+            self.bad, self.plateau = self.bad + 1, self.plateau + 1
+            if self.plateau == PLATEAU_EVALS:
+                self.scale, self.plateau = max(self.scale / 2, MIN_LR / self.peak), 0
         if self.tripwire is not None and len(self.history) == self.tripwire[1]:
             self.tripped = self.best >= self.tripwire[0]
 
@@ -224,18 +222,17 @@ class Trainer:
         return self
 
     def state_dict(self) -> dict:
-        """Everything a resumed run needs; the sampler is restored by replaying `step` batches from the seed."""
-        return {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict(),
+        """A detached snapshot of everything a resumed run needs; the sampler is restored by replaying `step` batches from the seed."""
+        return copy.deepcopy({"model": self.model.state_dict(), "opt": self.opt.state_dict(), "scale": self.scale, "plateau": self.plateau,
                 "scaler": self.scaler.state_dict(), "step": self.step, "bad": self.bad, "best": self.best,
                 "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n, "tripped": self.tripped,
-                "train_seconds": self.train_seconds, "lr_used": self.lr_used}
+                "train_seconds": self.train_seconds, "lr_used": self.lr_used})
 
     def load_state_dict(self, state: dict):
         self.model.load_state_dict(state["model"])
         self.opt.load_state_dict(state["opt"])
-        self.sched.load_state_dict(state["sched"])
         self.scaler.load_state_dict(state["scaler"])
-        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used", "tripped"):
+        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used", "tripped", "scale", "plateau"):
             setattr(self, k, state[k])
         self.draws = batches(self.data.y.shape[1], self.data.y.shape[0], self.seed)
         for _ in range(self.step):

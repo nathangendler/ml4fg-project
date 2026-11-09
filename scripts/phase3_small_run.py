@@ -2,7 +2,9 @@
 
 The gate scores validation metacells x the chr21 regions against the per-region mean (BCE and pooled AUROC). The
 result of record is the best validation-metacells x chr16 checkpoint, the step 4.3 selection rule; the last step is a
-diagnostic. The within-type mean is reported, not gated. Validation numbers only.
+diagnostic; by owner decision the gate counts as passed on the last step (`OWNER_DECISION`). The within-type mean is
+reported, not gated. Validation numbers only. The recorded run used the `ml4fg.train` schedule of commit 5602e6b
+(warmup then cosine decay), so a rerun at a later commit trains with the current schedule.
 """
 import json
 import platform
@@ -21,6 +23,8 @@ from ml4fg.train_xchrom import device
 FOLD, CHROM, SEED = 1, "chr21", 0
 MAX_PAIRS, EVAL_EVERY_PAIRS = 2_867_200, 573_440
 OUT = ROOT / "results" / "phase3" / "small_run_fold1.json"
+OWNER_DECISION = ("Owner decision, docs/DECISIONS.md line of 2026-11-09 'Owner decision, step 3.2 gate': the gate counts as passed on the "
+                  "last-step diagnostic, as a single-chromosome sanity check; the best_chr16 failure stands in the record.")
 CKPT = ROOT / "data" / "processed" / "phase3"
 
 fold = load_fold(FOLD)
@@ -52,7 +56,9 @@ config = {
     "lr": T.LR,
     "weight_decay": T.WEIGHT_DECAY,
     "weight_decay_excludes": "norms, biases, embeddings",
-    "warmup": T.WARMUP,
+    "warmup_steps": T.WARMUP_STEPS,
+    "plateau_evals": T.PLATEAU_EVALS,
+    "min_lr": T.MIN_LR,
     "clip_norm": T.CLIP_NORM,
     "bn_recompute_regions": min(T.BN_REGIONS, n_regions),
     "seed": SEED,
@@ -61,6 +67,7 @@ report = {
     "fold": FOLD,
     "scope": "validation metacells x chr21 regions (gate, and gate_bce in history); validation metacells x chr16 (checkpoint selection); no test cells or test chromosomes",
     "gate": "the best_chr16 checkpoint passes when it beats region_mean on bce (lower) and pooled_auroc (higher); last is a diagnostic",
+    "owner_decision": OWNER_DECISION,
     "config": config,
     "runtime": {"device": str(dev), "torch": torch.__version__, "machine": platform.machine()},
     "baselines": baselines,

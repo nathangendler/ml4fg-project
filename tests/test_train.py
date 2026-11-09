@@ -32,6 +32,7 @@ def synthetic_pairs(n_units=70, n_regions=40, seed=0, tf0_sets_y=False):
 
 
 def trainer(name="cross_attention", steps=3, every=1, data=None, **kw):
+    kw.setdefault("warmup_steps", 1)
     torch.manual_seed(0)
     model = MODELS[name](N_TF, n_layers=1)
     data = data or synthetic_pairs()
@@ -45,13 +46,6 @@ def test_stream_draws_every_index_once_per_n_and_never_repeats_within_a_batch():
     flat = np.concatenate(draws)
     assert np.bincount(flat, minlength=10).tolist() == [20] * 10
     assert all(len(set(flat[i : i + 19])) == 10 for i in range(len(flat) - 18))
-
-
-def test_warmup_cosine_schedule():
-    f = T.warmup_cosine(100)
-    assert [f(0), f(4), f(5)] == [0.2, 1.0, 1.0]
-    assert f(52) == pytest.approx(0.5 * (1 + math.cos(math.pi * 47 / 95)))
-    assert 0 < f(99) < 1e-3
 
 
 @needs_folds
@@ -84,9 +78,40 @@ def test_stem_runs_once_per_region_per_batch_in_train_mode_after_each_eval(name)
         assert torch.equal(seq, run.data.seqs[torch.from_numpy(r)].float())
 
 
-def test_schedule_as_applied():
-    run = trainer().run(**quiet)
-    assert [h["lr"] for h in run.history] == pytest.approx([1e-3, 1e-3, 5e-4])
+def scripted_val(monkeypatch, values):
+    values = iter(values)
+    monkeypatch.setattr(T, "bce", lambda model, data, amp=False: next(values))
+
+
+def test_lr_path_does_not_depend_on_the_ceiling():
+    paths = []
+    for steps in (4, 400):
+        run = trainer(steps=steps, warmup_steps=2)
+        for _ in range(4):
+            run.train_step()
+            assert {g["lr"] for g in run.opt.param_groups} == {run.lr_used}
+            run.evaluate(**quiet)
+        paths.append([h["lr"] for h in run.history])
+    assert paths[0] == paths[1] == pytest.approx([5e-4, 1e-3, 1e-3, 1e-3])
+
+
+def test_lr_halves_after_3_evaluations_without_a_new_best_and_resets_on_a_new_best(monkeypatch):
+    monkeypatch.setattr(T, "MIN_LR", 4e-4)
+    scripted_val(monkeypatch, [0.5, 0.6, 0.6, 0.4, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45])
+    run = trainer(steps=11).run(**quiet)
+    assert [h["lr"] for h in run.history] == pytest.approx([1e-3] * 7 + [5e-4] * 3 + [4e-4])
+
+
+def test_resume_keeps_the_plateau_state(monkeypatch):
+    scripted_val(monkeypatch, [0.5, 0.6, 0.6, 0.6, 0.7, 0.7, 0.7, 0.7])
+    first = trainer(steps=8)
+    for _ in range(5):
+        first.train_step()
+        first.evaluate(**quiet)
+    resumed = trainer(steps=8)
+    resumed.load_state_dict(first.state_dict())
+    resumed.run(**quiet)
+    assert [h["lr"] for h in resumed.history] == pytest.approx([1e-3] * 4 + [5e-4] * 3 + [2.5e-4])
 
 
 def test_adaln_conditioning_gets_gradient():
@@ -180,11 +205,10 @@ def test_chr16_tripwire(threshold, n_evals, tripped):
 
 
 def test_patience_counts_evaluations_since_the_last_best_and_tripwire_uses_the_best(monkeypatch):
-    vals = iter([0.5, 0.6, 0.4, 0.45, 0.47, 0.2, 0.2, 0.2])
-    monkeypatch.setattr(T, "bce", lambda model, data, amp=False: next(vals))
+    scripted_val(monkeypatch, [0.5, 0.6, 0.4, 0.45, 0.47, 0.2, 0.2, 0.2])
     run = trainer(steps=8, every=1, patience=2).run(**quiet)
     assert [h["val_bce"] for h in run.history] == [0.5, 0.6, 0.4, 0.45, 0.47]
-    vals = iter([0.3, 0.5, 0.6, 0.2])
+    scripted_val(monkeypatch, [0.3, 0.5, 0.6, 0.2])
     run = trainer(steps=4, every=1, tripwire=(0.4, 3)).run(**quiet)
     assert not run.tripped and len(run.history) == 4
 
@@ -201,8 +225,21 @@ def test_resume_equals_uninterrupted():
     resumed.run(**quiet)
     keys = ("step", "pairs", "lr", "train_bce", "val_bce")
     assert [h[k] for h in resumed.history for k in keys] == pytest.approx([h[k] for h in full.history for k in keys], rel=1e-4)
-    for a, b in zip(full.model.state_dict().values(), resumed.model.state_dict().values()):
-        torch.testing.assert_close(a, b, atol=1e-4, rtol=0, msg="CPU kernels alone differ by about 1e-5 between two uninterrupted runs")
+    np.testing.assert_allclose(T.predict_logits(resumed.model, resumed.data), T.predict_logits(full.model, full.data), atol=1e-4,
+                               err_msg="logits, not weights: the key bias has zero true gradient, so Adam turns its float noise into lr-sized steps")
+
+
+def test_state_dict_is_a_snapshot_the_source_trainer_cannot_change():
+    run = trainer(steps=3)
+    run.train_step()
+    state = run.state_dict()
+    saved = {k: v.clone() for k, v in state["model"].items()}
+    moments = [s["exp_avg"].clone() for s in state["opt"]["state"].values()]
+    run.train_step()
+    run.evaluate(**quiet)
+    assert all(torch.equal(state["model"][k], v) for k, v in saved.items())
+    assert all(torch.equal(s["exp_avg"], m) for s, m in zip(state["opt"]["state"].values(), moments))
+    assert state["history"] == [] and state["step"] == 1
 
 
 def test_small_run_data_feeds_each_split_its_own_units_regions_and_tf_inputs():

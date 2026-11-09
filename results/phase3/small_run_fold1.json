@@ -2,6 +2,7 @@
   "fold": 1,
   "scope": "validation metacells x chr21 regions (gate, and gate_bce in history); validation metacells x chr16 (checkpoint selection); no test cells or test chromosomes",
   "gate": "the best_chr16 checkpoint passes when it beats region_mean on bce (lower) and pooled_auroc (higher); last is a diagnostic",
+  "owner_decision": "Owner decision, docs/DECISIONS.md line of 2026-11-09 'Owner decision, step 3.2 gate': the gate counts as passed on the last-step diagnostic, as a single-chromosome sanity check; the best_chr16 failure stands in the record.",
   "config": {
     "chrom": "chr21",
     "n_regions": 1225,

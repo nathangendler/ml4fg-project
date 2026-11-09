@@ -1,5 +1,6 @@
 """Step 3.2 debug: gradient reach on one real fold 1 chr21 batch, and an overfit run on 16 chr21 regions x all training
-metacells with weight decay off, scored on those same pairs against the per-region mean and the label-entropy floor."""
+metacells with weight decay off, scored on those same pairs against the per-region mean and the label-entropy floor.
+The recorded result used the `ml4fg.train` schedule of commit 5602e6b (warmup then cosine decay)."""
 import json
 import time
 
