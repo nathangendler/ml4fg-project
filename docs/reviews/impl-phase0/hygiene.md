@@ -12,3 +12,7 @@ Phase 0 review, hygiene lens. VERDICT: NOT YET.
 | H9 | nit | COMMON.md, REVIEW-RULES.md absent. | Note pending. |
 | H10 | nit | round1/2 reviews cite old scratchpad probe paths. | Update. |
 Clean: no data or large files, no secrets, no names beyond the user's handle, package builds from fresh clone, bench paths from argv, commit metadata clean.
+
+## Re-review of b640f85
+H1-H8 fixed. New H11 minor: dead-loop removal shifted RNG in simceil.py, so round5/eval.md E5-2 numbers no longer reproduce from HEAD (conclusion holds). Fix: note in E5-2 they came from the script at 50a71a8.
+VERDICT: NOT YET

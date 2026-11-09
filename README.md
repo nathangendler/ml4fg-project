@@ -11,7 +11,17 @@ conda env create -f environment.yml
 conda activate ml4fg
 ```
 
-This installs the `ml4fg` package from `src/` in editable mode. The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead, and `env/ml4fg-osx-arm64.lock.txt` locks the exact Mac build.
+This installs the `ml4fg` package from `src/` in editable mode.
+
+For an exact reproduction of the Mac build, create the env from the lock file instead, then install the package from the repo root:
+
+```
+conda create -n ml4fg --file env/ml4fg-osx-arm64.lock.txt
+conda activate ml4fg
+pip install -e .
+```
+
+The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead.
 
 ## Tests
 

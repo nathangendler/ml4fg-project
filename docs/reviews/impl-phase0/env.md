@@ -8,3 +8,7 @@ Phase 0 review, environment lens. VERDICT: NOT YET. Mac env rebuilds from scratc
 | E5 | minor | VM picks MKL BLAS; phase 1 rerun on VM changes Leiden/metacells. | Decision: phase 1 runs only on Mac; VM reads processed artifacts. |
 | E6 | minor | No lock file; transitive deps can drift. | Commit conda list --explicit lock. |
 | E7 | nit | No nodefaults channel. | Add. |
+
+## Re-review of b640f85
+E1-E6 fixed (linux dry run solves, -e .. resolves to repo root, cuda* pin fails loudly without driver, lock env identical). New E8 minor: env from lock lacks ml4fg package and README gives no lock commands.
+VERDICT: NOT YET

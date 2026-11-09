@@ -10,3 +10,7 @@ Phase 0 review, decisions lens. VERDICT: NOT YET.
 | F7 | minor | Baselines row drops competitor vs oracle roles. | Add. |
 | F8 | nit | "Disjoint" metacells and stretch-goal timing condition dropped. | Add. |
 Clean: other rows faithful; 50a71a8 plan diff only 3.11 -> 3.12.
+
+## Re-review of b640f85
+All F1-F8 fixed (verbatim row diff empty). No new defect. Unflagged notes: bone marrow metacells (5.3) also BLAS-dependent; manifest JASPAR URL reads release=2024 but SHA test catches drift.
+VERDICT: GOOD TO GO

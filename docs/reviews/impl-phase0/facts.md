@@ -7,3 +7,7 @@ Phase 0 review, data-facts lens. VERDICT: NOT YET. Two reruns byte-identical to 
 | F4 | minor | No lock file. | conda list --explicit. |
 | F5 | nit | data_facts.py does not assert JASPAR next is null. | Assert. |
 | F6 | nit | Stale scratchpad paths in facts.log, review-brief.md. | Drop. |
+
+## Re-review of b640f85
+All earlier findings fixed (manifest URLs re-downloaded and SHA match; lock-only env reproduces facts.json). New N1 minor: JASPAR URL release=2024 is ignored and serves moving latest; pinned host jaspar2026.elixir.no gives 892 matrices, 206,460 bytes, sha256 e0b97c08bf75dcc29b0aa855526328cb1e183f136492981f2a756348b327acde, and data_facts output identical. Fix: point manifest at pinned host, replace local file, fix log wording.
+VERDICT: NOT YET
