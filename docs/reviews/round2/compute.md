@@ -1,4 +1,4 @@
-Compute round 2. Probes in 74e9180a scratchpad/r2c/.
+Compute round 2. Probes in a session scratchpad (r2c/), not included in the repo.
 
 | id | sev | step | finding | evidence | fix | type |
 |---|---|---|---|---|---|---|

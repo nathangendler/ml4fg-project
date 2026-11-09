@@ -1,4 +1,4 @@
-Genomics round 2. Probe: scratchpad/g2/probe.py (74e9180a). No blockers.
+Genomics round 2. Probe: g2/probe.py in a session scratchpad, not included in the repo. No blockers.
 
 | id | sev | step | finding | evidence | fix | type |
 |---|---|---|---|---|---|---|

@@ -54,7 +54,6 @@ out["r_half_mean_med"] = summ(r_half); out["SB_mean_med"] = summ(sb)
 out["frac_r_half_le0"] = float(np.nanmean(r_half <= 0))
 sq = np.sqrt(np.clip(sb, 0, None)); out["sqrtSB_clip_mean_med"] = summ(sq)
 out["sqrt_of_mean_SB"] = float(np.sqrt(np.nanmean(sb)))
-# repeated half splits, 20x
 R = []
 for s in range(20):
     g = np.random.default_rng(100+s); a=[]; b=[]
@@ -65,7 +64,6 @@ for s in range(20):
 R = np.nanmean(np.vstack(R), 0); sbR = 2*R/(1+R)
 out["rep20_SB_mean_med"] = summ(sbR); out["rep20_sqrtSB_clip_mean_med"] = summ(np.sqrt(np.clip(sbR,0,None)))
 out["oracle_typemean_mean_med"] = summ(r_type)
-# simulation check: true p, binomial 30 cells, predictor = p
 g = np.random.default_rng(1); P = g.beta(0.3, 3, size=(len(mcs), 4000)); n=30
 O = g.binomial(n, P)/n; Oa = g.binomial(n//2, P)/(n//2); Ob = g.binomial(n//2, P)/(n//2)
 rh = rowcorr(Oa, Ob); sbs = 2*rh/(1+rh)

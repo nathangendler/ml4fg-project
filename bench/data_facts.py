@@ -34,6 +34,7 @@ lam = pd.read_csv(dl / "lambert_db.csv")
 lam_tfs = set(lam.loc[lam["Is TF?"] == "Yes", "HGNC symbol"].astype(str))
 facts["lambert_tfs"] = len(lam_tfs)
 jas = json.load(open(dl / "jaspar_human_p1.json"))
+assert jas["next"] is None
 jas_names = set()
 for r in jas["results"]:
     for part in r["name"].upper().split("::"):

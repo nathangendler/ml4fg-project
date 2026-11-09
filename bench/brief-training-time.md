@@ -32,7 +32,7 @@ Find how long one training epoch of the planned model takes on PBMC 10k multiome
    - the TF count after the rule above. If JASPAR is unreachable, say so and use Lambert TFs detected in at least 1% of cells.
    - the number of expressed (nonzero) TFs per single cell: median, 90th percentile and max
    - the same per metacell, using k-means groups of about 30 on RNA PCA within Leiden clusters as a proxy
-2. **DNA token count.** Read `XChrom_model` in `/Users/nathangendler/Downloads/ML4FG-handoff/xchrom-reference/model_utils.py`, and scBasset's conv tower (calico/scBasset on GitHub, or `scvi.external.SCBASSET`). Report how many positions the full tower leaves from 1,344 bp. Benchmark two token counts: what the full tower leaves, and the length after stopping the tower at a 32x downsample (about 42).
+2. **DNA token count.** Read `XChrom_model` in `xchrom-reference/model_utils.py` (handoff folder, not included in the repo), and scBasset's conv tower (calico/scBasset on GitHub, or `scvi.external.SCBASSET`). Report how many positions the full tower leaves from 1,344 bp. Benchmark two token counts: what the full tower leaves, and the length after stopping the tower at a 32x downsample (about 42).
 3. **Prototype and measure.** Write the post-stem model from the fixed design, with random weights and random cached stem tokens. For each setting, use the measured TF key counts (pad to the 90th percentile and to the max). Then:
    - Time full training steps (forward, backward and Adam) on this Mac's best device (MPS if available, otherwise CPU). Do warmup, synchronize, and take the median of at least 20 steps. Choose the batch size that maximizes pairs per second.
    - Count FLOPs per pair with `torch.utils.flop_counter.FlopCounterMode`.
@@ -48,7 +48,7 @@ Find how long one training epoch of the planned model takes on PBMC 10k multiome
 
 ## Constraints
 
-- Write only under `/private/tmp/claude-501/-Users-nathangendler-vscode/749626b5-2116-45f6-a422-c8ef7fb9353c/scratchpad/`. Keep downloads in their own directory and scripts in a different one. Run any Python that reads downloaded files with `-I`.
+- Write only under the session scratchpad (not included in the repo). Keep downloads in their own directory and scripts in a different one. Run any Python that reads downloaded files with `-I`.
 - If you need packages (scanpy, scikit-learn, h5py), create a venv under the scratchpad. Do not install into the base anaconda env.
 - Do not message anyone, push anything, or start any cloud resource.
 - Code gets no comments except a non-obvious why. Put no names in any file.

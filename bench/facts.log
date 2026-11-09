@@ -1,5 +1,5 @@
 Matplotlib is building the font cache; this may take a moment.
-/private/tmp/claude-501/-Users-nathangendler-vscode/749626b5-2116-45f6-a422-c8ef7fb9353c/scratchpad/venv/lib/python3.12/site-packages/scanpy/readwrite.py:323: UserWarning: Variable names are not unique. To make them unique, call `.var_names_make_unique`.
+venv/lib/python3.12/site-packages/scanpy/readwrite.py:323: UserWarning: Variable names are not unique. To make them unique, call `.var_names_make_unique`.
   return AnnData(matrix, obs=obs_dict, var=var_dict)
 {
  "cells_raw": 11898,

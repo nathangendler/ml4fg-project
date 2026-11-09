@@ -1,4 +1,4 @@
-Genomics and biology review. Six major, five smaller, no blockers. Read-only script: scratchpad/genlens/tfcheck.py (same QC and Leiden as data_facts.py; per-cluster detection of markers and TFs). CellTypist model files not loaded (permission); label hierarchy from the CellTypist encyclopedia page.
+Genomics and biology review. Six major, five smaller, no blockers. Read-only script: bench/review-probes/genlens/tfcheck.py (same QC and Leiden as data_facts.py; per-cluster detection of markers and TFs). CellTypist model files not loaded (permission); label hierarchy from the CellTypist encyclopedia page.
 
 | id | sev | step | finding | evidence | fix | type |
 |---|---|---|---|---|---|---|

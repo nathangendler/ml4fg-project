@@ -8,11 +8,6 @@ for M in (35,80,200):
     P=np.clip(base+sd*g.standard_normal((M,R))*np.sqrt(base),0.001,0.999)
     n=30
     O=g.binomial(n,P)/n
-    rs=[]
-    for s in range(20):
-        a=g.binomial(15,P); b=g.binomial(n,P)  # approximate halves: draw full then split
-        full=np.zeros((M,R));
-    # proper halves: split full count via hypergeometric
     K=(O*n).round().astype(int); rh=[]
     for s in range(20):
         A=g.hypergeometric(K,n-K,15)/15; B=(K-A*15)/15; rh.append(rowcorr(A,B))

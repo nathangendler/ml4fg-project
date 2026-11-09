@@ -1,4 +1,4 @@
-Lens: evaluation validity, round 2. Probe: 74e9180a scratchpad probe/evalprobe.py (chr8+chr9 8,116 regions, Leiden as types, 10% test, ~30-cell metacells, types <15 dropped; 35 test metacells from 13 of 19 clusters). Round-1 E1, E3-E9 present.
+Lens: evaluation validity, round 2. Probe: bench/review-probes/evalprobe.py (chr8+chr9 8,116 regions, Leiden as types, 10% test, ~30-cell metacells, types <15 dropped; 35 test metacells from 13 of 19 clusters). Round-1 E1, E3-E9 present.
 
 | id | sev | step | finding | evidence | fix | type |
 |---|---|---|---|---|---|---|

@@ -11,7 +11,7 @@ conda env create -f environment.yml
 conda activate ml4fg
 ```
 
-This installs the `ml4fg` package from `src/` in editable mode.
+This installs the `ml4fg` package from `src/` in editable mode. The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead, and `env/ml4fg-osx-arm64.lock.txt` locks the exact Mac build.
 
 ## Tests
 
@@ -21,10 +21,8 @@ pytest tests/
 
 ## Data
 
-Raw and processed data live under `data/` and are not tracked. `bench/data_facts.py` recomputes the dataset counts in section 3 of the plan:
+Raw and processed data live under `data/` and are not tracked. `data_manifest.tsv` lists each raw file with its download URL, size and SHA-256; download each to the path in its `file` column. `bench/data_facts.py` recomputes the dataset counts in section 3 of the plan from `data/raw/`:
 
 ```
-python -I bench/data_facts.py data/raw out.json
+python -I bench/data_facts.py data/raw data/facts.json
 ```
-
-It reads `pbmc.h5`, `lambert_db.csv` and `jaspar_human_p1.json` from `data/raw/`.

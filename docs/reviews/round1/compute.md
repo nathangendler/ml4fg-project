@@ -1,4 +1,4 @@
-Lens: compute, runtime and engineering feasibility. Probe of benchmark Model at 28 tokens, 387 keys + null key; outputs in scratchpad/lens-compute/probe.py.
+Lens: compute, runtime and engineering feasibility. Probe of benchmark Model at 28 tokens, 387 keys + null key; outputs in bench/review-probes/lens-compute/probe.py.
 
 | Quantity | Value |
 |---|---|

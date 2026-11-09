@@ -1,0 +1,4 @@
+file	url	size_bytes	sha256
+data/raw/pbmc.h5	https://cf.10xgenomics.com/samples/cell-arc/2.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5	192125528	f6824171378787baab244f559b8b438f79db2eb39f78d17b2196f7ecd2c03549
+data/raw/lambert_db.csv	https://humantfs.ccbr.utoronto.ca/download/v_1.01/DatabaseExtract_v_1.01.csv	2107299	5438940ddef71b6fb8017af609e7599338159f47e2e03ca0439dc0711a8d4cc9
+data/raw/jaspar_human_p1.json	https://jaspar.elixir.no/api/v1/matrix/?collection=CORE&tax_group=vertebrates&version=latest&release=2024&tax_id=9606&page_size=1000&format=json	199324	02e173cd1617866aca333b60dc6465aa628181ba24ac2c3897d56ffd092db0fb

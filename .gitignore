@@ -1,5 +1,4 @@
 data/
-results/
 checkpoints/
 *.ckpt
 *.pt
@@ -7,8 +6,12 @@ checkpoints/
 *.h5
 *.h5ad
 *.hdf5
-*.npz
-*.npy
+results/**/preds/
+results/**/checkpoints/
+.env
+.venv/
+*credentials*.json
+*-key.json
 __pycache__/
 *.py[cod]
 *.egg-info/
