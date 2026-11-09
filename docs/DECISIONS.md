@@ -29,4 +29,5 @@ Later decisions, one line each, in the same commit as the code they govern.
 
 | Date | Decision | Reason |
 |---|---|---|
-| 2026-11-08 | `environment.yml` pins `libblas=*accelerate`. | With conda-forge OpenBLAS, `bench/data_facts.py` gives different Leiden clusters than the pip (Accelerate) run behind `bench/facts.json`; Accelerate is required for an exact match. Python 3.11 still differs in the Leiden-derived counts, since scanpy 1.12 needs Python >= 3.12 (open for the owner). |
+| 2026-11-08 | `environment.yml` pins `libblas=*accelerate`. | With conda-forge OpenBLAS, `bench/data_facts.py` gives different Leiden clusters than the pip (Accelerate) run behind `bench/facts.json`; Accelerate is required for an exact match. |
+| 2026-11-08 | Python 3.12 instead of 3.11 (plan step 0.1 updated). | scanpy 1.12 needs Python >= 3.12; on 3.11 (scanpy 1.11.5) `bench/data_facts.py` gives 17 Leiden clusters and 382 metacells instead of 19 and 383. On 3.12 every value in `bench/facts.json` reproduces exactly. |

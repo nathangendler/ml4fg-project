@@ -54,7 +54,7 @@ Each step ends in a check: a script or test in this repo that a reviewer can rer
 
 ### Phase 0. Repo, environment and owner inputs (about 1 day)
 
-- **0.1 Environment.** `environment.yml` pinning Python 3.11, PyTorch, scanpy, anndata, scikit-learn, pyfaidx, celltypist, scrublet, scvi-tools, MOODS, h5py, pytest. Raw and processed data git-ignored under `data/`. *Check:* `pytest tests/test_imports.py` passes on the Mac.
+- **0.1 Environment.** `environment.yml` pinning Python 3.12, PyTorch, scanpy, anndata, scikit-learn, pyfaidx, celltypist, scrublet, scvi-tools, MOODS, h5py, pytest. Raw and processed data git-ignored under `data/`. *Check:* `pytest tests/test_imports.py` passes on the Mac.
 - **0.2 Benchmark reproducibility.** The benchmark and probe scripts are already in `bench/`. *Check:* rerunning `bench/data_facts.py` reproduces the counts in section 3 exactly.
 - **0.3 Project rules.** `COMMON.md`, `REVIEW-RULES.md`, `docs/DECISIONS.md` (every section 2 decision now; afterwards one line per decision, in the same commit as the code it governs), `docs/DEVIATIONS.md` (every difference from a reference implementation). *Check:* every decision in section 2 has a line.
 
