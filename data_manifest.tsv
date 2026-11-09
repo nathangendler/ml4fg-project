@@ -2,3 +2,5 @@ file	url	size_bytes	sha256
 data/raw/pbmc.h5	https://cf.10xgenomics.com/samples/cell-arc/2.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5	192125528	f6824171378787baab244f559b8b438f79db2eb39f78d17b2196f7ecd2c03549
 data/raw/lambert_db.csv	https://humantfs.ccbr.utoronto.ca/download/v_1.01/DatabaseExtract_v_1.01.csv	2107299	5438940ddef71b6fb8017af609e7599338159f47e2e03ca0439dc0711a8d4cc9
 data/raw/jaspar_human_p1.json	https://jaspar2026.elixir.no/api/v1/matrix/?collection=CORE&tax_id=9606&version=latest&page_size=1000&format=json	206460	e0b97c08bf75dcc29b0aa855526328cb1e183f136492981f2a756348b327acde
+data/raw/pbmc_atac_peaks.bed	https://cf.10xgenomics.com/samples/cell-arc/2.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_peaks.bed	3439145	3975a4057f9caa3fb69ddaecc6ae9e530e77551717a1464c2d93ac9d73cb60ab
+data/raw/hg38.fa.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz	983659424	c1dd87068c254eb53d944f71e51d1311964fce8de24d6fc0effc9c61c01527d4

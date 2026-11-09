@@ -31,7 +31,7 @@ pytest tests/
 
 ## Data
 
-Raw and processed data live under `data/` and are not tracked. `data_manifest.tsv` lists each raw file with its download URL, size and SHA-256; download each to the path in its `file` column. `bench/data_facts.py` recomputes the dataset counts in section 3 of the plan from `data/raw/`:
+Raw and processed data live under `data/` and are not tracked. `data_manifest.tsv` lists each raw file with its download URL, size and SHA-256; download each to the path in its `file` column. `python -I scripts/fetch_data.py` downloads any missing file, checks size and SHA-256, and decompresses `hg38.fa.gz` to `data/raw/hg38.fa`. `bench/data_facts.py` recomputes the dataset counts in section 3 of the plan from `data/raw/`:
 
 ```
 python -I bench/data_facts.py data/raw data/facts.json
