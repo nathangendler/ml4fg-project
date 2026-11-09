@@ -249,11 +249,12 @@ def test_selection_takes_largest_absolute_difference_and_halves_share_no_barcode
 
 
 class FixedRng:
-    """Stands in for numpy's Generator: returns preset stratum draws and one region resample, and fails on
-    any other call."""
+    """Stands in for numpy's Generator: returns preset stratum draws and region resamples (one per replicate,
+    or the same one every time), and fails on any other call."""
 
     def __init__(self, draws, ridx):
-        self.draws, self.ridx = list(draws), np.asarray(ridx)
+        self.draws = list(draws)
+        self.ridx = [np.asarray(r) for r in ridx] if isinstance(ridx, list) else np.asarray(ridx)
 
     def choice(self, a, size):
         a = np.asarray(a)
@@ -261,8 +262,9 @@ class FixedRng:
         return a[self.draws.pop(0)]
 
     def integers(self, low, high, size):
-        assert (low, high, size) == (0, len(self.ridx), len(self.ridx))
-        return self.ridx
+        r = self.ridx.pop(0) if isinstance(self.ridx, list) else self.ridx
+        assert (low, high, size) == (0, len(r), len(r))
+        return r
 
 
 def test_bootstrap_replicate_equals_crossfit_on_explicit_copies():
@@ -373,3 +375,30 @@ def test_differential_metrics_are_unweighted_scores_of_the_scoring_half():
     per_pair = [M.score(pred[s][:, sel], obs[s][:, sel]) for sel, s in M.crossfit_pairs(obs, units, halves, 10)]
     for k in ("pearson_mean", "auroc_mean", "auprc_median", "pooled_auroc", "bce"):
         assert got[k] == pytest.approx(np.mean([p[k] for p in per_pair]))
+
+
+def test_bootstrap_interval_is_percentiles_of_paired_replicate_differences():
+    obs, units, *_ = toy_fold()
+    rng = np.random.default_rng(7)
+    a = np.clip(obs + rng.normal(0, 0.15, obs.shape), 0, 1)
+    b = np.clip(obs + rng.normal(0, 0.3, obs.shape), 0, 1)
+    halves = M.assign_halves(units["cell_type"])
+    held, seen = np.where(units["heldout"])[0], np.where(~units["heldout"])[0]
+    draws = [rng.integers(0, len(s), len(s)) for _ in range(4) for s in (held, seen)]
+    ridx = [rng.integers(0, 60, 60) for _ in range(4)]
+    out = M.paired_bootstrap(a, b, obs, units, halves, n_boot=4, n_select=10, rng=FixedRng(draws, ridx))
+    reps = []
+    for i in range(4):
+        idx = np.r_[held[draws[2 * i]], seen[draws[2 * i + 1]]]
+        copies = units.iloc[idx].reset_index(drop=True)
+        reps.append([M.crossfit(p[idx][:, ridx[i]], obs[idx][:, ridx[i]], copies, halves[:, idx], 10)["contrast"] for p in (a, b)])
+    reps = np.array(reps)
+    paired = reps[:, 0] - reps[:, 1]
+    assert not np.allclose(np.sort(reps[:, 0]) - np.sort(reps[:, 1]), np.sort(paired))
+    assert (out["diff"]["lo"], out["diff"]["hi"]) == (pytest.approx(np.percentile(paired, 2.5)), pytest.approx(np.percentile(paired, 97.5)))
+    assert (out["a"]["lo"], out["a"]["hi"]) == (pytest.approx(np.percentile(reps[:, 0], 2.5)), pytest.approx(np.percentile(reps[:, 0], 97.5)))
+
+
+def test_roc_pr_cols_with_no_units_is_undefined():
+    auroc, auprc = M.roc_pr_cols(np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3)))
+    assert auroc.shape == auprc.shape == (3,) and np.isnan(auroc).all() and np.isnan(auprc).all()

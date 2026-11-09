@@ -46,6 +46,15 @@ def assert_same(a, b):
         assert a[s] == pytest.approx(b[s], nan_ok=True)
 
 
+def mean_region_pearson(pred, obs):
+    r = []
+    for j in range(obs.shape[1]):
+        if np.ptp(obs[:, j]) == 0:
+            continue
+        r.append(np.corrcoef(pred[:, j], obs[:, j])[0, 1] if np.ptp(pred[:, j]) > 0 else 0.0)
+    return np.mean(r)
+
+
 def test_baselines_use_training_metacells_only():
     assert G.GRID == {"val_metacells_x_train_chroms": ("val", "train"), "val_metacells_x_chr16": ("val", "val"), "train_metacells_x_chr16": ("train", "val")}
     fold, atac, frac, rows, pcs = baseline_fold()
@@ -71,8 +80,11 @@ def test_baselines_use_training_metacells_only():
     cell = G.grid_cell(fold, "val_metacells_x_train_chroms")
     knn = B.score_baselines(fold, cell)["rna_knn"]
     assert list(knn["k_curve"]) == ["1", "2", "3", "5"]
-    assert knn["k"] == int(max(knn["k_curve"], key=knn["k_curve"].get))
     d = ((pcs[5:, None] - pcs[None, :5]) ** 2).sum(-1)
+    for k, value in knn["k_curve"].items():
+        pred = cell.obs_train[np.argsort(d, 1, kind="stable")[:, : int(k)]].mean(1)
+        assert value == pytest.approx(mean_region_pearson(pred, cell.obs))
+    assert knn["k"] == int(max(knn["k_curve"], key=knn["k_curve"].get))
     nearest = np.argsort(d, 1, kind="stable")[:, : knn["k"]]
     assert_same(knn["metrics"], M.evaluate(cell.obs_train[nearest].mean(1), cell.obs, cell.unit_table, cell.variable))
 
