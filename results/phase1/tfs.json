@@ -1,0 +1,23 @@
+{
+ "cells": 10497,
+ "lambert_tfs": 1639,
+ "lambert_with_jaspar_motif": 785,
+ "lambert_with_motif_in_rna": 784,
+ "tfs_final": 406,
+ "dimer_only": [
+  "ARNT",
+  "FOSB",
+  "FOXJ2",
+  "FOXO1",
+  "NR1H2",
+  "PPARA",
+  "RXRA",
+  "STAT2"
+ ],
+ "lineage_tfs_detection": {
+  "SPI1": 0.2754120224825923,
+  "CEBPA": 0.0797370677336382,
+  "PAX5": 0.07135372011050778,
+  "TBX21": 0.05239592264456513
+ }
+}
