@@ -10,6 +10,9 @@ REQUIRED = {
     "data/raw/hg38.fa.gz",
     "data/raw/lambert_db.csv",
     "data/raw/jaspar_human_p1.json",
+    "data/raw/Immune_All_Low.pkl",
+    "data/raw/Immune_All_High.pkl",
+    "data/raw/celltypist_immune_hierarchy.xlsx",
 }
 
 
