@@ -1,0 +1,20 @@
+coarse_type	cell_type	n_cells
+B cells	Memory B cells	355
+B cells	Naive B cells	307
+B cells	Age-associated B cells	93
+DC	DC2	175
+ILC	CD16+ NK cells	376
+ILC	CD16- NK cells	16
+Megakaryocyte precursor	HSC/MPP	22
+Monocytes	Classical monocytes	2825
+Monocytes	Non-classical monocytes	432
+Plasma cells	Plasma cells	15
+T cells	Tcm/Naive helper T cells	2821
+T cells	Tcm/Naive cytotoxic T cells	1442
+T cells	Tem/Temra cytotoxic T cells	548
+T cells	Tem/Effector helper T cells	303
+T cells	Tem/Trm cytotoxic T cells	283
+T cells	Regulatory T cells	236
+T cells	MAIT cells	125
+T cells	CD8a/a	22
+pDC	pDC	101

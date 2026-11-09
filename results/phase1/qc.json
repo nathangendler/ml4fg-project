@@ -1,0 +1,29 @@
+{
+ "cells_raw": 11898,
+ "genes_raw": 36601,
+ "peaks_raw": 143887,
+ "peaks_match_bed": true,
+ "cells_qc": 11395,
+ "leiden_clusters_qc": 19,
+ "scrublet": {
+  "expected_doublet_rate": 0.08,
+  "threshold": 0.25,
+  "random_state": 0,
+  "automatic_threshold_not_used": 0.2302,
+  "removed": 863
+ },
+ "cluster_rule": {
+  "clusters_removed": {
+   "10": 84,
+   "12": 116,
+   "9": 436
+  },
+  "removed": 636,
+  "removed_only_by_cluster_rule": 35
+ },
+ "removed_by_both": 601,
+ "cells_retained": 10497,
+ "peaks_autosomal": 139620,
+ "peaks_kept": 95896,
+ "peaks_1pct_all_chrom_retained_cells": 98524
+}
