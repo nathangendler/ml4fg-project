@@ -1,0 +1,130 @@
+{
+  "prices_usd_per_hour": {
+    "t4_spot": 0.208,
+    "n1_standard_4_spot": 0.102295,
+    "running": 0.310295,
+    "boot_disk_100gib": 0.0136986
+  },
+  "assumptions": [
+    "every model converges in 15 to 30 passes, the patience tail included",
+    "folds 2 and 3 run at fold 1's pairs per second; their passes scale with their training metacell counts (results/phase1/folds.json)",
+    "phase 7.1 per PBMC fold: {'main': 3, 'adaln': 3, 'xchrom_tf': 3, 'xchrom': 1}, plus {'main': 1} in fold 1 (PLAN step 7.1); midcourse runs are not reused",
+    "phase 7.2 bone marrow: one fold, the same model set as one PBMC fold, each run at the 3e+08-pair cap (PLAN step 7.2) at PBMC fold 1 speed, no evaluation time",
+    "carried from PLAN section 5, not measured: {'knockouts_and_attention_inference': 3.0}; bucket storage (under 10 GB at $0.02 per GB-month) left out",
+    "the 100 GiB boot disk is kept for 30 days",
+    "no preemption losses"
+  ],
+  "pairs_per_pass_fold1": 21962980,
+  "per_pass": {
+    "main": {
+      "t4_hours": 0.5038773226864739,
+      "usd": 0.15635061384299942
+    },
+    "adaln": {
+      "t4_hours": 0.3204189674834505,
+      "usd": 0.09942440351527727
+    },
+    "xchrom": {
+      "t4_hours": 0.028073982096388887,
+      "usd": 0.00871121627459899
+    },
+    "xchrom_tf": {
+      "t4_hours": 0.028717450596111103,
+      "usd": 0.008910881332720295
+    }
+  },
+  "tripwire_main": {
+    "evaluations": 3,
+    "t4_hours": 1.5116319680594217,
+    "usd": 0.46905184152899826
+  },
+  "run_to_convergence": {
+    "main": {
+      "t4_hours": [
+        7.558159840297108,
+        15.116319680594216
+      ],
+      "usd": [
+        2.345259207644991,
+        4.690518415289982
+      ]
+    },
+    "adaln": {
+      "t4_hours": [
+        4.806284512251757,
+        9.612569024503514
+      ],
+      "usd": [
+        1.491366052729159,
+        2.982732105458318
+      ]
+    },
+    "xchrom": {
+      "t4_hours": [
+        0.4211097314458333,
+        0.8422194628916666
+      ],
+      "usd": [
+        0.13066824411898484,
+        0.2613364882379697
+      ]
+    },
+    "xchrom_tf": {
+      "t4_hours": [
+        0.4307617589416666,
+        0.8615235178833331
+      ],
+      "usd": [
+        0.1336632199908044,
+        0.2673264399816088
+      ]
+    }
+  },
+  "midcourse_4_3": {
+    "t4_hours": [
+      13.216315842936366,
+      26.43263168587273
+    ],
+    "usd": [
+      4.1009567244839396,
+      8.201913448967879
+    ]
+  },
+  "phase7_pbmc": {
+    "t4_hours": [
+      114.44764868736003,
+      228.89529737472006
+    ],
+    "usd": [
+      35.51253314944438,
+      71.02506629888876
+    ]
+  },
+  "phase7_bone_marrow": {
+    "t4_hours": 35.25792024777654,
+    "usd": 10.94035636328382
+  },
+  "fixed_usd": {
+    "knockouts_and_attention_inference": 3.0,
+    "boot_disk": 9.862992
+  },
+  "project": {
+    "t4_hours": [
+      162.92188477807292,
+      290.58584930836935
+    ],
+    "serial_gpu_days": [
+      6.788411865753038,
+      12.107743721182056
+    ],
+    "usd": [
+      63.41683823721213,
+      103.03032811114046
+    ]
+  },
+  "stop_conditions": {
+    "project_over_80": true,
+    "main_run_over_10": false,
+    "peak_memory_14gb_or_more": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "fold": 1,
+  "smoke": false,
+  "scope": "fold 1 training metacells x train-chromosome regions (training); validation metacells x chr16 (evaluation)",
+  "config": {
+    "seconds": 150.0,
+    "warmup_steps": 50,
+    "seed": 0,
+    "n_train_metacells": 260,
+    "n_val_metacells": 31,
+    "n_train_chrom_regions": 84473,
+    "n_chr16_regions": 3635,
+    "regions_used": 84473,
+    "chr16_regions_used": 3635,
+    "pairs_per_pass": 21962980,
+    "transformer_batch": {
+      "regions": 16,
+      "units": 64
+    },
+    "xchrom_batch_regions": 128
+  },
+  "runtime": {
+    "device": "cuda",
+    "gpu": "Tesla T4, 580.178.04, 15360 MiB",
+    "torch": "2.9.1+cu129",
+    "cuda": "12.9",
+    "cudnn": 91002,
+    "python": "3.12.3",
+    "machine": "x86_64"
+  },
+  "models": {
+    "main": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": true,
+      "timed_steps": 1777,
+      "timed_pairs": 1819648,
+      "timed_seconds": 150.02274094700002,
+      "pairs_per_s": 12129.147811283121,
+      "peak_step": {
+        "max_memory_allocated_gb": 1.4805960655212402,
+        "max_memory_reserved_gb": 1.6796875,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367
+      },
+      "eval_seconds": [
+        3.2611513137817383,
+        3.1980063915252686
+      ],
+      "last_loss": 0.18068735301494598
+    },
+    "adaln": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": true,
+      "timed_steps": 2796,
+      "timed_pairs": 2863104,
+      "timed_seconds": 150.026490599,
+      "pairs_per_s": 19083.9896912118,
+      "peak_step": {
+        "max_memory_allocated_gb": 1.4270410537719727,
+        "max_memory_reserved_gb": 1.541015625,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367
+      },
+      "eval_seconds": [
+        2.645653247833252,
+        2.649350643157959
+      ],
+      "last_loss": 0.3999345004558563
+    },
+    "xchrom": {
+      "path": "train_xchrom.train / train_xchrom.predict_logits",
+      "amp_fp16": false,
+      "timed_regions": 84473,
+      "full_epoch": true,
+      "timed_pairs": 21962980,
+      "timed_seconds": 100.15462930800004,
+      "pairs_per_s": 219290.71228907903,
+      "peak_epoch": {
+        "max_memory_allocated_gb": 2.527742862701416,
+        "max_memory_reserved_gb": 2.732421875
+      },
+      "eval_seconds": [
+        0.9130848569999443,
+        0.9117062389999546
+      ],
+      "val_bce": 0.2636232078075409
+    },
+    "xchrom_tf": {
+      "path": "train_xchrom.train / train_xchrom.predict_logits",
+      "amp_fp16": false,
+      "timed_regions": 84473,
+      "full_epoch": true,
+      "timed_pairs": 21962980,
+      "timed_seconds": 102.47182496100004,
+      "pairs_per_s": 214331.8908232476,
+      "peak_epoch": {
+        "max_memory_allocated_gb": 2.632495403289795,
+        "max_memory_reserved_gb": 2.884765625
+      },
+      "eval_seconds": [
+        0.9084694279999894,
+        0.9109971849999283
+      ],
+      "val_bce": 0.26422280073165894
+    }
+  }
+}
