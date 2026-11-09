@@ -1,8 +1,9 @@
 """Steps 3.1 and 4.3: train the cross-attention model or the adaLN control on metacells.
 
 Each batch is REGIONS x UNITS training (metacell, region) pairs. `Trunk.run` runs the stem once on the batch's
-regions and expands its tokens across units. Training length is capped in pairs seen; BCE on validation
-metacells x chr16 picks the best checkpoint and, given a patience, stops the run."""
+regions and expands its tokens across units. A run stops at its pairs ceiling or, given a patience, when BCE on
+validation metacells x chr16 stops improving. Before each evaluation the stem BatchNorm statistics are recomputed
+on a fixed set of training regions."""
 import math
 import time
 from dataclasses import dataclass
@@ -10,11 +11,17 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+from ml4fg.folds import fraction_open
+from ml4fg.grid import grid_cell
 from ml4fg.model import CrossAttnModel, build_keys
 from ml4fg.model import loss as bce_loss
+from ml4fg.train_xchrom import cell_inputs
 
 REGIONS, UNITS = 16, 64
+PER_BATCH = REGIONS * UNITS
 LR, WEIGHT_DECAY, WARMUP, CLIP_NORM = 1e-3, 0.01, 0.05, 1.0
+BN_REGIONS, BN_SEED = 1024, 0
+PAIRS_PER_FORWARD = 2048
 
 
 @dataclass
@@ -28,6 +35,25 @@ class Pairs:
     def of(cls, seqs, y, expr, dev):
         t = lambda a, dtype: torch.as_tensor(np.asarray(a), dtype=dtype, device=dev)
         return cls(t(seqs, torch.uint8), t(y, torch.float32), t(expr, torch.float32))
+
+
+def small_run_data(fold, chrom: str, dev) -> dict:
+    """Step 3.2 inputs: training metacells x `chrom`'s regions (train), validation metacells x chr16 (checkpoint
+    selection), validation metacells x `chrom`'s regions (gate), with each unit's own log1p(CP10k) TF input."""
+    mc, seqs = fold["metacells"], fold["sequences"]
+    cell = grid_cell(fold, "val_metacells_x_train_chroms")
+    stop = grid_cell(fold, "val_metacells_x_chr16")
+    cols = np.where(cell.regions)[0]
+    on = np.where(fold["regions"]["chrom"].to_numpy()[cols] == chrom)[0]
+    assert len(on), f"{chrom} is not a train chromosome"
+    expr = cell_inputs(mc, "tf", mc.obs["split"].to_numpy() == "train")
+    return {
+        "cell": cell,
+        "regions": on,
+        "train": Pairs.of(seqs[cols[on]], cell.obs_train[:, on], expr[cell.train_units], dev),
+        "chr16": Pairs.of(seqs[stop.regions], stop.obs, expr[stop.units], dev),
+        "gate": Pairs.of(seqs[cols[on]], cell.obs[:, on], expr[cell.units], dev),
+    }
 
 
 class Stream:
@@ -50,9 +76,10 @@ class Stream:
         return out
 
 
-def batches(n_regions: int, n_units: int, rng: np.random.Generator):
+def batches(n_regions: int, n_units: int, seed: int):
     """Endless (region indices, unit indices) per batch: REGIONS regions and UNITS units, each from its own Stream,
     so every unit has the same draw rate and each cell type is drawn in proportion to its metacell count."""
+    rng = np.random.default_rng(seed)
     regions, units = Stream(n_regions, rng), Stream(n_units, rng)
     while True:
         yield regions.take(REGIONS), units.take(UNITS)
@@ -65,11 +92,13 @@ def forward(model, seqs, expr):
 
 
 @torch.no_grad()
-def predict_logits(model, data: Pairs, regions=32, units=64) -> np.ndarray:
-    """Logits (units, regions) in eval mode, in chunks of `regions` x `units`."""
+def predict_logits(model, data: Pairs, amp=False) -> np.ndarray:
+    """Logits (units, regions) in eval mode. All units go through each forward, so the stem runs once per region,
+    with regions chunked to keep about PAIRS_PER_FORWARD pairs per forward."""
     model.eval()
     M, R = data.y.shape
-    amp = data.seqs.device.type == "cuda"
+    units = min(M, PAIRS_PER_FORWARD)
+    regions = max(1, PAIRS_PER_FORWARD // units)
     out = np.empty((M, R), np.float32)
     for i in range(0, R, regions):
         for j in range(0, M, units):
@@ -78,8 +107,35 @@ def predict_logits(model, data: Pairs, regions=32, units=64) -> np.ndarray:
     return out
 
 
-def val_bce(model, data: Pairs) -> float:
-    return bce_loss(torch.from_numpy(predict_logits(model, data)), data.y.cpu()).item()
+def bce(model, data: Pairs, amp=False) -> float:
+    return bce_loss(torch.from_numpy(predict_logits(model, data, amp)), data.y.cpu()).item()
+
+
+@torch.no_grad()
+def recompute_bn(model, seqs, amp=False):
+    """Replace the stem BatchNorm running statistics by their average over `seqs` in batches of REGIONS, at the
+    current weights."""
+    bns = [m for m in model.stem.modules() if isinstance(m, torch.nn.BatchNorm1d)]
+    momentum = [m.momentum for m in bns]
+    for m in bns:
+        m.reset_running_stats()
+        m.momentum = None
+    model.stem.train()
+    for i in range(0, len(seqs), REGIONS):
+        with torch.autocast(seqs.device.type, torch.float16, enabled=amp):
+            model.stem(seqs[i : i + REGIONS].float())
+    for m, mom in zip(bns, momentum):
+        m.momentum = mom
+
+
+def param_groups(model, weight_decay):
+    """Weight decay on linear and conv weights only: not on norms, biases or embeddings."""
+    skip = {id(p) for m in model.modules() if isinstance(m, (torch.nn.LayerNorm, torch.nn.BatchNorm1d, torch.nn.Embedding))
+            for p in m.parameters(recurse=False)}
+    named = list(model.named_parameters())
+    decay = [p for n, p in named if id(p) not in skip and not n.endswith("bias")]
+    rest = [p for n, p in named if id(p) in skip or n.endswith("bias")]
+    return [{"params": decay, "weight_decay": weight_decay}, {"params": rest, "weight_decay": 0.0}]
 
 
 def warmup_cosine(steps: int):
@@ -89,53 +145,94 @@ def warmup_cosine(steps: int):
     return lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm)))
 
 
-def train(model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
-          weight_decay=WEIGHT_DECAY, seed=0, log=print):
-    """Train on `data` (training metacells x training regions) for max_pairs // (REGIONS x UNITS) steps, AdamW with a
-    linear warmup and cosine decay over those steps, global gradient-norm clip, fp16 autocast on CUDA only. BCE on `val` every
-    `eval_every_pairs` and after the last step; with a patience, stops after that many evaluations without a new best.
-    Leaves `model` at its last step; returns the CPU state dict with the lowest validation BCE and the history."""
-    torch.manual_seed(seed)
-    rng = np.random.default_rng(seed)
-    dev = data.seqs.device
-    amp = dev.type == "cuda"
-    model.to(dev)
-    per_batch = REGIONS * UNITS
-    steps, every = max_pairs // per_batch, max(1, eval_every_pairs // per_batch)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, warmup_cosine(steps))
-    scaler = torch.amp.GradScaler(dev.type, enabled=amp)
-    draws = batches(data.y.shape[1], data.y.shape[0], rng)
-    best, best_state, bad, history = math.inf, None, 0, []
-    t0, total, n = time.time(), torch.zeros((), device=dev), 0
-    for step in range(1, steps + 1):
-        model.train()
-        r, u = (torch.from_numpy(i).to(dev) for i in next(draws))
-        with torch.autocast(dev.type, torch.float16, enabled=amp):
-            logits = forward(model, data.seqs[r], data.expr[u])
-        value = bce_loss(logits, data.y[u[:, None], r[None]])
-        opt.zero_grad(set_to_none=True)
-        scaler.scale(value).backward()
-        scaler.unscale_(opt)
-        torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP_NORM)
-        scaler.step(opt)
-        scaler.update()
-        sched.step()
-        total, n = total + value.detach(), n + 1
-        if step % every and step != steps:
-            continue
-        train_bce = total.item() / n
-        seconds = time.time() - t0
-        v = val_bce(model, val)
-        history.append({"step": step, "pairs": step * per_batch, "train_bce": train_bce, "val_bce": v,
-                        "lr": sched.get_last_lr()[0], "train_pairs_per_s": n * per_batch / seconds, "seconds": time.time() - t0})
-        log(history[-1])
-        t0, total, n = time.time(), torch.zeros((), device=dev), 0
-        if v < best:
-            best, best_state, bad = v, {k: t.detach().cpu().clone() for k, t in model.state_dict().items()}, 0
-        elif patience is not None:
-            bad += 1
-            if bad >= patience:
-                break
-    assert best_state is not None, "no finite validation BCE"
-    return best_state, history
+class Trainer:
+    """Trains `model` on `data` (training metacells x training regions) for at most max_pairs // PER_BATCH steps:
+    AdamW with a linear warmup and cosine decay over those steps, global gradient-norm clip, fp16 autocast with a
+    GradScaler when `amp` (default: on CUDA only). Every `eval_every_pairs` and after the last step it recomputes the
+    stem BatchNorm statistics on BN_REGIONS fixed training regions, then records BCE on `val` (checkpoint selection)
+    and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
+    `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
+
+    def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
+                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None):
+        self.model, self.data, self.val, self.monitor = model, data, val, monitor or {}
+        self.dev = data.seqs.device
+        self.amp = self.dev.type == "cuda" if amp is None else amp
+        self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
+        self.patience, self.seed = patience, seed
+        model.to(self.dev)
+        self.opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
+        self.sched = torch.optim.lr_scheduler.LambdaLR(self.opt, warmup_cosine(self.steps))
+        self.scaler = torch.amp.GradScaler(self.dev.type, enabled=self.amp)
+        n_regions = data.y.shape[1]
+        bn = np.random.default_rng(BN_SEED).permutation(n_regions)[: min(BN_REGIONS, n_regions)]
+        self.bn_seqs = data.seqs[torch.from_numpy(bn).to(self.dev)]
+        self.draws = batches(n_regions, data.y.shape[0], seed)
+        self.step, self.bad, self.best, self.best_state, self.history = 0, 0, math.inf, None, []
+        self.total, self.n, self.train_seconds, self.lr_used = 0.0, 0, 0.0, None
+
+    @property
+    def done(self) -> bool:
+        return self.step >= self.steps or (self.patience is not None and self.bad >= self.patience)
+
+    def train_step(self):
+        t0 = time.time()
+        self.model.train()
+        r, u = (torch.from_numpy(i).to(self.dev) for i in next(self.draws))
+        with torch.autocast(self.dev.type, torch.float16, enabled=self.amp):
+            logits = forward(self.model, self.data.seqs[r], self.data.expr[u])
+        value = bce_loss(logits, self.data.y[u[:, None], r[None]])
+        self.opt.zero_grad(set_to_none=True)
+        self.scaler.scale(value).backward()
+        self.scaler.unscale_(self.opt)
+        torch.nn.utils.clip_grad_norm_(self.model.parameters(), CLIP_NORM)
+        self.lr_used = self.opt.param_groups[0]["lr"]
+        self.scaler.step(self.opt)
+        self.scaler.update()
+        self.sched.step()
+        self.step += 1
+        self.total, self.n = self.total + value.item(), self.n + 1
+        self.train_seconds += time.time() - t0
+
+    def evaluate(self, log=print):
+        t0 = time.time()
+        recompute_bn(self.model, self.bn_seqs, self.amp)
+        v = bce(self.model, self.val, self.amp)
+        h = {"step": self.step, "pairs": self.step * PER_BATCH, "lr": self.lr_used, "train_bce": self.total / self.n,
+             "val_bce": v, **{f"{k}_bce": bce(self.model, d, self.amp) for k, d in self.monitor.items()},
+             "train_seconds": self.train_seconds, "train_pairs_per_s": self.n * PER_BATCH / self.train_seconds,
+             "eval_seconds": time.time() - t0}
+        self.history.append(h)
+        log(h)
+        self.total, self.n, self.train_seconds = 0.0, 0, 0.0
+        if v < self.best:
+            self.best, self.bad = v, 0
+            self.best_state = {k: t.detach().cpu().clone() for k, t in self.model.state_dict().items()}
+        else:
+            self.bad += 1
+
+    def run(self, log=print):
+        while not self.done:
+            self.train_step()
+            if self.step % self.every == 0 or self.step == self.steps:
+                self.evaluate(log)
+        assert self.best_state is not None, "no finite validation BCE"
+        return self
+
+    def state_dict(self) -> dict:
+        """Everything a resumed run needs; the sampler is restored by replaying `step` batches from the seed."""
+        return {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict(),
+                "scaler": self.scaler.state_dict(), "step": self.step, "bad": self.bad, "best": self.best,
+                "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n,
+                "train_seconds": self.train_seconds, "lr_used": self.lr_used}
+
+    def load_state_dict(self, state: dict):
+        self.model.load_state_dict(state["model"])
+        self.opt.load_state_dict(state["opt"])
+        self.sched.load_state_dict(state["sched"])
+        self.scaler.load_state_dict(state["scaler"])
+        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used"):
+            setattr(self, k, state[k])
+        self.draws = batches(self.data.y.shape[1], self.data.y.shape[0], self.seed)
+        for _ in range(self.step):
+            next(self.draws)

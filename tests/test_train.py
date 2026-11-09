@@ -5,23 +5,37 @@ import pytest
 import torch
 import torch.nn.functional as F
 
+from conftest import build_fold
 from ml4fg import folds as FL
 from ml4fg import train as T
+from ml4fg.metrics import sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
 from ml4fg.train_xchrom import cell_inputs, device
 
 N_TF = 20
 MODELS = {"cross_attention": CrossAttnModel, "adaln": AdaLNModel}
 needs_folds = pytest.mark.skipif(not (FL.fold_dir(3) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
+quiet = dict(log=lambda h: None)
 
 
-def synthetic_pairs(n_units=70, n_regions=40, seed=0):
+def synthetic_pairs(n_units=70, n_regions=40, seed=0, tf0_sets_y=False):
+    """Random sequences and TF inputs. With tf0_sets_y, every region is 0.6 open in units expressing TF 0 and 0.2
+    otherwise, so y depends only on the TF input."""
     g = torch.Generator().manual_seed(seed)
     seqs = F.one_hot(torch.randint(0, 4, (n_regions, 1344), generator=g), 4).to(torch.uint8)
     on = torch.rand(n_units, N_TF, generator=g) < 0.5
     expr = torch.log1p(torch.rand(n_units, N_TF, generator=g) * 50) * on
     y = torch.rand(n_units, n_regions, generator=g) * 0.5
+    if tf0_sets_y:
+        y = torch.where(on[:, :1], 0.6, 0.2).expand(n_units, n_regions).clone()
     return T.Pairs(seqs, y, expr)
+
+
+def trainer(name="cross_attention", steps=3, every=1, data=None, **kw):
+    torch.manual_seed(0)
+    model = MODELS[name](N_TF, n_layers=1)
+    data = data or synthetic_pairs()
+    return T.Trainer(model, data, synthetic_pairs(n_units=5, n_regions=8, seed=1), steps * T.PER_BATCH + 100, every * T.PER_BATCH, **kw)
 
 
 def test_stream_draws_every_index_once_per_n_and_never_repeats_within_a_batch():
@@ -45,7 +59,7 @@ def test_warmup_cosine_schedule():
 def test_every_training_cell_type_appears_within_any_10_consecutive_batches(k):
     mc = FL.load_fold(k, sequences=False)["metacells"]
     types = mc.obs.loc[mc.obs["split"] == "train", "cell_type"].astype(str).to_numpy()
-    draws = T.batches(1000, len(types), np.random.default_rng(0))
+    draws = T.batches(1000, len(types), 0)
     units = [next(draws)[1] for _ in range(500)]
     assert all(len(u) == T.UNITS and len(set(u)) == T.UNITS for u in units)
     for i in range(len(units) - 9):
@@ -55,39 +69,143 @@ def test_every_training_cell_type_appears_within_any_10_consecutive_batches(k):
 
 
 @pytest.mark.parametrize("name", list(MODELS))
-def test_stem_runs_once_per_region_per_batch(name):
-    torch.manual_seed(0)
-    model = MODELS[name](N_TF, n_layers=1)
-    data, val = synthetic_pairs(), synthetic_pairs(n_units=5, n_regions=8, seed=1)
+def test_stem_runs_once_per_region_per_batch_in_train_mode_after_each_eval(name):
+    run = trainer(name)
     calls = []
-    model.stem.register_forward_hook(lambda m, inp, out: calls.append(inp[0].detach().clone()) if m.training else None)
-    steps = 3
-    T.train(model, data, val, steps * T.REGIONS * T.UNITS + 100, 10**9, log=lambda h: None)
-    draws = T.batches(40, 70, np.random.default_rng(0))
-    expected = [next(draws)[0] for _ in range(steps)]
-    assert len(calls) == steps
+    run.model.stem.register_forward_hook(
+        lambda m, inp, out: calls.append(inp[0].detach().clone()) if m.training and torch.is_grad_enabled() else None)
+    run.run(**quiet)
+    draws = T.batches(40, 70, 0)
+    expected = [next(draws)[0] for _ in range(3)]
+    assert [h["step"] for h in run.history] == [1, 2, 3]
+    assert len(calls) == 3
     for seq, r in zip(calls, expected):
         assert len(set(r)) == T.REGIONS
-        assert torch.equal(seq, data.seqs[torch.from_numpy(r)].float())
+        assert torch.equal(seq, run.data.seqs[torch.from_numpy(r)].float())
+
+
+def test_schedule_as_applied():
+    run = trainer().run(**quiet)
+    assert [h["lr"] for h in run.history] == pytest.approx([1e-3, 1e-3, 5e-4])
+
+
+def test_adaln_conditioning_gets_gradient():
+    run = trainer("adaln", steps=1).run(**quiet)
+    assert run.model.cond[-1].weight.grad.abs().sum() > 0
+    assert run.model.cond[0].weight.grad is not None
+
+
+def test_amp_gradients_reach_the_optimizer_unscaled_and_clipped(monkeypatch):
+    monkeypatch.setattr(T, "CLIP_NORM", 1e-3)
+    run = trainer(steps=4, every=4, amp=True)
+    assert run.scaler.is_enabled()
+    norms, step = [], run.opt.step
+
+    def recorded(*a, **k):
+        norms.append(torch.linalg.vector_norm(torch.stack([p.grad.norm() for p in run.model.parameters() if p.grad is not None])).item())
+        return step(*a, **k)
+
+    run.opt.step = recorded
+    run.run(**quiet)
+    assert norms and norms == pytest.approx([1e-3] * len(norms), rel=1e-3)
+
+
+def test_learns_tf_dependence():
+    run = trainer(steps=30, every=30, data=synthetic_pairs(tf0_sets_y=True), lr=3e-3).run(**quiet)
+    val = synthetic_pairs(n_units=40, n_regions=16, seed=1, tf0_sets_y=True)
+    p = sigmoid(T.predict_logits(run.model, val))
+    on = val.y[:, 0].numpy() > 0.5
+    assert p[on].mean() == pytest.approx(0.6, abs=0.08)
+    assert p[~on].mean() == pytest.approx(0.2, abs=0.08)
+    rate = val.y.mean().item()
+    assert T.bce(run.model, val) < T.bce_loss(torch.full_like(val.y, math.log(rate / (1 - rate))), val.y).item() - 0.05
+
+
+@pytest.mark.parametrize("name", list(MODELS))
+def test_predict_logits_row_is_the_unit_alone(name, monkeypatch):
+    monkeypatch.setattr(T, "PAIRS_PER_FORWARD", 64)
+    torch.manual_seed(0)
+    model = MODELS[name](N_TF, n_layers=1).eval()
+    data = synthetic_pairs(n_units=11, n_regions=13)
+    out = T.predict_logits(model, data)
+    with torch.no_grad():
+        alone = np.stack([T.forward(model, data.seqs, data.expr[j : j + 1])[0].numpy() for j in range(11)])
+    np.testing.assert_allclose(out, alone, atol=1e-5)
+
+
+def test_bn_statistics_are_recomputed_before_each_eval_and_kept_in_best_state():
+    run = trainer(steps=1)
+    bn = run.model.stem.blocks[0].batch_norm
+    run.train_step()
+    lagged = bn.running_mean.clone()
+    run.evaluate(**quiet)
+    mean, var = bn.running_mean.clone(), bn.running_var.clone()
+    assert not torch.equal(mean, lagged)
+    T.recompute_bn(run.model, run.bn_seqs)
+    assert torch.equal(bn.running_mean, mean) and torch.equal(bn.running_var, var)
+    assert bn.momentum == 0.1 and len(run.bn_seqs) == 40
+    assert torch.equal(run.best_state["stem.blocks.0.batch_norm.running_mean"], mean)
+
+
+def test_weight_decay_skips_norms_biases_and_embeddings():
+    model = CrossAttnModel(N_TF, n_layers=1)
+    decay, rest = T.param_groups(model, 0.01)
+    names = {id(p): n for n, p in model.named_parameters()}
+    assert decay["weight_decay"] == 0.01 and rest["weight_decay"] == 0.0
+    no_decay = sorted(names[id(p)] for p in rest["params"])
+    assert "tf_emb.weight" in no_decay and "norm.weight" in no_decay and "stem.blocks.0.batch_norm.weight" in no_decay
+    assert all(n.endswith("bias") or "norm" in n or n == "tf_emb.weight" for n in no_decay)
+    assert sorted(names[id(p)] for p in decay["params"]) == sorted(set(names.values()) - set(no_decay))
+    assert "head.weight" in [names[id(p)] for p in decay["params"]]
 
 
 def test_pairs_cap_best_state_and_patience():
-    torch.manual_seed(0)
-    model = CrossAttnModel(N_TF, n_layers=1)
-    data, val = synthetic_pairs(), synthetic_pairs(n_units=5, n_regions=8, seed=1)
-    per_batch = T.REGIONS * T.UNITS
-    best, history = T.train(model, data, val, 5 * per_batch + 7, 2 * per_batch, log=lambda h: None)
-    assert [h["step"] for h in history] == [2, 4, 5]
-    assert history[-1]["pairs"] == 5 * per_batch
-    model.load_state_dict(best)
-    assert T.val_bce(model, val) == pytest.approx(min(h["val_bce"] for h in history), abs=1e-6)
+    run = trainer(steps=5, every=2).run(**quiet)
+    assert [h["step"] for h in run.history] == [2, 4, 5]
+    assert run.history[-1]["pairs"] == 5 * T.PER_BATCH
+    run.model.load_state_dict(run.best_state)
+    assert T.bce(run.model, run.val) == pytest.approx(min(h["val_bce"] for h in run.history), abs=1e-6)
 
-    torch.manual_seed(0)
-    model = CrossAttnModel(N_TF, n_layers=1)
-    _, history = T.train(model, data, val, 40 * per_batch, per_batch, patience=1, lr=0.05, log=lambda h: None)
-    v = [h["val_bce"] for h in history]
+    run = trainer(steps=40, every=1, patience=1, lr=0.05).run(**quiet)
+    v = [h["val_bce"] for h in run.history]
     assert all(v[i] < min(v[:i], default=math.inf) for i in range(len(v) - 1))
     assert len(v) < 40 and v[-1] >= min(v[:-1])
+
+
+def test_resume_equals_uninterrupted():
+    full = trainer(steps=4, every=2).run(**quiet)
+    first = trainer(steps=4, every=2)
+    while first.step < 2:
+        first.train_step()
+    first.evaluate(**quiet)
+    state = first.state_dict()
+    resumed = trainer(steps=4, every=2)
+    resumed.load_state_dict(state)
+    resumed.run(**quiet)
+    keys = ("step", "pairs", "lr", "train_bce", "val_bce")
+    assert [h[k] for h in resumed.history for k in keys] == pytest.approx([h[k] for h in full.history for k in keys], rel=1e-4)
+    for a, b in zip(full.model.state_dict().values(), resumed.model.state_dict().values()):
+        torch.testing.assert_close(a, b, atol=1e-4, rtol=0, msg="CPU kernels alone differ by about 1e-5 between two uninterrupted runs")
+
+
+def test_small_run_data_feeds_each_split_its_own_units_regions_and_tf_inputs():
+    rng = np.random.default_rng(0)
+    rows = [{"split": s, "cell_type": t, "heldout": False} for s, t in
+            [("train", "A"), ("train", "A"), ("train", "B"), ("train", "B"), ("val", "A"), ("val", "B"), ("test", "A")]]
+    chroms = ["chr1"] * 3 + ["chr21"] * 4 + ["chr16"] * 3 + ["chr8"] * 2
+    profiles = [rng.integers(0, 2, (3 + u, len(chroms))) for u in range(len(rows))]
+    fold, _ = build_fold(rows, profiles, chroms)
+    tf_counts = np.arange(len(rows) * 3, dtype=np.float32).reshape(len(rows), 3) + 1
+    fold["metacells"].obsm["tf_counts"] = tf_counts
+    fold["sequences"] = rng.integers(0, 2, (len(chroms), 1344, 4)).astype(np.uint8)
+    d = T.small_run_data(fold, "chr21", "cpu")
+    frac = np.vstack([p.sum(0) / len(p) for p in profiles])
+    expr = np.log1p(tf_counts * 1e4)
+    train, val, chr21, chr16 = [0, 1, 2, 3], [4, 5], [3, 4, 5, 6], [7, 8, 9]
+    for pairs, units, regions in [(d["train"], train, chr21), (d["gate"], val, chr21), (d["chr16"], val, chr16)]:
+        np.testing.assert_array_equal(pairs.seqs.numpy(), fold["sequences"][regions])
+        np.testing.assert_allclose(pairs.y.numpy(), frac[np.ix_(units, regions)], rtol=1e-6)
+        np.testing.assert_allclose(pairs.expr.numpy(), expr[units], rtol=1e-6)
 
 
 @needs_folds
@@ -107,7 +225,7 @@ def test_real_size_batch_runs(name):
     model = MODELS[name](len(mc.uns["tfs"]))
     shapes = []
     model.register_forward_hook(lambda m, inp, out: shapes.append((tuple(inp[0].shape), tuple(out.shape))) if m.training else None)
-    _, history = T.train(model, data, val, T.REGIONS * T.UNITS, T.REGIONS * T.UNITS, log=lambda h: None)
+    run = T.Trainer(model, data, val, T.PER_BATCH, T.PER_BATCH).run(**quiet)
     assert shapes == [((16, 1344, 4), (64, 16))]
-    assert history[0]["pairs"] == 1024
-    assert math.isfinite(history[0]["train_bce"]) and math.isfinite(history[0]["val_bce"])
+    assert run.history[0]["pairs"] == 1024
+    assert math.isfinite(run.history[0]["train_bce"]) and math.isfinite(run.history[0]["val_bce"])

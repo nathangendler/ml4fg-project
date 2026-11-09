@@ -1,6 +1,6 @@
 PY = python -I
 
-.PHONY: data figures test baselines
+.PHONY: data figures test baselines small-run
 
 data:
 	$(PY) scripts/fetch_data.py
@@ -18,3 +18,6 @@ test:
 
 baselines:
 	$(PY) scripts/run_baselines.py
+
+small-run:
+	$(PY) scripts/phase3_small_run.py
