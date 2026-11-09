@@ -1,0 +1,7 @@
+{
+ "regions_in": 95896,
+ "regions_dropped_chrom_end": 0,
+ "regions_out": 95896,
+ "n_base_fraction": 3.752980659599281e-05,
+ "regions_with_any_n": 23
+}
