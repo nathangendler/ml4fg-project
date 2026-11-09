@@ -1,6 +1,7 @@
 import gzip
 import shutil
 import subprocess
+import zipfile
 
 from ml4fg.manifest import check, read_manifest
 from ml4fg.paths import RAW, ROOT
@@ -23,3 +24,12 @@ if not fasta.exists():
         shutil.copyfileobj(src, dst, 1 << 24)
     part.rename(fasta)
     print("decompressed", fasta.name)
+
+xchrom = RAW / "xchrom" / "2_cross_samples"
+if not xchrom.exists():
+    part = xchrom.with_name(xchrom.name + ".part")
+    with zipfile.ZipFile(RAW / "xchrom" / "2_cross_samples.zip") as z:
+        z.extractall(part)
+    (part / xchrom.name).rename(xchrom)
+    part.rmdir()
+    print("extracted", xchrom.name)

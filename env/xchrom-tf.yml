@@ -1,0 +1,22 @@
+# CPU env for the original XChrom TensorFlow code (step 2.4 parity only), Apple silicon.
+# PyPI's tensorflow 2.6.0 and h5py 3.1.0 have only x86_64 macOS wheels; on linux-64 use tensorflow==2.6.0 instead of tensorflow-macos.
+name: xchrom-tf
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.8.15
+  - numpy=1.19.5
+  - scipy=1.8.0
+  - h5py=3.1.0=nompi_py38h032b01a_100
+  - six=1.15.0
+  - wrapt=1.12.1
+  - typing_extensions=3.7.4.3
+  - protobuf=3.20.3
+  - pip=24.3.1
+  - pip:
+      - tensorflow-macos==2.6.0
+      - keras==2.6.0
+      - tensorflow-estimator==2.6.0
+      - tensorboard==2.14.0
+      - grpcio==1.70.0

@@ -1,0 +1,40 @@
+{
+  "weights": "data/raw/xchrom/2_cross_samples/E1000best_model.h5",
+  "keras_tower_filters": [
+    288,
+    323,
+    363,
+    407,
+    456,
+    512
+  ],
+  "n_cells": 64,
+  "seed": 0,
+  "tolerance": 0.0001,
+  "torch_version": "2.14.1",
+  "inputs": {
+    "random": {
+      "n_sequences": 1000,
+      "max_abs_logit_diff": 6.67572021484375e-06,
+      "mean_abs_logit_diff": 4.604169987487694e-07,
+      "max_abs_prob_diff": 6.258487701416016e-07,
+      "logit_range_tf": [
+        -7.2638702392578125,
+        0.9743483066558838
+      ]
+    },
+    "pbmc": {
+      "n_sequences": 1000,
+      "max_abs_logit_diff": 1.52587890625e-05,
+      "mean_abs_logit_diff": 7.96812571479677e-07,
+      "max_abs_prob_diff": 5.364418029785156e-07,
+      "logit_range_tf": [
+        -23.46648406982422,
+        1.4774216413497925
+      ]
+    }
+  },
+  "tf_version": "2.6.0",
+  "max_abs_logit_diff": 1.52587890625e-05,
+  "pass": true
+}
