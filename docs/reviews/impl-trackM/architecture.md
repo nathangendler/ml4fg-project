@@ -1,0 +1,3 @@
+Track M review, architecture lens (f845be7). VERDICT: GOOD TO GO (nits only).
+MEASURED: stem matches scvi ScBassetModule exactly; independent per-pair naive model agrees with CrossAttnModel to 3.6e-7; RoPE only on self-attention; null key bias 0; shared-head log1p bias; adaLN 9 affine-free LayerNorms, stem sees only sequence; output (M, R). adaLN also passes overfit test (loss/floor 1.008, effect 0.373 -> 0.006).
+Nits: N1 run overfit test for adaLN too; N2 scvi channel rounding (362, 406) vs Keras scBasset (363, 407), log in DEVIATIONS or confirm at 2.4; N3 layer-1 self-attention repeated per unit; N4 BCE loss only in tests, add with phase 3 loop.

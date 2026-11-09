@@ -1,0 +1,3 @@
+Track M review, numerics lens (f845be7). VERDICT: GOOD TO GO (nits only).
+MEASURED: fp64 explicit reference matches both models within 1e-11 eval, 2e-9 train across zero, all-zero, extreme and tiny expression; mask added after scaling (unscaled shared bias); null key prevents all-masked rows; finite fp16 outputs and grads; never-expressed TF rows get zero grad; BatchNorm stats unaffected by unit broadcast; GradScaler stable on CPU and MPS. CUDA kernels not run (INFERRED until 4.1).
+Nits: N1 fp32 RoPE tables promote q,k under autocast (cast to x.dtype); N2 optional assert that expression is log-scale (raw CP10k > 65504 gives NaN in fp16).

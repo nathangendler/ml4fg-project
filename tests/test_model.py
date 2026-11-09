@@ -192,3 +192,8 @@ def test_explicit_cross_attention_matches_sdpa(model):
         torch.testing.assert_close(by_tf.sum(-1), torch.ones_like(w[..., 0]))
         assert (by_tf[..., :N_TF][(expr == 0)[:, None, None, None, :].expand_as(by_tf[..., :N_TF])] == 0).all()
         torch.testing.assert_close(by_tf[2, ..., N_TF], torch.ones_like(by_tf[2, ..., N_TF]))
+
+
+def test_cross_attention_refuses_train_mode(model):
+    with pytest.raises(AssertionError, match="inference-only"):
+        model.train().cross_attention(one_hot(2), *build_keys(expression(2)))

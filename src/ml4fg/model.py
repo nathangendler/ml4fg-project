@@ -190,6 +190,7 @@ class CrossAttnModel(Trunk):
     @torch.no_grad()
     def cross_attention(self, seq, key_idx, key_bias):
         """Inference only. Returns logits (M, R) and per-layer cross-attention weights (M, H, R, L, K) by key position."""
+        assert not self.training, "cross_attention is inference-only: call model.eval() first (train mode updates BatchNorm stats)"
         weights = []
         return self.forward(seq, key_idx, key_bias, weights=weights), weights
 
