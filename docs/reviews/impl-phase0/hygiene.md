@@ -16,3 +16,7 @@ Clean: no data or large files, no secrets, no names beyond the user's handle, pa
 ## Re-review of b640f85
 H1-H8 fixed. New H11 minor: dead-loop removal shifted RNG in simceil.py, so round5/eval.md E5-2 numbers no longer reproduce from HEAD (conclusion holds). Fix: note in E5-2 they came from the script at 50a71a8.
 VERDICT: NOT YET
+
+## Third look at 2a98803
+H11 closed; no new defect.
+VERDICT: GOOD TO GO

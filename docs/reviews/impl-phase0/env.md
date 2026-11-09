@@ -12,3 +12,7 @@ Phase 0 review, environment lens. VERDICT: NOT YET. Mac env rebuilds from scratc
 ## Re-review of b640f85
 E1-E6 fixed (linux dry run solves, -e .. resolves to repo root, cuda* pin fails loudly without driver, lock env identical). New E8 minor: env from lock lacks ml4fg package and README gives no lock commands.
 VERDICT: NOT YET
+
+## Third look at 2a98803
+E8 closed (README lock route followed verbatim: 16 passed, 1 skipped).
+VERDICT: GOOD TO GO
