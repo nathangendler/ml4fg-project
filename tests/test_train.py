@@ -1,4 +1,5 @@
 import math
+import random
 
 import numpy as np
 import pytest
@@ -8,6 +9,7 @@ import torch.nn.functional as F
 from conftest import build_fold
 from ml4fg import folds as FL
 from ml4fg import train as T
+from ml4fg.checkpoint import Checkpoints
 from ml4fg.metrics import sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
 from ml4fg.train_xchrom import cell_inputs, device
@@ -242,7 +244,101 @@ def test_state_dict_is_a_snapshot_the_source_trainer_cannot_change():
     assert state["history"] == [] and state["step"] == 1
 
 
-def test_small_run_data_feeds_each_split_its_own_units_regions_and_tf_inputs():
+def test_the_lr_is_in_place_when_the_optimizer_steps():
+    run = trainer(steps=3, warmup_steps=4)
+    seen, step = [], run.opt.step
+
+    def recorded(*a, **k):
+        seen.append({g["lr"] for g in run.opt.param_groups})
+        return step(*a, **k)
+
+    run.opt.step = recorded
+    used = []
+    for _ in range(3):
+        run.train_step()
+        used.append(run.lr_used)
+    assert used == pytest.approx([2.5e-4, 5e-4, 7.5e-4])
+    assert seen == [{u} for u in used]
+
+
+@pytest.mark.parametrize("change", [{"lr": 2e-3}, {"warmup_steps": 5}, {"seed": 1}])
+def test_resume_refuses_a_checkpoint_from_another_configuration(change):
+    state = trainer(steps=2).state_dict()
+    with pytest.raises(AssertionError, match="does not match"):
+        trainer(steps=2, **change).load_state_dict(state)
+
+
+class Spy:
+    def __init__(self):
+        self.steps = []
+
+    def save(self, state):
+        self.steps.append(state["step"])
+
+
+@pytest.mark.parametrize("every_seconds, saved", [(1e9, [3, 6]), (0, [1, 2, 3, 4, 5, 6])])
+def test_a_run_checkpoints_at_every_evaluation_and_on_the_wall_clock(every_seconds, saved):
+    spy = Spy()
+    trainer(steps=6, every=3).run(**quiet, checkpoints=spy, every_seconds=every_seconds)
+    assert spy.steps == saved
+
+
+class Killed(Exception):
+    pass
+
+
+def recorded_steps(run, kill_at=None):
+    """Per-step losses and scaler states of `run`, which raises Killed when about to take step `kill_at` + 1."""
+    losses, scalers, take = [], [], run.train_step
+
+    def step():
+        if run.step == kill_at:
+            raise Killed
+        losses.append(take())
+        scalers.append(run.scaler.state_dict())
+        return losses[-1]
+
+    run.train_step = step
+    return losses, scalers
+
+
+@pytest.fixture
+def deterministic():
+    torch.use_deterministic_algorithms(True)
+    yield
+    torch.use_deterministic_algorithms(False)
+
+
+@pytest.mark.parametrize("amp", [False, True])
+def test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged(tmp_path, deterministic, amp):
+    """Step 4.2 Check. The kill lands between evaluations, so only the wall-clock checkpoint holds the state; with
+    amp, the GradScaler runs on CPU under fp16 autocast."""
+    kill, steps = 6, 16
+    full = trainer(steps=steps, every=4, amp=amp)
+    full_losses, full_scalers = recorded_steps(full)
+    full.run(**quiet)
+    first = trainer(steps=steps, every=4, amp=amp)
+    recorded_steps(first, kill_at=kill)
+    with pytest.raises(Killed):
+        first.run(**quiet, checkpoints=Checkpoints(tmp_path), every_seconds=0)
+    resumed = trainer(steps=steps, every=4, amp=amp)
+    random.seed(1), np.random.seed(1), torch.manual_seed(1)
+    resumed.load_state_dict(Checkpoints(tmp_path).latest())
+    assert resumed.step == kill and resumed.scaler.is_enabled() == amp
+    assert resumed.scaler.state_dict() == full_scalers[kill - 1]
+    losses, scalers = recorded_steps(resumed)
+    resumed.run(**quiet)
+    assert len(losses) == 10
+    np.testing.assert_allclose(losses, full_losses[kill:], rtol=0, atol=1e-5)
+    assert scalers == full_scalers[kill:]
+    if amp:
+        assert full_scalers[kill - 1]["_growth_tracker"] == kill
+    assert [h["train_bce"] for h in resumed.history] == pytest.approx([h["train_bce"] for h in full.history], abs=1e-5)
+
+
+def toy_fold():
+    """Units 0 to 3 train, 4 and 5 val, 6 test; regions 0 to 6 on train chromosomes, 7 to 9 on chr16, 10 and 11 on
+    chr8 (test). Returns the fold, the observed fraction open (units, regions) and the expected TF input."""
     rng = np.random.default_rng(0)
     rows = [{"split": s, "cell_type": t, "heldout": False} for s, t in
             [("train", "A"), ("train", "A"), ("train", "B"), ("train", "B"), ("val", "A"), ("val", "B"), ("test", "A")]]
@@ -252,9 +348,26 @@ def test_small_run_data_feeds_each_split_its_own_units_regions_and_tf_inputs():
     tf_counts = np.arange(len(rows) * 3, dtype=np.float32).reshape(len(rows), 3) + 1
     fold["metacells"].obsm["tf_counts"] = tf_counts
     fold["sequences"] = rng.integers(0, 2, (len(chroms), 1344, 4)).astype(np.uint8)
+    return fold, np.vstack([p.sum(0) / len(p) for p in profiles]), np.log1p(tf_counts * 1e4)
+
+
+def test_fold_data_feeds_each_split_its_own_units_regions_and_tf_inputs():
+    fold, frac, expr = toy_fold()
+    d = T.fold_data(fold, "cpu")
+    train, val, train_chroms, chr16 = [0, 1, 2, 3], [4, 5], [0, 1, 2, 3, 4, 5, 6], [7, 8, 9]
+    for pairs, units, regions in [(d["train"], train, train_chroms), (d["val"], val, train_chroms), (d["chr16"], val, chr16)]:
+        np.testing.assert_array_equal(pairs.seqs.numpy(), fold["sequences"][regions])
+        np.testing.assert_allclose(pairs.y.numpy(), frac[np.ix_(units, regions)], rtol=1e-6)
+        np.testing.assert_allclose(pairs.expr.numpy(), expr[units], rtol=1e-6)
+    small = T.fold_data(fold, "cpu", n_regions=2, seed=0)
+    assert len(small["regions"]) == len(small["chr16_regions"]) == 2
+    np.testing.assert_array_equal(small["train"].seqs.numpy(), fold["sequences"][np.array(train_chroms)[small["regions"]]])
+    np.testing.assert_allclose(small["chr16"].y.numpy(), frac[np.ix_(val, np.array(chr16)[small["chr16_regions"]])], rtol=1e-6)
+
+
+def test_small_run_data_feeds_each_split_its_own_units_regions_and_tf_inputs():
+    fold, frac, expr = toy_fold()
     d = T.small_run_data(fold, "chr21", "cpu")
-    frac = np.vstack([p.sum(0) / len(p) for p in profiles])
-    expr = np.log1p(tf_counts * 1e4)
     train, val, chr21, chr16 = [0, 1, 2, 3], [4, 5], [3, 4, 5, 6], [7, 8, 9]
     for pairs, units, regions in [(d["train"], train, chr21), (d["gate"], val, chr21), (d["chr16"], val, chr16)]:
         np.testing.assert_array_equal(pairs.seqs.numpy(), fold["sequences"][regions])

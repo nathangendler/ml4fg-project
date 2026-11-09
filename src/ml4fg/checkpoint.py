@@ -1,0 +1,75 @@
+"""Step 4.2: numbered checkpoint files in a local directory, with an optional copy to a GCS prefix."""
+import os
+import random
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+KEEP = 2
+EVERY_SECONDS = 15 * 60
+
+
+def rng_state() -> dict:
+    return {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state(),
+            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None}
+
+
+def set_rng_state(state: dict):
+    random.setstate(state["python"])
+    np.random.set_state(state["numpy"])
+    torch.set_rng_state(state["torch"])
+    if state["cuda"] is not None:
+        torch.cuda.set_rng_state_all(state["cuda"])
+
+
+def gsutil_copy(prefix: str):
+    """A `Checkpoints` mirror that copies each new file to `prefix` (gs://bucket/dir) and removes the dropped ones. A
+    failed copy is reported and training goes on with the local file."""
+
+    def mirror(path: Path, dropped: list):
+        r = subprocess.run(["gsutil", "-q", "cp", str(path), f"{prefix}/{path.name}"])
+        if r.returncode:
+            print(f"gsutil cp {path.name} failed with {r.returncode}", file=sys.stderr, flush=True)
+        if dropped:
+            subprocess.run(["gsutil", "-q", "rm", *(f"{prefix}/{p.name}" for p in dropped)])
+
+    return mirror
+
+
+class Checkpoints:
+    """`save` writes `<directory>/<name>-<n>.pt`, n one past the newest, through a temporary file and a rename, so a
+    crash never leaves a partial file under a checkpoint name; it keeps the newest KEEP files and hands the new file
+    and the dropped ones to `mirror`. `latest` returns the newest file that loads, or None."""
+
+    def __init__(self, directory, name="ckpt", mirror=None):
+        self.dir, self.name, self.mirror = Path(directory), name, mirror
+
+    def files(self) -> list:
+        found = ((p.stem.rpartition("-")[2], p) for p in self.dir.glob(f"{self.name}-*.pt"))
+        return [p for _, p in sorted((int(n), p) for n, p in found if n.isdigit())]
+
+    def save(self, state: dict) -> Path:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        files = self.files()
+        n = int(files[-1].stem.rpartition("-")[2]) + 1 if files else 0
+        path = self.dir / f"{self.name}-{n:06d}.pt"
+        tmp = path.with_suffix(".tmp")
+        torch.save(state, tmp)
+        os.replace(tmp, path)
+        dropped = files[: max(0, len(files) + 1 - KEEP)]
+        for p in dropped:
+            p.unlink()
+        if self.mirror is not None:
+            self.mirror(path, dropped)
+        return path
+
+    def latest(self):
+        for p in reversed(self.files()):
+            try:
+                return torch.load(p, map_location="cpu", weights_only=False)
+            except Exception as e:
+                print(f"skipping {p.name}: {e!r}", file=sys.stderr, flush=True)
+        return None

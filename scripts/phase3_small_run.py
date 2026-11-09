@@ -4,7 +4,8 @@ The gate scores validation metacells x the chr21 regions against the per-region 
 result of record is the best validation-metacells x chr16 checkpoint, the step 4.3 selection rule; the last step is a
 diagnostic; by owner decision the gate counts as passed on the last step (`OWNER_DECISION`). The within-type mean is
 reported, not gated. Validation numbers only. The recorded run used the `ml4fg.train` schedule of commit 5602e6b
-(warmup then cosine decay), so a rerun at a later commit trains with the current schedule.
+(warmup then cosine decay), so a rerun at a later commit trains with the current schedule. A rerun writes
+`small_run_fold1_rerun.json` and leaves the result of record, `small_run_fold1.json`, as it is.
 """
 import json
 import platform
@@ -22,7 +23,7 @@ from ml4fg.train_xchrom import device
 
 FOLD, CHROM, SEED = 1, "chr21", 0
 MAX_PAIRS, EVAL_EVERY_PAIRS = 2_867_200, 573_440
-OUT = ROOT / "results" / "phase3" / "small_run_fold1.json"
+OUT = ROOT / "results" / "phase3" / "small_run_fold1_rerun.json"
 OWNER_DECISION = ("Owner decision, docs/DECISIONS.md line of 2026-11-09 'Owner decision, step 3.2 gate': the gate counts as passed on the "
                   "last-step diagnostic, as a single-chromosome sanity check; the best_chr16 failure stands in the record.")
 CKPT = ROOT / "data" / "processed" / "phase3"
@@ -91,8 +92,8 @@ run = T.Trainer(model, d["train"], d["chr16"], MAX_PAIRS, EVAL_EVERY_PAIRS, seed
 run.run(log=lambda h: print(json.dumps(h), flush=True))
 entry = {"wall_seconds": time.time() - t0, "history": run.history, "checkpoints": {}}
 CKPT.mkdir(parents=True, exist_ok=True)
-torch.save(model.state_dict(), CKPT / "cross_attention_chr21_last.pt")
-torch.save(run.best_state, CKPT / "cross_attention_chr21_best.pt")
+torch.save(model.state_dict(), CKPT / "cross_attention_chr21_rerun_last.pt")
+torch.save(run.best_state, CKPT / "cross_attention_chr21_rerun_best.pt")
 entry["checkpoints"]["last"] = {"step": run.history[-1]["step"], "scores": checkpoint_scores(model)}
 model.load_state_dict(run.best_state)
 entry["checkpoints"]["best_chr16"] = {"step": min(run.history, key=lambda h: h["val_bce"])["step"], "scores": checkpoint_scores(model)}

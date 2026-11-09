@@ -6,6 +6,7 @@ import scipy.sparse as sp
 import torch
 
 from ml4fg import train_xchrom as tx
+from ml4fg.checkpoint import Checkpoints
 
 CPU = torch.device("cpu")
 
@@ -146,3 +147,29 @@ def test_train_learns_a_cell_dependent_target_with_every_parameter():
     assert bce < region_mean_bce - 0.1, (bce, region_mean_bce)
     moved = {k for k, v in model.state_dict().items() if v.dtype.is_floating_point and not torch.equal(v, init[k])}
     assert moved == {k for k, v in init.items() if v.dtype.is_floating_point}
+
+
+def test_train_resumes_from_its_newest_epoch_checkpoint_and_matches_an_uninterrupted_run(tmp_path):
+    """The run is cut after epoch 2 of 4. Augmentation, dropout and input noise draw from the torch RNG and the region
+    order from the numpy generator, so both must come back from the checkpoint. The resumed model starts from another
+    initialization, so only the checkpoint can make it match."""
+    rng = np.random.default_rng(1)
+    seqs, cells = one_hot(rng, 8), rng.standard_normal((6, 30)).astype(np.float32)
+    y = (0.8 * rng.random((6, 8))).astype(np.float32)
+
+    def fit(max_epochs, checkpoints=None, init=3):
+        torch.manual_seed(init)
+        model = tx.build(30)
+        best, history = tx.train(model, seqs, y, cells, (seqs, y, cells), CPU, max_epochs, batch=4, log=lambda h: None,
+                                 checkpoints=checkpoints)
+        return model, best, [(h["epoch"], h["train_bce"], h["val_bce"]) for h in history]
+
+    full, full_best, full_history = fit(4)
+    fit(2, Checkpoints(tmp_path))
+    for _ in range(2):
+        resumed, best, history = fit(4, Checkpoints(tmp_path), init=4)
+        assert [h[0] for h in history] == [1, 2, 3, 4]
+        np.testing.assert_allclose(np.array(history), np.array(full_history), rtol=0, atol=1e-5)
+        for k, v in full.state_dict().items():
+            torch.testing.assert_close(resumed.state_dict()[k], v, rtol=0, atol=1e-5)
+            torch.testing.assert_close(best[k], full_best[k], rtol=0, atol=1e-5)

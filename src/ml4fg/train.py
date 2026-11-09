@@ -3,7 +3,8 @@
 Each batch is REGIONS x UNITS training (metacell, region) pairs. `Trunk.run` runs the stem once on the batch's
 regions and expands its tokens across units. A run stops at its pairs ceiling or, given a patience, when BCE on
 validation metacells x chr16 stops improving. Before each evaluation the stem BatchNorm statistics are recomputed
-on a fixed set of training regions."""
+on a fixed set of training regions. Given `Checkpoints`, a run saves its full state at every evaluation and every
+EVERY_SECONDS of wall time, and a new Trainer resumes it with `load_state_dict(checkpoints.latest())` (step 4.2)."""
 import copy
 import math
 import time
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+from ml4fg.checkpoint import EVERY_SECONDS, rng_state, set_rng_state
 from ml4fg.grid import grid_cell
 from ml4fg.model import CrossAttnModel, build_keys
 from ml4fg.model import loss as bce_loss
@@ -54,6 +56,34 @@ def small_run_data(fold, chrom: str, dev) -> dict:
         "train": Pairs.of(seqs[cols[on]], cell.obs_train[:, on], expr[cell.train_units], dev),
         "chr16": Pairs.of(seqs[stop.regions], stop.obs, expr[stop.units], dev),
         "gate": Pairs.of(seqs[cols[on]], cell.obs[:, on], expr[cell.units], dev),
+    }
+
+
+def fold_data(fold, dev, n_regions=None, seed=0) -> dict:
+    """Step 4.3 inputs: training metacells x the train-chromosome regions (train), validation metacells x chr16
+    (checkpoint selection) and validation metacells x the same train-chromosome regions (val, scored at the end), each
+    unit with its own log1p(CP10k) TF input. With `n_regions`, a smoke test keeps that many train-chromosome and that
+    many chr16 regions, drawn with `default_rng(seed)`."""
+    mc, seqs = fold["metacells"], fold["sequences"]
+    cell = grid_cell(fold, "val_metacells_x_train_chroms")
+    stop = grid_cell(fold, "val_metacells_x_chr16")
+    expr = cell_inputs(mc, "tf", mc.obs["split"].to_numpy() == "train")
+    rng = np.random.default_rng(seed)
+
+    def pick(n):
+        return np.arange(n) if n_regions is None else np.sort(rng.choice(n, min(n_regions, n), replace=False))
+
+    on, on16 = pick(cell.obs.shape[1]), pick(stop.obs.shape[1])
+    train = Pairs.of(seqs[np.where(cell.regions)[0][on]], cell.obs_train[:, on], expr[cell.train_units], dev)
+    val = Pairs.of(seqs[:0], cell.obs[:, on], expr[cell.units], dev)
+    return {
+        "cell": cell,
+        "stop": stop,
+        "regions": on,
+        "chr16_regions": on16,
+        "train": train,
+        "chr16": Pairs.of(seqs[np.where(stop.regions)[0][on16]], stop.obs[:, on16], expr[stop.units], dev),
+        "val": Pairs(train.seqs, val.y, val.expr),
     }
 
 
@@ -157,6 +187,7 @@ class Trainer:
         self.amp = self.dev.type == "cuda" if amp is None else amp
         self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
         self.patience, self.seed, self.tripwire, self.tripped = patience, seed, tripwire, False
+        self.config = {"lr": lr, "warmup_steps": warmup_steps, "seed": seed, "pairs_shape": tuple(data.y.shape)}
         model.to(self.dev)
         self.opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
         self.peak, self.warmup_steps, self.scale, self.plateau = lr, warmup_steps, 1.0, 0
@@ -172,7 +203,7 @@ class Trainer:
     def done(self) -> bool:
         return self.tripped or self.step >= self.steps or (self.patience is not None and self.bad >= self.patience)
 
-    def train_step(self):
+    def train_step(self) -> float:
         t0 = time.time()
         self.model.train()
         r, u = (torch.from_numpy(i).to(self.dev) for i in next(self.draws))
@@ -189,8 +220,10 @@ class Trainer:
         self.scaler.step(self.opt)
         self.scaler.update()
         self.step += 1
-        self.total, self.n = self.total + value.item(), self.n + 1
+        loss = value.item()
+        self.total, self.n = self.total + loss, self.n + 1
         self.train_seconds += time.time() - t0
+        return loss
 
     def evaluate(self, log=print):
         t0 = time.time()
@@ -213,22 +246,29 @@ class Trainer:
         if self.tripwire is not None and len(self.history) == self.tripwire[1]:
             self.tripped = self.best >= self.tripwire[0]
 
-    def run(self, log=print):
+    def run(self, log=print, checkpoints=None, every_seconds=EVERY_SECONDS):
+        saved = time.monotonic()
         while not self.done:
             self.train_step()
-            if self.step % self.every == 0 or self.step == self.steps:
+            evaluated = self.step % self.every == 0 or self.step == self.steps
+            if evaluated:
                 self.evaluate(log)
+            if checkpoints is not None and (evaluated or time.monotonic() - saved >= every_seconds):
+                checkpoints.save(self.state_dict())
+                saved = time.monotonic()
         assert self.best_state is not None, "no finite validation BCE"
         return self
 
     def state_dict(self) -> dict:
-        """A detached snapshot of everything a resumed run needs; the sampler is restored by replaying `step` batches from the seed."""
-        return copy.deepcopy({"model": self.model.state_dict(), "opt": self.opt.state_dict(), "scale": self.scale, "plateau": self.plateau,
+        """A detached snapshot of everything a resumed run needs, global RNG states included; the sampler is restored
+        by replaying `step` batches from the seed, and pairs seen are step x PER_BATCH."""
+        return copy.deepcopy({"config": self.config, "rng": rng_state(), "model": self.model.state_dict(), "opt": self.opt.state_dict(), "scale": self.scale, "plateau": self.plateau,
                 "scaler": self.scaler.state_dict(), "step": self.step, "bad": self.bad, "best": self.best,
                 "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n, "tripped": self.tripped,
                 "train_seconds": self.train_seconds, "lr_used": self.lr_used})
 
     def load_state_dict(self, state: dict):
+        assert state["config"] == self.config, f"checkpoint {state['config']} does not match this run's {self.config}"
         self.model.load_state_dict(state["model"])
         self.opt.load_state_dict(state["opt"])
         self.scaler.load_state_dict(state["scaler"])
@@ -237,3 +277,4 @@ class Trainer:
         self.draws = batches(self.data.y.shape[1], self.data.y.shape[0], self.seed)
         for _ in range(self.step):
             next(self.draws)
+        set_rng_state(state["rng"])

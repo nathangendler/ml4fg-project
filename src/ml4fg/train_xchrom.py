@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from ml4fg import metrics as M
+from ml4fg.checkpoint import rng_state, set_rng_state
 from ml4fg.folds import tf_cp10k
 from ml4fg.grid import grid_cell
 from ml4fg.model import loss as bce_loss
@@ -85,11 +86,13 @@ def predict(model, seqs, cells, dev) -> np.ndarray:
     return M.sigmoid(predict_logits(model, seqs, cells, dev))
 
 
-def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print):
+def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print,
+          checkpoints=None):
     """Train on (training metacells x `seqs` regions) with BCE against fraction open `y` (metacells, regions),
     computing BCE on `val` = (seqs, y, cells) every `eval_every` epochs and after the last. With a `patience`, stops
-    after that many evaluations without a new lowest validation BCE. Leaves `model` at its last epoch; returns the
-    state dict with the lowest validation BCE and the history."""
+    after that many evaluations without a new lowest validation BCE. Given `Checkpoints`, saves the full state after
+    every epoch and first resumes from the newest one that loads (step 4.2). Leaves `model` at its last epoch; returns
+    the state dict with the lowest validation BCE and the history."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
@@ -98,11 +101,24 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     c = torch.from_numpy(cells).to(dev)
     yt = torch.from_numpy(y).to(dev)
     st = torch.from_numpy(seqs).to(dev)
-    best, best_state, history, stale = math.inf, None, [], 0
-    t0, total, n = time.time(), torch.zeros((), device=dev), 0
-    for epoch in range(1, max_epochs + 1):
+    config = {"lr": lr, "batch": batch, "seed": seed, "y_shape": y.shape}
+    s = {"epoch": 0, "best": math.inf, "best_state": None, "history": [], "stale": 0, "total": 0.0, "n": 0, "seconds": 0.0}
+    state = checkpoints.latest() if checkpoints is not None else None
+    if state is not None:
+        assert state["config"] == config, f"checkpoint {state['config']} does not match this run's {config}"
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        rng.bit_generator.state = state["sampler"]
+        set_rng_state(state["rng"])
+        s = state["loop"]
+    while s["epoch"] < max_epochs and not (patience is not None and s["stale"] >= patience):
+        t0 = time.time()
+        s["epoch"] += 1
+        epoch = s["epoch"]
         model.train()
         order = torch.from_numpy(rng.permutation(len(seqs))).to(dev)
+        total = torch.zeros((), device=dev)
         for i in range(0, len(order), batch):
             idx = order[i : i + batch].sort().values
             l = bce_loss(model(st[idx].float(), c), yt[:, idx])
@@ -113,21 +129,24 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
                     torch.nn.utils.clip_grad_norm_(p, CLIPNORM)
             opt.step()
             sched.step()
-            total, n = total + l.detach() * len(idx), n + len(idx)
-        if epoch % eval_every and epoch != max_epochs:
-            continue
-        val_bce = bce_loss(torch.from_numpy(predict_logits(model, val[0], val[2], dev)), torch.from_numpy(val[1])).item()
-        history.append({"epoch": epoch, "train_bce": total.item() / n, "val_bce": val_bce, "seconds": time.time() - t0})
-        log(history[-1])
-        t0, total, n = time.time(), torch.zeros((), device=dev), 0
-        if val_bce < best:
-            best, best_state, stale = val_bce, copy.deepcopy(model.state_dict()), 0
-        else:
-            stale += 1
-        if patience is not None and stale >= patience:
-            break
-    assert best_state is not None, "no finite validation BCE"
-    return best_state, history
+            total = total + l.detach() * len(idx)
+        s["total"], s["n"] = s["total"] + total.item(), s["n"] + len(seqs)
+        s["seconds"] += time.time() - t0
+        if not (epoch % eval_every and epoch != max_epochs):
+            val_bce = bce_loss(torch.from_numpy(predict_logits(model, val[0], val[2], dev)), torch.from_numpy(val[1])).item()
+            s["history"].append({"epoch": epoch, "train_bce": s["total"] / s["n"], "val_bce": val_bce, "seconds": s["seconds"]})
+            log(s["history"][-1])
+            s["total"], s["n"], s["seconds"] = 0.0, 0, 0.0
+            if val_bce < s["best"]:
+                s["best"], s["best_state"], s["stale"] = val_bce, copy.deepcopy(model.state_dict()), 0
+            else:
+                s["stale"] += 1
+        if checkpoints is not None:
+            checkpoints.save(copy.deepcopy({"config": config, "model": model.state_dict(), "opt": opt.state_dict(),
+                                            "sched": sched.state_dict(), "sampler": rng.bit_generator.state,
+                                            "rng": rng_state(), "loop": s}))
+    assert s["best_state"] is not None, "no finite validation BCE"
+    return s["best_state"], s["history"]
 
 
 def build(n_in: int) -> XChrom:
