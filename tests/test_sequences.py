@@ -60,7 +60,7 @@ def test_sequence_counts_recorded():
 
 
 @pytest.mark.skipif(not SEQS.exists(), reason="run scripts/pbmc_sequences.py")
-def test_rows_align_with_atac_and_hg38():
+def test_every_row_matches_atac_peak_and_hg38():
     import anndata as ad
     import pyfaidx
 
@@ -72,9 +72,14 @@ def test_rows_align_with_atac_and_hg38():
         peak = f["peak"][:].astype(str)
         chrom = f["chrom"][:].astype(str)
         wstart, wend, atac_index = f["wstart"][:], f["wend"][:], f["atac_index"][:]
-        assert (atac.var_names[atac_index] == peak).all()
-        assert (wend - wstart == SEQ_LEN).all()
-        rows = np.sort(np.random.default_rng(0).choice(len(peak), 500, replace=False))
-        onehot = f["onehot"][rows]
-    for x, i in zip(onehot, rows):
-        assert (x == one_hot(fasta[chrom[i]][int(wstart[i]) : int(wend[i])])).all(), peak[i]
+        onehot = f["onehot"][:]
+    assert (atac.var_names[atac_index] == peak).all()
+    assert (wend - wstart == SEQ_LEN).all()
+    stored = np.frombuffer(b"ACGTN", np.uint8)[np.where(onehot.any(2), onehot.argmax(2), 4)]
+    for c in np.unique(chrom):
+        rows = np.where(chrom == c)[0]
+        bases = np.frombuffer(fasta[c][:].upper().encode("ascii"), np.uint8).copy()
+        bases[~np.isin(bases, np.frombuffer(b"ACGT", np.uint8))] = ord("N")
+        expected = bases[wstart[rows, None] + np.arange(SEQ_LEN)]
+        bad = np.where((expected != stored[rows]).any(1))[0]
+        assert len(bad) == 0, (c, peak[rows[bad[:5]]])

@@ -2,9 +2,11 @@ import anndata as ad
 import numpy as np
 import pandas as pd
 import pytest
+import scanpy as sc
 
 from ml4fg import folds as F
 from ml4fg.paths import PROCESSED
+from ml4fg.pbmc import lognorm
 
 needs_folds = pytest.mark.skipif(not (F.fold_dir(3) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
 
@@ -123,6 +125,15 @@ def test_pca_fit_on_training_cells_only(fold, cell_data):
     total = np.asarray(rna[train].X.sum(1)).ravel()
     lg = np.log1p(sub.X.toarray() / total[:, None] * 1e4)
     assert np.allclose(lg.mean(0), pca["mean"], atol=1e-5)
+
+
+@needs_folds
+def test_hvgs_chosen_on_training_cells(fold, cell_data):
+    rna, _ = cell_data
+    train = fold["cells"]["split"].values == "train"
+    lg = lognorm(rna)[train].copy()
+    hvg = sc.pp.highly_variable_genes(lg, n_top_genes=2000, inplace=False)["highly_variable"].values
+    assert lg.var_names[hvg].tolist() == list(fold["metacells"].uns["pca"]["hvg"])
 
 
 @needs_folds
