@@ -42,6 +42,8 @@ def roc_pr_cols(scores, pos, neg):
     """Weighted AUROC and average precision per column, with tied scores merged into one threshold as in
     sklearn's `roc_auc_score` and `average_precision_score`."""
     n = scores.shape[0]
+    if n == 0:
+        return np.full(scores.shape[1], np.nan), np.full(scores.shape[1], np.nan)
     order = np.argsort(-scores, axis=0, kind="stable")
     s = np.take_along_axis(scores, order, 0)
     tp = np.cumsum(np.take_along_axis(pos, order, 0), 0)
@@ -59,6 +61,14 @@ def roc_pr_cols(scores, pos, neg):
     return auroc, auprc
 
 
+def as_prediction(pred):
+    """Predictions are scored at float32 precision, as models emit them, so a float64 baseline and a float32
+    model are judged on the same ties and constant columns."""
+    pred = np.asarray(pred, np.float32)
+    assert np.isfinite(pred).all(), "predictions must be finite"
+    return pred.astype(np.float64)
+
+
 def _summary(out, name, v):
     out[f"{name}_mean"] = float(np.mean(v)) if len(v) else np.nan
     out[f"{name}_median"] = float(np.median(v)) if len(v) else np.nan
@@ -71,7 +81,7 @@ def score(pred, obs) -> dict:
     AUROC and auPR score the metacell prediction against its member cells' 0/1 labels with each member cell
     weighted 1/n_cells, so every metacell has equal weight; a metacell then carries positive weight equal to
     its observed fraction and negative weight one minus it, and only the fraction is needed."""
-    pred = np.asarray(pred, np.float64)
+    pred = as_prediction(pred)
     obs = np.asarray(obs, np.float64)
     const = _constant(obs)
     p, o = pred[:, ~const], obs[:, ~const]
@@ -232,6 +242,7 @@ class _Ceiling:
     def __init__(self, n_regions):
         self.r_sum = np.zeros(n_regions)
         self.r_count = np.zeros(n_regions)
+        self.n_splits = 0
         self.contrast_r = []
 
     def add(self, Y1, Y2, n1, n2, heldout):
@@ -239,15 +250,17 @@ class _Ceiling:
         ok = ~np.isnan(r)
         self.r_sum[ok] += r[ok]
         self.r_count[ok] += 1
+        self.n_splits += 1
         if _has_both(heldout):
             self.contrast_r.append(float(corr_cols(lineage_diff(Y1, n1, heldout)[:, None], lineage_diff(Y2, n2, heldout)[:, None], np.nan)[0]))
 
     def result(self):
         with np.errstate(invalid="ignore"):
             ceiling = _sqrt_sb(self.r_sum / self.r_count)
-        defined = ceiling[~np.isnan(ceiling)]
-        out = {"n_undefined": int(np.isnan(ceiling).sum())}
-        _summary(out, "pearson_ceiling", defined)
+        every = self.r_count == self.n_splits
+        out = {"n_regions": len(ceiling), "n_undefined": int(np.isnan(ceiling).sum()), "n_defined_every_split": int(every.sum())}
+        _summary(out, "pearson_ceiling", ceiling[~np.isnan(ceiling)])
+        _summary(out, "pearson_ceiling_every_split", ceiling[every])
         r = np.array(self.contrast_r)
         if len(r):
             out["contrast_ceiling"] = float(_sqrt_sb(np.mean(r[~np.isnan(r)]))) if (~np.isnan(r)).any() else np.nan
@@ -324,17 +337,19 @@ def _crossfit_contrast(Ys, n, heldout, halves, c, ridx, n_select):
     return out
 
 
-def paired_bootstrap(pred_a, pred_b, obs, units, halves=None, n_boot=N_BOOT, seed=BOOT_SEED, n_select=N_SELECT) -> dict:
-    """Paired bootstrap 95% interval for the primary endpoint (cross-fitted contrast) of model a, model b and
-    a minus b. Each replicate resamples metacells within the held-out and seen strata and regions with one
-    resample shared by both models and all assignments, then redoes selection and scoring."""
+def paired_bootstrap(pred_a, pred_b, obs, units, halves=None, n_boot=N_BOOT, seed=BOOT_SEED, n_select=N_SELECT, rng=None) -> dict:
+    """Paired bootstrap 95% percentile interval of the primary endpoint (cross-fitted contrast) for a minus b.
+    Each replicate resamples metacells within the held-out and seen strata and regions with one resample
+    shared by both models and all assignments, then redoes selection and scoring. The single-model intervals
+    are descriptive only: selection is redone on resampled data, so they sit low, and the win rule uses only
+    the difference. `rng` replaces `default_rng(seed)` in tests."""
     _, heldout, n = _unit_arrays(units)
     halves = assign_halves(units["cell_type"]) if halves is None else np.asarray(halves)
-    Ys = [np.asarray(x, np.float64) for x in (obs, pred_a, pred_b)]
+    Ys = [np.asarray(obs, np.float64), as_prediction(pred_a), as_prediction(pred_b)]
     U, R = Ys[0].shape
     strata = [np.where(heldout)[0], np.where(~heldout)[0]]
     point = _crossfit_contrast(Ys, n, heldout, halves, np.ones(U), np.arange(R), n_select)
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed) if rng is None else rng
     reps = np.empty((n_boot, 2))
     for b in range(n_boot):
         c = np.zeros(U)
@@ -346,6 +361,31 @@ def paired_bootstrap(pred_a, pred_b, obs, units, halves=None, n_boot=N_BOOT, see
         lo, hi = np.nanpercentile(x, [2.5, 97.5])
         return {"estimate": est, "lo": float(lo), "hi": float(hi)}
 
-    return {"a": interval(point[0], reps[:, 0]), "b": interval(point[1], reps[:, 1]),
-            "diff": interval(point[0] - point[1], reps[:, 0] - reps[:, 1]),
+    return {"diff": interval(point[0] - point[1], reps[:, 0] - reps[:, 1]),
+            "a": interval(point[0], reps[:, 0]) | {"descriptive_only": True},
+            "b": interval(point[1], reps[:, 1]) | {"descriptive_only": True},
             "n_boot": n_boot, "seed": seed, "n_undefined": int(np.isnan(reps).any(1).sum())}
+
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-np.asarray(x, np.float64)))
+
+
+def seed_average(logits_by_model: dict) -> dict:
+    """{model: {seed: logits}} to {model: mean sigmoid probability}, equal weight per seed, over the seed
+    indices every compared model has; a seed missing from one model is dropped for all."""
+    seeds = sorted(set.intersection(*(set(d) for d in logits_by_model.values())))
+    assert seeds, "no seed shared by every model"
+    return {m: np.mean([sigmoid(d[s]) for s in seeds], 0) for m, d in logits_by_model.items()}
+
+
+def fold_win(boot: dict) -> bool:
+    """A comparison wins in a fold when the 95% interval of the difference lies strictly above 0."""
+    return bool(boot["diff"]["lo"] > 0)
+
+
+def overall_claim(wins) -> bool:
+    """The claim needs a fold win in at least 2 of the 3 PBMC folds."""
+    wins = list(wins)
+    assert len(wins) == 3, "one result per PBMC fold"
+    return sum(map(bool, wins)) >= 2
