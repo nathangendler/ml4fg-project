@@ -111,6 +111,21 @@ def test_train_stops_after_patience_evaluations_without_a_new_best():
     assert [h["epoch"] for h in history] == [1, 2, 3]
 
 
+def test_predict_logits_runs_a_training_model_in_eval_mode():
+    rng = np.random.default_rng(2)
+    seqs, cells = one_hot(rng, 4), rng.standard_normal((3, 30)).astype(np.float32)
+    torch.manual_seed(0)
+    model = tx.build(30).train()
+    before = {k: v.clone() for k, v in model.state_dict().items()}
+    first = tx.predict_logits(model, seqs, cells, CPU)
+    second = tx.predict_logits(model, seqs, cells, CPU)
+    assert all(torch.equal(v, model.state_dict()[k]) for k, v in before.items())
+    np.testing.assert_array_equal(first, second)
+    with torch.no_grad():
+        expected = model.eval()(torch.from_numpy(seqs).float(), torch.from_numpy(cells)).numpy()
+    np.testing.assert_allclose(first, expected, rtol=1e-5, atol=1e-6)
+
+
 def test_train_learns_a_cell_dependent_target_with_every_parameter():
     """Region r is open (0.9) in cells of its group and closed (0.05) elsewhere; regions r and 7 - r are in
     different groups, so the per-region mean predicts 0.475 everywhere and only cell-specific predictions beat it."""
