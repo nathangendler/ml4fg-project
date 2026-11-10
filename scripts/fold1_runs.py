@@ -2,7 +2,8 @@
 
 Every model evaluates once per pass over its training (metacell, region) pairs and stops after PATIENCE evaluations
 without a new lowest chr16 BCE, at the --max-passes backstop, after --max-hours of training loop counted across
-resumes (the $10 cap), or, for the main model, at the tripwire; the report's `stopped_by` names which. A run
+resumes (the $10 cap), or, for the main model, at the tripwire unless --no-tripwire; the report's `stopped_by` names
+which, and the main model's report always records the tripwire check on its first 3 evaluations. A run
 checkpoints under data/processed/phase4/ (copied to --gcs when given) and resumes from the newest checkpoint there,
 so rerunning a finished model only rescores it, and a run stopped by the budget continues under a larger
 --max-hours. Resume reads local files only: on a new disk, first copy the checkpoints back with
@@ -41,6 +42,8 @@ p = argparse.ArgumentParser()
 p.add_argument("model", choices=[*TRANSFORMERS, *XCHROM_INPUT])
 p.add_argument("--max-passes", type=int, default=50, help="backstop ceiling, in passes over the training pairs")
 p.add_argument("--max-hours", type=float, help="budget: hours of training loop for this model, counted across resumes")
+p.add_argument("--no-tripwire", action="store_true",
+               help="main model: train without the tripwire, also when resuming a run it stopped (owner decision 2026-11-10)")
 p.add_argument("--gcs", help="gs://bucket/prefix that receives a copy of every checkpoint")
 p.add_argument("--smoke", type=int, metavar="STEPS")
 p.add_argument("--dir", help="smoke only: directory for checkpoints and the report")
@@ -86,13 +89,15 @@ torch.manual_seed(SEED)
 if transformer:
     pass_pairs = d["train"].y.numel()
     max_pairs = args.smoke * T.PER_BATCH if smoke else args.max_passes * pass_pairs
-    tripwire = TRIPWIRE if args.model == "main" else None
+    tripwire = TRIPWIRE if args.model == "main" and not args.no_tripwire else None
     model = TRANSFORMERS[args.model](len(fold["metacells"].uns["tfs"]))
     run = T.Trainer(model, d["train"], d["chr16"], max_pairs, pass_pairs, patience=PATIENCE, seed=SEED, tripwire=tripwire,
                     max_hours=args.max_hours)
     state = ckpt.latest()
     if state is not None:
         run.load_state_dict(state)
+        if tripwire is None:
+            run.tripped = False
         print(f"resumed at step {run.step}", flush=True)
     run.run(log, checkpoints=ckpt)
     best_state, history, stopped_by, hours = run.best_state, run.history, run.stopped_by, run.hours
@@ -101,6 +106,10 @@ if transformer:
     config |= {"pairs_per_pass": pass_pairs, "max_pairs": max_pairs, "batch": {"regions": T.REGIONS, "units": T.UNITS},
                "tripwire": tripwire, "amp": run.amp, "lr": T.LR, "warmup_steps": T.WARMUP_STEPS,
                "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR}
+    if args.model == "main":
+        first = [h["val_bce"] for h in history[: TRIPWIRE[1]]]
+        config["tripwire_check"] = {"threshold": TRIPWIRE[0], "first_chr16_bce": first,
+                                    "trips": len(first) == TRIPWIRE[1] and min(first) >= TRIPWIRE[0]}
 else:
     max_epochs = 1 if smoke else args.max_passes
     model = tx.build(d["train"][2].shape[1])

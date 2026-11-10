@@ -461,3 +461,20 @@ def test_fold1_runs_smoke_stops_at_the_budget_resumes_and_reports_its_config(tmp
     x = json.loads((tmp_path / "fold1_xchrom.json").read_text())
     assert (x["stopped_by"], x["config"]["patience"], x["config"]["cell_input"], "tripwire" in x["config"]) == ("backstop", 10, "rna", False)
     assert [h["epoch"] for h in x["history"]] == [1]
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not (FL.fold_dir(1) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
+def test_fold1_runs_no_tripwire_resumes_a_tripped_main_run_and_keeps_the_tripwire_record(tmp_path):
+    every = 64 * 260 // 1024
+    fold1_run("main", "--smoke", 4 * every, "--dir", tmp_path)
+    tripped = json.loads((tmp_path / "fold1_main.json").read_text())
+    first = [h["val_bce"] for h in tripped["history"]]
+    assert (tripped["stopped_by"], len(first), tripped["config"]["tripwire"]) == ("tripwire", 3, [0.2355, 3])
+    assert tripped["config"]["tripwire_check"] == {"threshold": 0.2355, "first_chr16_bce": first, "trips": True}
+    assert f"resumed at step {3 * every}" in fold1_run("main", "--smoke", 4 * every, "--dir", tmp_path, "--no-tripwire")
+    resumed = json.loads((tmp_path / "fold1_main.json").read_text())
+    assert (resumed["stopped_by"], resumed["config"]["tripwire"]) == ("backstop", None)
+    assert [h["step"] for h in resumed["history"]] == [every, 2 * every, 3 * every, 4 * every]
+    assert [h["val_bce"] for h in resumed["history"][:3]] == first
+    assert resumed["config"]["tripwire_check"] == tripped["config"]["tripwire_check"]
