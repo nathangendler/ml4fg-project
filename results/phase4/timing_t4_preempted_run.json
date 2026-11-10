@@ -1,0 +1,80 @@
+{
+  "source": "the per-model lines printed by scripts/phase4_timing.py in a first run on ml4fg-t4, started 2026-11-09 22:50:59 UTC. The run finished, but the spot VM was preempted at 23:05:39 UTC before its JSON was copied off, and the rerun of record overwrote that JSON on the VM disk; the lines are copied here unchanged from the run's log",
+  "code": "git archive of aba28b5 plus scripts/phase4_timing.py with sha256 52ab67663f3923cf56d7c2681958853aef3bc003c2714dc1c313a16046d84fbb",
+  "models": {
+    "main": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": true,
+      "timed_steps": 1749,
+      "timed_pairs": 1790976,
+      "timed_seconds": 150.08588355999998,
+      "pairs_per_s": 11933.007672130736,
+      "peak_step": {
+        "max_memory_allocated_gb": 1.4805960655212402,
+        "max_memory_reserved_gb": 1.6796875,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367
+      },
+      "eval_seconds": [
+        3.344883441925049,
+        3.298114776611328
+      ],
+      "last_loss": 0.22596275806427002
+    },
+    "adaln": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": true,
+      "timed_steps": 2697,
+      "timed_pairs": 2761728,
+      "timed_seconds": 150.03372554499998,
+      "pairs_per_s": 18407.38134021519,
+      "peak_step": {
+        "max_memory_allocated_gb": 1.4270410537719727,
+        "max_memory_reserved_gb": 1.5390625,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367
+      },
+      "eval_seconds": [
+        2.7951407432556152,
+        2.7953529357910156
+      ],
+      "last_loss": 0.19048425555229187
+    },
+    "xchrom": {
+      "path": "train_xchrom.train / train_xchrom.predict_logits",
+      "amp_fp16": false,
+      "timed_regions": 84473,
+      "full_epoch": true,
+      "timed_pairs": 21962980,
+      "timed_seconds": 103.35458797900003,
+      "pairs_per_s": 212501.2583327459,
+      "peak_epoch": {
+        "max_memory_allocated_gb": 2.527742862701416,
+        "max_memory_reserved_gb": 2.732421875
+      },
+      "eval_seconds": [
+        0.9467362760000242,
+        0.9443531439999333
+      ],
+      "val_bce": 0.2697073817253113
+    },
+    "xchrom_tf": {
+      "path": "train_xchrom.train / train_xchrom.predict_logits",
+      "amp_fp16": false,
+      "timed_regions": 84473,
+      "full_epoch": true,
+      "timed_pairs": 21962980,
+      "timed_seconds": 106.21517163200008,
+      "pairs_per_s": 206778.1811443506,
+      "peak_epoch": {
+        "max_memory_allocated_gb": 2.632495403289795,
+        "max_memory_reserved_gb": 2.884765625
+      },
+      "eval_seconds": [
+        0.9405648130000372,
+        0.942881940999996
+      ],
+      "val_bce": 0.2694431245326996
+    }
+  }
+}

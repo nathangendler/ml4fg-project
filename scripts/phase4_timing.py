@@ -2,8 +2,9 @@
 
 main and adaln: a `train.Trainer` on training metacells x all train-chromosome regions (fp16 autocast and a GradScaler
 on CUDA). Training pairs per second over --seconds after --warmup steps; peak memory over one training step whose 64
-units are the training metacells with the most expressed TFs, so the keys are padded to the fold's maximum; the time
-of one `Trainer.evaluate` (stem BatchNorm recompute, then BCE on validation metacells x chr16).
+units are the training metacells with the most expressed TFs, so the keys are padded to the fold's maximum (main
+records the key count `build_keys` gave that step); the time of one `Trainer.evaluate` (stem BatchNorm recompute,
+then BCE on validation metacells x chr16). The runtime records the git HEAD and whether the tree was dirty.
 
 xchrom and xchrom_tf: `train_xchrom.train` (fp32) for one epoch over training metacells x the first n train-chromosome
 regions, n all of them when a full epoch fits in --seconds, with one chr16 region as its validation set so the timed
@@ -79,6 +80,22 @@ is_train = mc.obs["split"].to_numpy() == "train"
 results = {}
 
 
+def counting(build_keys, seen):
+    """`build_keys` that also appends each call's key count to `seen`."""
+    def wrapped(expr):
+        keys = build_keys(expr)
+        seen.append(keys[0].shape[1])
+        return keys
+    return wrapped
+
+
+def git(*cmd):
+    try:
+        return subprocess.run(["git", *cmd], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def nvidia_smi():
     try:
         return subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
@@ -96,7 +113,8 @@ report = {
                "regions_used": n_regions, "chr16_regions_used": n16, "pairs_per_pass": pass_pairs, "transformer_batch": {"regions": T.REGIONS, "units": T.UNITS},
                "xchrom_batch_regions": XCHROM_BATCH},
     "runtime": {"device": str(dev), "gpu": nvidia_smi(), "torch": torch.__version__, "cuda": torch.version.cuda,
-                "cudnn": torch.backends.cudnn.version(), "python": platform.python_version(), "machine": platform.machine()},
+                "cudnn": torch.backends.cudnn.version(), "python": platform.python_version(), "machine": platform.machine(),
+                "git_head": git("rev-parse", "HEAD"), "git_dirty": None if git("rev-parse", "HEAD") is None else bool(git("status", "--porcelain"))},
     "models": results,
 }
 args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -121,9 +139,13 @@ for name in args.models:
         n_keys = (train.expr > 0).sum(1)
         top = torch.argsort(n_keys, descending=True, stable=True)[: T.UNITS].cpu().numpy()
         run.draws = itertools.chain([(next(run.draws)[0], top)], run.draws)
+        seen, build_keys = [], T.build_keys
+        T.build_keys = counting(build_keys, seen)
         reset_peak()
         run.train_step()
-        memory = peak() | {"keys_padded": int(-(-(int(n_keys.max()) + 1) // 8) * 8), "max_expressed_tfs": int(n_keys.max())}
+        T.build_keys = build_keys
+        memory = peak() | {"keys_padded": int(-(-(int(n_keys.max()) + 1) // 8) * 8), "max_expressed_tfs": int(n_keys.max()),
+                           "keys_in_measured_step": seen[0] if seen else None}
         evals = []
         for _ in range(2):
             sync()

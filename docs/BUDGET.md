@@ -2,6 +2,10 @@
 
 Recomputed on 2026-11-09 from the T4 timing in `results/phase4/timing_t4.json` (`scripts/phase4_timing.py`) by `scripts/phase4_budget.py`, which writes `results/phase4/budget.json`. It replaces the INFERRED estimates in PLAN section 5.
 
+The timing JSON came from a `git archive` of `aba28b5` plus `scripts/phase4_timing.py` with sha256 `37e8df51…` (the file committed in `c53f483`). Later versions of the script also record the git HEAD and a dirty flag in the runtime.
+
+Owner decision (2026-11-09): the midcourse fold 1 runs go ahead inside the $10 cap. After step 4.3, the full-project projection is recomputed from the measured passes to convergence, and the owner is asked again.
+
 ## Prices
 
 From Google's pricing pages, read on 2026-11-09 with the us-central1 (Iowa) region selected.
@@ -15,7 +19,7 @@ From Google's pricing pages, read on 2026-11-09 with the us-central1 (Iowa) regi
 
 ## Measured on the T4
 
-MEASURED, `results/phase4/timing_t4.json`, fold 1, 260 training metacells x 84,473 train-chromosome regions (21,962,980 pairs per pass), evaluation on 31 validation metacells x 3,635 chr16 regions. Main and adaLN run under fp16 autocast; XChrom and XChrom with TF input run in fp32, as the step 4.3 runs do.
+MEASURED, `results/phase4/timing_t4.json`, fold 1, 260 training metacells x 84,473 train-chromosome regions (21,962,980 pairs per pass), evaluation on 31 validation metacells x 3,635 chr16 regions. Main and adaLN run under fp16 autocast; XChrom and XChrom with TF input run in fp32, as the step 4.3 runs do. scBasset is not timed, because it is cut for the midcourse (DECISIONS line of 2026-11-09, commit `19502ab`).
 
 | Model | Training pairs per second | Peak allocated, GB | Peak reserved, GB | One chr16 evaluation, s |
 |---|---|---|---|---|
@@ -26,40 +30,44 @@ MEASURED, `results/phase4/timing_t4.json`, fold 1, 260 training metacells x 84,4
 
 For main and adaLN, peak memory covers one full training step (forward, backward, optimizer step) on a batch padded to 368 keys, the fold's maximum of 367 expressed TFs plus the null key. For the XChrom models, it covers one full training epoch. Every peak is far under the 14 GB limit.
 
-A first run was preempted after 15 minutes of uptime and its JSON was lost, but its log has all four models. Its throughputs were 11,933, 18,407, 212,501 and 206,778 pairs per second, within 4% of the run of record. MEASURED, VM log.
+An earlier run ended at about the time the spot VM was preempted, 15 minutes after start. Its JSON was overwritten on the VM by the rerun above, and its per-model log lines are kept in `results/phase4/timing_t4_preempted_run.json`. Its throughputs were 11,933, 18,407, 212,501 and 206,778 pairs per second, within 4% of the run of record. MEASURED.
 
 ## Cost per pass
 
 One pass is one pass over the training pairs plus the chr16 evaluation that follows it (step 4.3).
 
-| Model | T4 hours per pass | $ per pass | 15 passes, $ | 30 passes, $ |
+| Model | T4 hours per pass | $ per pass | Passes assumed | $ per run |
 |---|---|---|---|---|
-| main | 0.504 | 0.156 | 2.35 | 4.69 |
-| adaLN | 0.320 | 0.099 | 1.49 | 2.98 |
-| XChrom | 0.028 | 0.009 | 0.13 | 0.26 |
-| XChrom with TF input | 0.029 | 0.009 | 0.13 | 0.27 |
+| main | 0.504 | 0.156 | 15 to 30 | 2.35 to 4.69 |
+| adaLN | 0.320 | 0.099 | 15 to 30 | 1.49 to 2.98 |
+| XChrom | 0.028 | 0.009 | 15 to 100 | 0.13 to 0.87 |
+| XChrom with TF input | 0.029 | 0.009 | 15 to 100 | 0.13 to 0.89 |
 
-The main model's tripwire runs 3 evaluations, so it costs 1.51 T4 hours or $0.47. That is above the plan's inferred $0.25 to $0.35, because the measured throughput is lower than the plan assumed.
+The main model's 3-evaluation tripwire costs 1.51 T4 hours, or $0.47. The hours fall inside the plan's inferred 1.2 to 1.6. The cost is above the plan's $0.25 to $0.35 because the measured price is $0.310 per hour, not the assumed $0.20.
 
 ## Projection
 
-INFERRED. These figures rest on the assumptions listed under Assumptions.
+INFERRED. Ranges run every model from the low to the high end of its pass range.
 
 | Item | T4 hours | $ |
 |---|---|---|
-| Midcourse step 4.3 (main, adaLN, XChrom, XChrom with TF input) | 13.2 to 26.4 | 4.10 to 8.20 |
-| One main run to convergence | 7.6 to 15.1 | 2.35 to 4.69 |
-| Phase 7.1 PBMC (3 folds, plus 1 extra main run) | 114.4 to 228.9 | 35.51 to 71.03 |
-| Phase 7.2 bone marrow (one fold, 10 runs at 3e8 pairs) | 35.3 | 10.94 |
+| Midcourse step 4.3 (main, adaLN, XChrom, XChrom with TF input) | 13.2 to 30.4 | 4.10 to 9.44 |
+| Phase 7.1 PBMC (3 folds, plus 1 extra main run) | 114.4 to 250.9 | 35.51 to 77.86 |
+| Phase 7.2 bone marrow, 10 runs at the 3e8-pair cap (length rule open) | 35.3 | 10.94 |
 | Knockouts and attention inference (PLAN section 5, not measured) | | 3.00 |
 | Boot disk for 30 days | | 9.86 |
-| **Project** | **162.9 to 290.6 (6.8 to 12.1 serial GPU days)** | **63.42 to 103.03** |
+| **Project** | **162.9 to 316.6 (6.8 to 13.2 serial GPU days)** | **63.42 to 111.10** |
+| Deferred, not in the total: scBasset, fold 1 (PLAN section 5, not measured) | | under 1 |
+| Alternative: bone marrow runs to convergence instead of the cap | 264.5 to 583.2 for bone marrow | project 134.56 to 281.14 |
+
+The step 7.2 length rule is open. PLAN 7.2 still says "at the pairs cap", while step 4.3 now trains to convergence. The total uses the cap. The alternative row runs each bone marrow model to convergence at about 1.5e8 pairs per pass. That pass size comes from PLAN section 5, which puts about 2 passes in the 3e8 cap.
 
 Assumptions:
-- Every model converges in 15 to 30 passes, counting the 10-evaluation patience tail.
-- Folds 2 and 3 run at fold 1's pairs per second. Their passes scale with their training metacells (191 and 265, against fold 1's 260).
+- Passes to convergence, counting the 10-evaluation patience tail, are 15 to 30 for main and adaLN and 15 to 100 for XChrom. The XChrom range is wider for a stated reason. In the step 2.5 gate (512 regions, 4 steps per epoch), XChrom's best chr16 BCE came at epochs 30 and 50, which is 120 to 200 steps. That is under one full-data pass of 660 steps, but the gate's chr16 BCE never settled over 600 epochs (`results/phase2/xchrom_fold1_val.json`).
+- Folds 2 and 3 run at fold 1's pairs per second and evaluation time. Their passes scale with their training metacells (191 and 265, against fold 1's 260).
 - Phase 7.1 runs 3 seeds each of main, adaLN and XChrom with TF input, and 1 of XChrom, per fold. It adds 1 extra main run in fold 1, and reuses no midcourse run.
-- Bone marrow runs at PBMC fold 1 speed, with each run stopped at the PLAN step 7.2 pairs cap of 3e8.
+- Bone marrow runs at PBMC fold 1 speed.
+- scBasset is deferred at its PLAN section 5 estimate of under $1 and is left out of the totals.
 - There are no preemption losses.
 - Bucket storage, under 10 GB at $0.02 per GB-month, is left out.
 
@@ -67,8 +75,9 @@ Assumptions:
 
 | Condition | Value | Holds |
 |---|---|---|
-| Full-project projection over $80 | $63.42 to $103.03 | **yes**, at the upper end. The total crosses $80 at about 21 passes per run. |
+| Full-project projection over $80 | $63.42 to $111.10 | **yes**, at the upper end |
 | One main run to convergence over the $10 midcourse cap | $2.35 to $4.69 | no |
+| Midcourse step 4.3 over the $10 cap | $4.10 to $9.44 | no |
 | Peak memory 14 GB or more | 2.63 GB at most | no |
 
-The first condition holds, so the projection goes to the owner. Reusing the four midcourse runs as phase 7 fold 1 seed 0 would save $4.10 to $8.20, which still leaves the upper end at about $95. INFERRED. PLAN section 5 sets the cut order as seeds first, then bone marrow folds.
+The owner decided on 2026-11-09 to run the midcourse inside the $10 cap. The projection is recomputed after step 4.3 from the measured passes. PLAN section 5 sets the cut order as seeds first, then bone marrow folds.

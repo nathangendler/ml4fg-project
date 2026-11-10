@@ -6,14 +6,34 @@
     "boot_disk_100gib": 0.0136986
   },
   "assumptions": [
-    "every model converges in 15 to 30 passes, the patience tail included",
-    "folds 2 and 3 run at fold 1's pairs per second; their passes scale with their training metacell counts (results/phase1/folds.json)",
+    "passes to convergence, the 10-evaluation patience tail included: {'main': (15, 30), 'adaln': (15, 30), 'xchrom': (15, 100), 'xchrom_tf': (15, 100)}",
+    "XChrom's wider range: in the step 2.5 gate (512 regions, 4 steps per epoch) its best chr16 BCE came at epochs 30 and 50, 120 to 200 steps, under one full-data pass of 660 steps, but the gate's chr16 BCE never settled over 600 epochs",
+    "folds 2 and 3 run at fold 1's pairs per second and evaluation time; their passes scale with their training metacell counts (results/phase1/folds.json)",
     "phase 7.1 per PBMC fold: {'main': 3, 'adaln': 3, 'xchrom_tf': 3, 'xchrom': 1}, plus {'main': 1} in fold 1 (PLAN step 7.1); midcourse runs are not reused",
-    "phase 7.2 bone marrow: one fold, the same model set as one PBMC fold, each run at the 3e+08-pair cap (PLAN step 7.2) at PBMC fold 1 speed, no evaluation time",
+    "phase 7.2 bone marrow: the length rule is open. The total uses each of one fold's runs ({'main': 3, 'adaln': 3, 'xchrom_tf': 3, 'xchrom': 1}) stopped at the 3e+08-pair cap of PLAN step 7.2; the alternative runs each to convergence at 1.5e+08 pairs per pass (PLAN section 5: about 2 passes at the cap); both at PBMC fold 1 speed",
     "carried from PLAN section 5, not measured: {'knockouts_and_attention_inference': 3.0}; bucket storage (under 10 GB at $0.02 per GB-month) left out",
+    "deferred and not in the totals, PLAN section 5 estimate: {'scbasset_fold1': 1.0} (scBasset is cut for the midcourse, DECISIONS line of 2026-11-09)",
     "the 100 GiB boot disk is kept for 30 days",
     "no preemption losses"
   ],
+  "passes": {
+    "main": [
+      15,
+      30
+    ],
+    "adaln": [
+      15,
+      30
+    ],
+    "xchrom": [
+      15,
+      100
+    ],
+    "xchrom_tf": [
+      15,
+      100
+    ]
+  },
   "pairs_per_pass_fold1": 21962980,
   "per_pass": {
     "main": {
@@ -62,69 +82,97 @@
     "xchrom": {
       "t4_hours": [
         0.4211097314458333,
-        0.8422194628916666
+        2.8073982096388885
       ],
       "usd": [
         0.13066824411898484,
-        0.2613364882379697
+        0.8711216274598989
       ]
     },
     "xchrom_tf": {
       "t4_hours": [
         0.4307617589416666,
-        0.8615235178833331
+        2.8717450596111105
       ],
       "usd": [
         0.1336632199908044,
-        0.2673264399816088
+        0.8910881332720295
       ]
     }
   },
   "midcourse_4_3": {
     "t4_hours": [
       13.216315842936366,
-      26.43263168587273
+      30.40803197434773
     ],
     "usd": [
       4.1009567244839396,
-      8.201913448967879
+      9.435460281480228
     ]
   },
   "phase7_pbmc": {
     "t4_hours": [
       114.44764868736003,
-      228.89529737472006
+      250.93206459865738
     ],
     "usd": [
       35.51253314944438,
-      71.02506629888876
+      77.86296498464039
     ]
   },
-  "phase7_bone_marrow": {
+  "phase7_bone_marrow_at_cap": {
     "t4_hours": 35.25792024777654,
     "usd": 10.94035636328382
+  },
+  "phase7_bone_marrow_to_convergence": {
+    "t4_hours": [
+      264.52268006206594,
+      583.241222177996
+    ],
+    "usd": [
+      82.08006500985874,
+      180.97683503572125
+    ]
   },
   "fixed_usd": {
     "knockouts_and_attention_inference": 3.0,
     "boot_disk": 9.862992
   },
+  "deferred_usd": {
+    "scbasset_fold1": 1.0
+  },
   "project": {
     "t4_hours": [
       162.92188477807292,
-      290.58584930836935
+      316.59801682078165
     ],
     "serial_gpu_days": [
       6.788411865753038,
-      12.107743721182056
+      13.191584034199236
     ],
     "usd": [
       63.41683823721213,
-      103.03032811114046
+      111.10177362940445
+    ]
+  },
+  "project_if_bone_marrow_converges": {
+    "t4_hours": [
+      392.1866445923623,
+      864.581318751001
+    ],
+    "serial_gpu_days": [
+      16.34111019134843,
+      36.02422161462504
+    ],
+    "usd": [
+      134.55654688378706,
+      281.1382523018419
     ]
   },
   "stop_conditions": {
     "project_over_80": true,
     "main_run_over_10": false,
+    "midcourse_over_10": false,
     "peak_memory_14gb_or_more": false
   }
 }
