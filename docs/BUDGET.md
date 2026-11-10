@@ -88,12 +88,12 @@ MEASURED from the step 4.3 reports in `results/phase4/fold1/` (`training_loop_ho
 
 | Model | Stopped by | Passes to best | Passes run | Training-loop hours | Hours per pass | Cost |
 |---|---|---|---|---|---|---|
-| main | budget (owner's 6.5 h) | 3 | 12 evaluated, plus about 0.75 unevaluated before the budget stop | 6.50 | 0.510 | $2.02 |
-| adaLN | patience | 3 | 13 | 4.46 | 0.343 | $1.38 |
-| XChrom | patience | 24 | 34 | 1.00 | 0.029 | $0.31 |
-| XChrom with TF input | patience | 30 | 40 | 1.20 | 0.030 | $0.37 |
+| main | budget (owner's 6.5 h) | 3 | 12 evaluated, plus up to about 0.75 unevaluated before the budget stop | 6.50 | 0.510 (a) | $2.02 |
+| adaLN | patience | 3 | 13 | 4.46 | 0.343 (b) | $1.38 |
+| XChrom | patience | 24 | 34 | 1.00 | 0.029 (b) | $0.31 |
+| XChrom with TF input | patience | 30 | 40 | 1.20 | 0.030 (b) | $0.37 |
 | **Total** | | | | **13.16** | | **$4.08** |
 
-The main model's tripwire tripped at its third evaluation, and the owner chose to resume it without the tripwire for about 5 more hours (DECISIONS lines of 2026-11-10). Its hours per pass are the 12 evaluated passes (6.115 h over 12); the remaining 0.385 h trained part of a 13th pass that was never evaluated.
+The main model's tripwire tripped at its third evaluation, and the owner chose to resume it without the tripwire for about 5 more hours (DECISIONS lines of 2026-11-10). Hours per pass: (a) the training and evaluation seconds of the 12 evaluated passes in the history, 6.115 h over 12, which leaves out checkpoint saves; the remaining 0.385 h of the 6.50 went to checkpoint saves and to part of a 13th pass that was never evaluated. (b) Training-loop hours over passes run, which includes checkpoint saves.
 
 Spend. INFERRED from VM uptime and the step 4.1 prices: 13.98 hours of VM uptime over 7 sessions (two preemptions, two 4-hour run-limit stops, and three power-offs at the end of a driver) at $0.310295 per hour is $4.34. The boot disk from the first start of step 4.3 to the final stop, 16.9 hours at $0.0137 per hour, is $0.23. With the $0.16 spent before step 4.3, the total is $4.73, under the $10 midcourse cap. Uptime beyond the training-loop hours (0.82 h) is data loading, scoring, boots, idle time before and after the drivers, and work lost when the VM stopped between checkpoints.
