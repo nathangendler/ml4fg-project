@@ -95,8 +95,9 @@ def checkpoint_scores(model, d):
 CKPT.mkdir(parents=True, exist_ok=True)
 for kind, d in data.items():
     name = f"xchrom_{kind}" if args.lr == tx.LR else f"xchrom_{kind}_lr{args.lr:g}"
+    torch.manual_seed(args.seed)
     model = tx.build(d["train"][2].shape[1])
-    best_state, history = tx.train(model, *d["train"], d["val"], dev, args.max_epochs, eval_every=args.eval_every, lr=args.lr, seed=args.seed)
+    best_state, history, _ = tx.train(model, *d["train"], d["val"], dev, args.max_epochs, eval_every=args.eval_every, lr=args.lr, seed=args.seed)
     best_epoch = min(history, key=lambda h: h["val_bce"])["epoch"]
     torch.save(model.state_dict(), CKPT / f"{name}_last.pt")
     torch.save(best_state, CKPT / f"{name}_best.pt")

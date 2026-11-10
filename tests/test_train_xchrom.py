@@ -1,3 +1,5 @@
+import time
+
 import anndata as ad
 import numpy as np
 import pandas as pd
@@ -91,8 +93,8 @@ def test_train_keeps_the_best_validation_state_and_the_last_epoch_model():
     y = (0.2 * rng.random((6, 16))).astype(np.float32)
     val = (seqs, 1 - y, cells)
     model = Bias()
-    best_state, history = tx.train(model, seqs, y, cells, val, CPU, max_epochs=5, eval_every=2, batch=8, log=lambda h: None)
-    assert [h["epoch"] for h in history] == [2, 4, 5]
+    best_state, history, stopped_by = tx.train(model, seqs, y, cells, val, CPU, max_epochs=5, eval_every=2, batch=8, log=lambda h: None)
+    assert [h["epoch"] for h in history] == [2, 4, 5] and stopped_by == "backstop"
     assert history[0]["train_bce"] > history[-1]["train_bce"] and history[0]["val_bce"] < history[-1]["val_bce"]
 
     def val_bce(state):
@@ -108,8 +110,8 @@ def test_train_stops_after_patience_evaluations_without_a_new_best():
     rng = np.random.default_rng(0)
     seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
     y = (0.2 * rng.random((6, 16))).astype(np.float32)
-    _, history = tx.train(Bias(), seqs, y, cells, (seqs, 1 - y, cells), CPU, max_epochs=10, patience=2, batch=8, log=lambda h: None)
-    assert [h["epoch"] for h in history] == [1, 2, 3]
+    _, history, stopped_by = tx.train(Bias(), seqs, y, cells, (seqs, 1 - y, cells), CPU, max_epochs=10, patience=2, batch=8, log=lambda h: None)
+    assert [h["epoch"] for h in history] == [1, 2, 3] and stopped_by == "patience"
 
 
 def test_predict_logits_runs_a_training_model_in_eval_mode():
@@ -160,7 +162,7 @@ def test_train_resumes_from_its_newest_epoch_checkpoint_and_matches_an_uninterru
     def fit(max_epochs, checkpoints=None, init=3):
         torch.manual_seed(init)
         model = tx.build(30)
-        best, history = tx.train(model, seqs, y, cells, (seqs, y, cells), CPU, max_epochs, batch=4, log=lambda h: None,
+        best, history, _ = tx.train(model, seqs, y, cells, (seqs, y, cells), CPU, max_epochs, batch=4, log=lambda h: None,
                                  checkpoints=checkpoints)
         return model, best, [(h["epoch"], h["train_bce"], h["val_bce"]) for h in history]
 
@@ -173,3 +175,31 @@ def test_train_resumes_from_its_newest_epoch_checkpoint_and_matches_an_uninterru
         for k, v in full.state_dict().items():
             torch.testing.assert_close(resumed.state_dict()[k], v, rtol=0, atol=1e-5)
             torch.testing.assert_close(best[k], full_best[k], rtol=0, atol=1e-5)
+
+
+def test_train_stops_at_the_budget_and_a_resume_adds_to_the_hours_spent(tmp_path, monkeypatch):
+    """A fake clock makes each epoch take one hour; the budget of 2 hours ends the run after epoch 2, and a resume
+    with a budget of 3 hours runs one more epoch."""
+
+    class Clock:
+        now, time = 0, staticmethod(time.time)
+
+        def monotonic(self):
+            self.now += 3600
+            return self.now
+
+    monkeypatch.setattr(tx, "time", Clock())
+    rng = np.random.default_rng(0)
+    seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
+    y = (0.2 * rng.random((6, 16))).astype(np.float32)
+
+    def fit(hours):
+        return tx.train(Bias(), seqs, y, cells, (seqs, y, cells), CPU, max_epochs=10, batch=8, log=lambda h: None,
+                        checkpoints=Checkpoints(tmp_path), max_hours=hours)
+
+    _, history, stopped_by = fit(2)
+    assert [h["epoch"] for h in history] == [1, 2] and stopped_by == "budget"
+    _, history, stopped_by = fit(3)
+    assert [h["epoch"] for h in history] == [1, 2, 3] and stopped_by == "budget"
+    _, history, stopped_by = fit(3)
+    assert len(history) == 3 and stopped_by == "budget"

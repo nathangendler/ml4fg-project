@@ -87,12 +87,14 @@ def predict(model, seqs, cells, dev) -> np.ndarray:
 
 
 def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print,
-          checkpoints=None):
+          checkpoints=None, max_hours=None):
     """Train on (training metacells x `seqs` regions) with BCE against fraction open `y` (metacells, regions),
     computing BCE on `val` = (seqs, y, cells) every `eval_every` epochs and after the last. With a `patience`, stops
-    after that many evaluations without a new lowest validation BCE. Given `Checkpoints`, saves the full state after
-    every epoch and first resumes from the newest one that loads (step 4.2). Leaves `model` at its last epoch; returns
-    the state dict with the lowest validation BCE and the history."""
+    after that many evaluations without a new lowest validation BCE; with `max_hours`, after the first epoch that
+    brings the hours spent in this loop, counted across resumes, to that many. Given `Checkpoints`, saves the full
+    state after every epoch and first resumes from the newest one that loads (step 4.2). Leaves `model` at its last
+    epoch; returns the state dict with the lowest validation BCE (None if stopped by the budget before an evaluation),
+    the history, and what stopped the run: "patience", "backstop" (max_epochs) or "budget"."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
@@ -102,7 +104,8 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     yt = torch.from_numpy(y).to(dev)
     st = torch.from_numpy(seqs).to(dev)
     config = {"lr": lr, "batch": batch, "seed": seed, "y_shape": y.shape}
-    s = {"epoch": 0, "best": math.inf, "best_state": None, "history": [], "stale": 0, "total": 0.0, "n": 0, "seconds": 0.0}
+    s = {"epoch": 0, "best": math.inf, "best_state": None, "history": [], "stale": 0, "total": 0.0, "n": 0, "seconds": 0.0,
+         "hours": 0.0}
     state = checkpoints.latest() if checkpoints is not None else None
     if state is not None:
         assert state["config"] == config, f"checkpoint {state['config']} does not match this run's {config}"
@@ -112,7 +115,18 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
         rng.bit_generator.state = state["sampler"]
         set_rng_state(state["rng"])
         s = state["loop"]
-    while s["epoch"] < max_epochs and not (patience is not None and s["stale"] >= patience):
+
+    def stopped_by():
+        if patience is not None and s["stale"] >= patience:
+            return "patience"
+        if s["epoch"] >= max_epochs:
+            return "backstop"
+        if max_hours is not None and s["hours"] >= max_hours:
+            return "budget"
+        return None
+
+    clock = time.monotonic()
+    while stopped_by() is None:
         t0 = time.time()
         s["epoch"] += 1
         epoch = s["epoch"]
@@ -141,12 +155,14 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
                 s["best"], s["best_state"], s["stale"] = val_bce, copy.deepcopy(model.state_dict()), 0
             else:
                 s["stale"] += 1
+        now = time.monotonic()
+        s["hours"], clock = s["hours"] + (now - clock) / 3600, now
         if checkpoints is not None:
             checkpoints.save(copy.deepcopy({"config": config, "model": model.state_dict(), "opt": opt.state_dict(),
                                             "sched": sched.state_dict(), "sampler": rng.bit_generator.state,
                                             "rng": rng_state(), "loop": s}))
-    assert s["best_state"] is not None, "no finite validation BCE"
-    return s["best_state"], s["history"]
+    assert s["best_state"] is not None or stopped_by() == "budget", "no finite validation BCE"
+    return s["best_state"], s["history"], stopped_by()
 
 
 def build(n_in: int) -> XChrom:

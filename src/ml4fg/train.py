@@ -177,16 +177,19 @@ class Trainer:
     Every `eval_every_pairs` and after the last step it recomputes the stem BatchNorm statistics on BN_REGIONS fixed
     training regions, then records BCE on `val` (checkpoint selection) and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
     With a tripwire (threshold, n), it stops and sets `tripped` when none of the first n evaluations has `val` BCE below
-    the threshold.
+    the threshold. With `max_hours`, it stops once its training loop has run that many hours in all, counted across
+    resumes. `stopped_by` names the rule that ended the run.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
-                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS):
+                 weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS,
+                 max_hours=None):
         self.model, self.data, self.val, self.monitor = model, data, val, monitor or {}
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
         self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
         self.patience, self.seed, self.tripwire, self.tripped = patience, seed, tripwire, False
+        self.max_hours, self.hours = max_hours, 0.0
         self.config = {"lr": lr, "warmup_steps": warmup_steps, "seed": seed, "pairs_shape": tuple(data.y.shape)}
         model.to(self.dev)
         self.opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
@@ -200,8 +203,21 @@ class Trainer:
         self.total, self.n, self.train_seconds, self.lr_used = 0.0, 0, 0.0, None
 
     @property
+    def stopped_by(self):
+        """"tripwire", "patience", "backstop" (the pairs ceiling) or "budget" (max_hours); None while the run goes on."""
+        if self.tripped:
+            return "tripwire"
+        if self.patience is not None and self.bad >= self.patience:
+            return "patience"
+        if self.step >= self.steps:
+            return "backstop"
+        if self.max_hours is not None and self.hours >= self.max_hours:
+            return "budget"
+        return None
+
+    @property
     def done(self) -> bool:
-        return self.tripped or self.step >= self.steps or (self.patience is not None and self.bad >= self.patience)
+        return self.stopped_by is not None
 
     def train_step(self) -> float:
         t0 = time.time()
@@ -247,16 +263,18 @@ class Trainer:
             self.tripped = self.best >= self.tripwire[0]
 
     def run(self, log=print, checkpoints=None, every_seconds=EVERY_SECONDS):
-        saved = time.monotonic()
+        saved = clock = time.monotonic()
         while not self.done:
             self.train_step()
             evaluated = self.step % self.every == 0 or self.step == self.steps
             if evaluated:
                 self.evaluate(log)
-            if checkpoints is not None and (evaluated or time.monotonic() - saved >= every_seconds):
+            now = time.monotonic()
+            self.hours, clock = self.hours + (now - clock) / 3600, now
+            if checkpoints is not None and (evaluated or self.done or now - saved >= every_seconds):
                 checkpoints.save(self.state_dict())
                 saved = time.monotonic()
-        assert self.best_state is not None, "no finite validation BCE"
+        assert self.best_state is not None or self.stopped_by == "budget", "no finite validation BCE"
         return self
 
     def state_dict(self) -> dict:
@@ -265,14 +283,14 @@ class Trainer:
         return copy.deepcopy({"config": self.config, "rng": rng_state(), "model": self.model.state_dict(), "opt": self.opt.state_dict(), "scale": self.scale, "plateau": self.plateau,
                 "scaler": self.scaler.state_dict(), "step": self.step, "bad": self.bad, "best": self.best,
                 "best_state": self.best_state, "history": self.history, "total": self.total, "n": self.n, "tripped": self.tripped,
-                "train_seconds": self.train_seconds, "lr_used": self.lr_used})
+                "train_seconds": self.train_seconds, "lr_used": self.lr_used, "hours": self.hours})
 
     def load_state_dict(self, state: dict):
         assert state["config"] == self.config, f"checkpoint {state['config']} does not match this run's {self.config}"
         self.model.load_state_dict(state["model"])
         self.opt.load_state_dict(state["opt"])
         self.scaler.load_state_dict(state["scaler"])
-        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used", "tripped", "scale", "plateau"):
+        for k in ("step", "bad", "best", "best_state", "history", "total", "n", "train_seconds", "lr_used", "tripped", "scale", "plateau", "hours"):
             setattr(self, k, state[k])
         self.draws = batches(self.data.y.shape[1], self.data.y.shape[0], self.seed)
         for _ in range(self.step):

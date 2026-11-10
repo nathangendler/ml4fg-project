@@ -1,5 +1,4 @@
 import random
-import subprocess
 
 import numpy as np
 import pytest
@@ -34,7 +33,8 @@ class Preempted(Exception):
 
 def test_a_save_cut_short_leaves_no_file_under_a_checkpoint_name(tmp_path, monkeypatch):
     ck = C.Checkpoints(tmp_path)
-    ck.save({"i": 0})
+    for i in range(2):
+        ck.save({"i": i})
 
     def cut_short(obj, f):
         open(f, "wb").write(b"half a checkpoint")
@@ -42,8 +42,8 @@ def test_a_save_cut_short_leaves_no_file_under_a_checkpoint_name(tmp_path, monke
 
     monkeypatch.setattr(C.torch, "save", cut_short)
     with pytest.raises(Preempted):
-        ck.save({"i": 1})
-    assert [p.name for p in ck.files()] == ["ckpt-000000.pt"]
+        ck.save({"i": 2})
+    assert [p.name for p in ck.files()] == ["ckpt-000000.pt", "ckpt-000001.pt"] and ck.latest() == {"i": 1}
 
 
 def test_files_are_ordered_by_number_not_by_name(tmp_path):
@@ -60,15 +60,48 @@ def test_rng_states_survive_a_checkpoint(tmp_path):
     assert (random.random(), np.random.rand(), torch.rand(()).item()) == draws
 
 
-def test_gsutil_copy_copies_the_new_file_and_removes_the_dropped_ones(tmp_path, monkeypatch):
-    calls = []
-    monkeypatch.setattr(C.subprocess, "run", lambda argv: calls.append(argv) or subprocess.CompletedProcess(argv, 0))
-    ck = C.Checkpoints(tmp_path, mirror=C.gsutil_copy("gs://bucket/run"))
+@pytest.fixture
+def fake_gsutil(tmp_path, monkeypatch):
+    """A gsutil on PATH that logs its arguments and fails `cp` when CP_FAILS is set, or sleeps CP_SLEEP seconds."""
+    bin_dir, log = tmp_path / "bin", tmp_path / "gsutil.log"
+    bin_dir.mkdir()
+    (bin_dir / "gsutil").write_text('#!/bin/sh\necho "$@" >> "$GSUTIL_LOG"\n[ "$2" = cp ] || exit 0\n'
+                                    'sleep "${CP_SLEEP:-0}"\n[ -z "$CP_FAILS" ]\n')
+    (bin_dir / "gsutil").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:/bin:/usr/bin")
+    monkeypatch.setenv("GSUTIL_LOG", str(log))
+    return lambda: log.read_text().splitlines() if log.exists() else []
+
+
+def saved_three(tmp_path):
+    ck = C.Checkpoints(tmp_path / "ckpt", mirror=C.gsutil_copy("gs://bucket/run"))
     for i in range(3):
         ck.save({"i": i})
-    assert calls == [
-        ["gsutil", "-q", "cp", str(tmp_path / "ckpt-000000.pt"), "gs://bucket/run/ckpt-000000.pt"],
-        ["gsutil", "-q", "cp", str(tmp_path / "ckpt-000001.pt"), "gs://bucket/run/ckpt-000001.pt"],
-        ["gsutil", "-q", "cp", str(tmp_path / "ckpt-000002.pt"), "gs://bucket/run/ckpt-000002.pt"],
-        ["gsutil", "-q", "rm", "gs://bucket/run/ckpt-000000.pt"],
-    ]
+    return f"-q cp {tmp_path / 'ckpt'}/ckpt-00000"
+
+
+def test_gsutil_copy_copies_each_new_file_and_then_removes_the_dropped_one(tmp_path, fake_gsutil):
+    cp = saved_three(tmp_path)
+    assert fake_gsutil() == [f"{cp}0.pt gs://bucket/run/ckpt-000000.pt", f"{cp}1.pt gs://bucket/run/ckpt-000001.pt",
+                             f"{cp}2.pt gs://bucket/run/ckpt-000002.pt", "-q rm gs://bucket/run/ckpt-000000.pt"]
+
+
+def test_a_failed_copy_removes_nothing_from_the_bucket(tmp_path, fake_gsutil, monkeypatch):
+    monkeypatch.setenv("CP_FAILS", "1")
+    saved_three(tmp_path)
+    assert [line.split()[1] for line in fake_gsutil()] == ["cp", "cp", "cp"]
+
+
+def test_a_copy_over_the_timeout_counts_as_failed(tmp_path, fake_gsutil, monkeypatch, capsys):
+    monkeypatch.setenv("CP_SLEEP", "5")
+    monkeypatch.setattr(C, "GSUTIL_SECONDS", 0.5)
+    saved_three(tmp_path)
+    assert capsys.readouterr().err.count("gsutil cp failed: TimeoutExpired") == 3
+    assert not [line for line in fake_gsutil() if line.split()[1] == "rm"]
+
+
+def test_a_missing_gsutil_is_reported_and_training_goes_on(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    ck = C.Checkpoints(tmp_path / "ckpt", mirror=C.gsutil_copy("gs://bucket/run"))
+    ck.save({"i": 0})
+    assert ck.latest() == {"i": 0} and "gsutil cp failed" in capsys.readouterr().err

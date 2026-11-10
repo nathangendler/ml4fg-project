@@ -1,5 +1,9 @@
+import json
 import math
 import random
+import subprocess
+import sys
+import time
 
 import numpy as np
 import pytest
@@ -12,6 +16,7 @@ from ml4fg import train as T
 from ml4fg.checkpoint import Checkpoints
 from ml4fg.metrics import sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
+from ml4fg.paths import ROOT
 from ml4fg.train_xchrom import cell_inputs, device
 
 N_TF = 20
@@ -188,7 +193,7 @@ def test_weight_decay_skips_norms_biases_and_embeddings():
 
 def test_pairs_cap_best_state_and_patience():
     run = trainer(steps=5, every=2).run(**quiet)
-    assert [h["step"] for h in run.history] == [2, 4, 5]
+    assert [h["step"] for h in run.history] == [2, 4, 5] and run.stopped_by == "backstop"
     assert run.history[-1]["pairs"] == 5 * T.PER_BATCH
     run.model.load_state_dict(run.best_state)
     assert T.bce(run.model, run.val) == pytest.approx(min(h["val_bce"] for h in run.history), abs=1e-6)
@@ -204,12 +209,13 @@ def test_chr16_tripwire(threshold, n_evals, tripped):
     run = trainer(steps=4, every=1, tripwire=(threshold, n_evals)).run(**quiet)
     assert run.tripped is tripped
     assert len(run.history) == (n_evals if tripped else 4)
+    assert run.stopped_by == ("tripwire" if tripped else "backstop")
 
 
 def test_patience_counts_evaluations_since_the_last_best_and_tripwire_uses_the_best(monkeypatch):
     scripted_val(monkeypatch, [0.5, 0.6, 0.4, 0.45, 0.47, 0.2, 0.2, 0.2])
     run = trainer(steps=8, every=1, patience=2).run(**quiet)
-    assert [h["val_bce"] for h in run.history] == [0.5, 0.6, 0.4, 0.45, 0.47]
+    assert [h["val_bce"] for h in run.history] == [0.5, 0.6, 0.4, 0.45, 0.47] and run.stopped_by == "patience"
     scripted_val(monkeypatch, [0.3, 0.5, 0.6, 0.2])
     run = trainer(steps=4, every=1, tripwire=(0.4, 3)).run(**quiet)
     assert not run.tripped and len(run.history) == 4
@@ -276,11 +282,43 @@ class Spy:
         self.steps.append(state["step"])
 
 
-@pytest.mark.parametrize("every_seconds, saved", [(1e9, [3, 6]), (0, [1, 2, 3, 4, 5, 6])])
-def test_a_run_checkpoints_at_every_evaluation_and_on_the_wall_clock(every_seconds, saved):
-    spy = Spy()
-    trainer(steps=6, every=3).run(**quiet, checkpoints=spy, every_seconds=every_seconds)
-    assert spy.steps == saved
+class Clock:
+    """Stands in for the `time` module in `ml4fg.train`; `monotonic` reads `now`, which `timed` advances per step."""
+    now, time = 0.0, staticmethod(time.time)
+
+    def monotonic(self):
+        return self.now
+
+
+def timed(run, clock, seconds_per_step):
+    take = run.train_step
+
+    def step():
+        clock.now += seconds_per_step
+        return take()
+
+    run.train_step = step
+    return run
+
+
+def test_a_run_checkpoints_at_every_evaluation_and_15_minutes_after_the_last_save(monkeypatch):
+    """At 400 s per step and evaluations at steps 4 and 8, the clock passes 900 s since the last save at steps 3 and 7."""
+    clock, spy = Clock(), Spy()
+    monkeypatch.setattr(T, "time", clock)
+    timed(trainer(steps=8, every=4), clock, 400).run(**quiet, checkpoints=spy)
+    assert spy.steps == [3, 4, 7, 8]
+
+
+def test_a_run_stops_at_the_budget_with_a_checkpoint_and_a_resume_adds_to_the_hours_spent(tmp_path, monkeypatch):
+    clock, ck = Clock(), Checkpoints(tmp_path)
+    monkeypatch.setattr(T, "time", clock)
+    run = timed(trainer(steps=6, every=2, max_hours=3), clock, 3600).run(**quiet, checkpoints=ck)
+    assert (run.step, run.stopped_by, ck.latest()["step"], ck.latest()["hours"]) == (3, "budget", 3, 3.0)
+    resumed = timed(trainer(steps=6, every=2, max_hours=5), clock, 3600)
+    resumed.load_state_dict(ck.latest())
+    resumed.run(**quiet, checkpoints=ck)
+    assert (resumed.step, resumed.stopped_by, [h["step"] for h in resumed.history]) == (5, "budget", [2, 4])
+    assert timed(trainer(steps=6, every=2), clock, 3600).run(**quiet).stopped_by == "backstop"
 
 
 class Killed(Exception):
@@ -396,3 +434,30 @@ def test_real_size_batch_runs(name):
     assert shapes == [((16, 1344, 4), (64, 16))]
     assert run.history[0]["pairs"] == 1024
     assert math.isfinite(run.history[0]["train_bce"]) and math.isfinite(run.history[0]["val_bce"])
+
+
+def fold1_run(*args):
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold1_runs.py"), *map(str, args)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return r.stdout
+
+
+@pytest.mark.skipif(not (FL.fold_dir(1) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
+def test_fold1_runs_smoke_stops_at_the_budget_resumes_and_reports_its_config(tmp_path):
+    fold1_run("main", "--smoke", 2, "--dir", tmp_path, "--max-hours", 1e-9)
+    stopped = json.loads((tmp_path / "fold1_main.json").read_text())
+    assert (stopped["stopped_by"], stopped["best"], stopped["history"]) == ("budget", None, [])
+    assert "model" not in stopped["scores"]["chr16"]
+    assert "resumed at step 1" in fold1_run("main", "--smoke", 2, "--dir", tmp_path)
+    done = json.loads((tmp_path / "fold1_main.json").read_text())
+    c = done["config"]
+    assert (done["stopped_by"], done["best"], [h["step"] for h in done["history"]]) == ("backstop", {"step": 2}, [2])
+    assert (c["patience"], c["tripwire"], c["pairs_per_pass"], c["n_train_chroms_regions"]) == (10, [0.2355, 3], 64 * 260, 64)
+    assert set(done["scores"]["chr16"]) == {"model", "region_mean", "type_mean"}
+    fold1_run("adaln", "--smoke", 1, "--dir", tmp_path)
+    adaln = json.loads((tmp_path / "fold1_adaln.json").read_text())
+    assert (adaln["stopped_by"], adaln["config"]["tripwire"], adaln["config"]["patience"]) == ("backstop", None, 10)
+    fold1_run("xchrom", "--smoke", 1, "--dir", tmp_path)
+    x = json.loads((tmp_path / "fold1_xchrom.json").read_text())
+    assert (x["stopped_by"], x["config"]["patience"], x["config"]["cell_input"], "tripwire" in x["config"]) == ("backstop", 10, "rna", False)
+    assert [h["epoch"] for h in x["history"]] == [1]

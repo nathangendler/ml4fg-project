@@ -10,6 +10,7 @@ import torch
 
 KEEP = 2
 EVERY_SECONDS = 15 * 60
+GSUTIL_SECONDS = 300
 
 
 def rng_state() -> dict:
@@ -25,16 +26,25 @@ def set_rng_state(state: dict):
         torch.cuda.set_rng_state_all(state["cuda"])
 
 
+def gsutil(*args) -> bool:
+    """Runs gsutil; a nonzero exit, a run over GSUTIL_SECONDS or a missing gsutil is printed and returns False."""
+    try:
+        code = subprocess.run(["gsutil", "-q", *args], timeout=GSUTIL_SECONDS).returncode
+    except (OSError, subprocess.TimeoutExpired) as e:
+        code = repr(e)
+    if code:
+        print(f"gsutil {args[0]} failed: {code}", file=sys.stderr, flush=True)
+    return not code
+
+
 def gsutil_copy(prefix: str):
-    """A `Checkpoints` mirror that copies each new file to `prefix` (gs://bucket/dir) and removes the dropped ones. A
-    failed copy is reported and training goes on with the local file."""
+    """A `Checkpoints` mirror that copies each new file to `prefix` (gs://bucket/dir) and, once that copy succeeded,
+    removes the dropped ones there, so failed copies never leave the bucket without a checkpoint. A failed copy is
+    printed and training goes on with the local file."""
 
     def mirror(path: Path, dropped: list):
-        r = subprocess.run(["gsutil", "-q", "cp", str(path), f"{prefix}/{path.name}"])
-        if r.returncode:
-            print(f"gsutil cp {path.name} failed with {r.returncode}", file=sys.stderr, flush=True)
-        if dropped:
-            subprocess.run(["gsutil", "-q", "rm", *(f"{prefix}/{p.name}" for p in dropped)])
+        if gsutil("cp", str(path), f"{prefix}/{path.name}") and dropped:
+            gsutil("rm", *(f"{prefix}/{p.name}" for p in dropped))
 
     return mirror
 
