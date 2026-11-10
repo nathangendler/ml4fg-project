@@ -30,7 +30,7 @@ MEASURED, `results/phase4/timing_t4.json`, fold 1, 260 training metacells x 84,4
 
 For main and adaLN, peak memory covers one full training step (forward, backward, optimizer step) on a batch padded to 368 keys, the fold's maximum of 367 expressed TFs plus the null key. For the XChrom models, it covers one full training epoch. Every peak is far under the 14 GB limit.
 
-An earlier run ended at about the time the spot VM was preempted, 15 minutes after start. Its JSON was overwritten on the VM by the rerun above, and its per-model log lines are kept in `results/phase4/timing_t4_preempted_run.json`. Its throughputs were 11,933, 18,407, 212,501 and 206,778 pairs per second, within 4% of the run of record. MEASURED.
+An earlier run ended at about the time the spot VM was preempted, 15 minutes after start. Its JSON was overwritten on the VM by the rerun above, and its per-model log lines are kept in `results/phase4/timing_t4_preempted_run.json`. It ran an earlier version of the timing script (sha256 `52ab6766…`), which wrote its JSON only at the end and used larger smoke sizes. Its GPU path was the same. Its throughputs were 11,933, 18,407, 212,501 and 206,778 pairs per second, within 4% of the run of record. MEASURED.
 
 ## Cost per pass
 

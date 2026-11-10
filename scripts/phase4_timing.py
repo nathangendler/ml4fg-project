@@ -2,9 +2,12 @@
 
 main and adaln: a `train.Trainer` on training metacells x all train-chromosome regions (fp16 autocast and a GradScaler
 on CUDA). Training pairs per second over --seconds after --warmup steps; peak memory over one training step whose 64
-units are the training metacells with the most expressed TFs, so the keys are padded to the fold's maximum (main
-records the key count `build_keys` gave that step); the time of one `Trainer.evaluate` (stem BatchNorm recompute,
-then BCE on validation metacells x chr16). The runtime records the git HEAD and whether the tree was dirty.
+units are the training metacells with the most expressed TFs, so the keys are padded to the fold's maximum (the
+largest and smallest expressed-TF counts among the units that step drew are recorded); the time of one `Trainer.evaluate` (stem
+BatchNorm recompute, then BCE on validation metacells x chr16).
+
+The runtime records the git HEAD and dirty flag, or, in a `git archive` with no .git, the commit in a VERSION file:
+ship with `git archive --add-virtual-file=VERSION:$(git rev-parse HEAD) HEAD`.
 
 xchrom and xchrom_tf: `train_xchrom.train` (fp32) for one epoch over training metacells x the first n train-chromosome
 regions, n all of them when a full epoch fits in --seconds, with one chr16 region as its validation set so the timed
@@ -80,13 +83,11 @@ is_train = mc.obs["split"].to_numpy() == "train"
 results = {}
 
 
-def counting(build_keys, seen):
-    """`build_keys` that also appends each call's key count to `seen`."""
-    def wrapped(expr):
-        keys = build_keys(expr)
-        seen.append(keys[0].shape[1])
-        return keys
-    return wrapped
+def recorded(draws, seen):
+    """Yields from `draws`, appending each batch to `seen`."""
+    for batch in draws:
+        seen.append(batch)
+        yield batch
 
 
 def git(*cmd):
@@ -94,6 +95,15 @@ def git(*cmd):
         return subprocess.run(["git", *cmd], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
+
+
+def code_version() -> dict:
+    """The git HEAD and dirty flag of a checkout; in a `git archive` shipped with a VERSION file, that file's commit."""
+    head = git("rev-parse", "HEAD")
+    if head is not None:
+        return {"git_head": head, "git_dirty": bool(git("status", "--porcelain")), "source": "git"}
+    version = ROOT / "VERSION"
+    return {"git_head": version.read_text().strip() if version.exists() else None, "git_dirty": None, "source": "VERSION"}
 
 
 def nvidia_smi():
@@ -114,7 +124,7 @@ report = {
                "xchrom_batch_regions": XCHROM_BATCH},
     "runtime": {"device": str(dev), "gpu": nvidia_smi(), "torch": torch.__version__, "cuda": torch.version.cuda,
                 "cudnn": torch.backends.cudnn.version(), "python": platform.python_version(), "machine": platform.machine(),
-                "git_head": git("rev-parse", "HEAD"), "git_dirty": None if git("rev-parse", "HEAD") is None else bool(git("status", "--porcelain"))},
+                "code": code_version()},
     "models": results,
 }
 args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -138,14 +148,13 @@ for name in args.models:
         seconds = time.perf_counter() - t0
         n_keys = (train.expr > 0).sum(1)
         top = torch.argsort(n_keys, descending=True, stable=True)[: T.UNITS].cpu().numpy()
-        run.draws = itertools.chain([(next(run.draws)[0], top)], run.draws)
-        seen, build_keys = [], T.build_keys
-        T.build_keys = counting(build_keys, seen)
+        seen = []
+        run.draws = recorded(itertools.chain([(next(run.draws)[0], top)], run.draws), seen)
         reset_peak()
         run.train_step()
-        T.build_keys = build_keys
+        units = torch.from_numpy(seen[0][1]).to(dev)
         memory = peak() | {"keys_padded": int(-(-(int(n_keys.max()) + 1) // 8) * 8), "max_expressed_tfs": int(n_keys.max()),
-                           "keys_in_measured_step": seen[0] if seen else None}
+                           "measured_step_expressed_tfs": {"max": int(n_keys[units].max()), "min": int(n_keys[units].min())}}
         evals = []
         for _ in range(2):
             sync()
