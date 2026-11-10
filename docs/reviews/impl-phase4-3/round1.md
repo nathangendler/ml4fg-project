@@ -1,0 +1,20 @@
+# Step 4.3 and 4.4 review, round 1 (095d50b, 5634c10, 17cb0a2)
+
+| lens | verdict | findings |
+|---|---|---|
+| loop | GOOD TO GO | Resumes exact across all restarts; evaluations every pass with no gaps or repeats; XChrom's restart from an empty first checkpoint is valid (same seed); hours and costs recompute to $4.73 (MEASURED). L1 (nit): no fsync before rename in `Checkpoints.save`, the likely cause of the empty checkpoint; fix before the post-midcourse spot runs. L2 (nit): DECISIONS omits a 77 s session and understates the 2.36 h outage. L3 (nit): BUDGET hours per pass computed two ways (under 1% apart). |
+| fairness | GOOD TO GO | Same patience, cadence and selection for all four; main's budget stop came 9 evaluations after its best, one short of patience; same units and regions; baselines match phase 2 exactly; table reproduces byte for byte (MEASURED). Selection on chr16 favours XChrom slightly (more, noisier evaluations), but the family gap of about 0.009 BCE is the same on the unselected train-chromosome cell (INFERRED). F1 (nit): the table should say chr16 model rows are best of N on that cell. F2 (nit): add a one-line summary that no model beats the oracles; main and adaLN are not resolved by one seed. |
+| record | NOT YET | All numbers, costs ($4.73) and the rebuilt table check out; no names or paths (MEASURED). R1 (minor): main Pearson written 0.268, is 0.2675. R2 (minor): DECISIONS omits a preemption and says 50 min of downtime where it was 2 h 21 min (1.5 h of it an expired gcloud login). R3 (minor): XChrom also beats the per-region mean on train-chromosome pooled AUROC; say so. R4 (minor): label the empty-checkpoint cause INFERRED. R5 (nit): hours-per-pass methods differ. R6 (nit): the tripwire-stop report predates `tripwire_check`. |
+| data | GOOD TO GO | No test-grid number anywhere; every report scores the same 31 x 3,635 chr16 and 31 x 84,402 train-chromosome cells as phase 2, with baselines matching to 5.6e-17; all 105 table rows equal their sources; table reproduces from a git archive of 17cb0a2 (MEASURED). D1 (nit): the "only XChrom with TF input beats the per-region mean" claim holds for BCE only; name the metric. D2 (nit): the table markdown should say chr16 model rows are the selection cell. |
+| design | NOT YET | `--no-tripwire` minimal and correct; tripwire record kept; model of record is best-chr16 for all four; runs follow PLAN 4.3; table reproduces by one command from validation cells only (MEASURED). D1 (minor): the table drops the per-region AUROC and auPR medians, the constant-region counts and the ceiling medians that PLAN section 2 puts in the headline summary. D2 (nit): no variable-region-set scores for the models. D3 (nit): a raw key as a heading; no note that main's budget stop was the owner's chosen end. |
+| tests | NOT YET | The no-tripwire test kills both tripwire mutants; the golden test kills the table mutants as committed; all 56 model scores in the table equal the reports (MEASURED). T-1 (minor): no test ties the model score rows or `best_evaluation` to the reports, so a wrong number baked into a regenerated table survives. T-2 (minor): no test asserts all four models are present. |
+
+# Round 2 (7c810ab)
+
+| lens | verdict | findings |
+|---|---|---|
+| design | GOOD TO GO | D1 fixed: medians, region and constant counts and ceiling medians added; counts sum to the baseline region totals (MEASURED). D3 fixed. D2 deferred by the orchestrator. Table rebuilds byte for byte; 3 tests pass. Nit: "best of N" could name each model's count. |
+| tests | GOOD TO GO | T-1 and T-2 closed: the strengthened table test kills both mutants after regenerating the golden table (MEASURED). No new findings. |
+| record | GOOD TO GO | R1 to R6 fixed (MEASURED against the reports, uptime log and job timeline). New text correct; table rebuilds byte for byte; no names or paths. Nit: "11 minutes later" is 10.4 minutes. |
+
+Deferred by the orchestrator, for before the post-midcourse spot runs: loop L1 (fsync in `Checkpoints.save`) and design D2 (variable-region scores for the models).
