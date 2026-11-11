@@ -1,9 +1,12 @@
 import json
 import math
+import os
 import random
+import runpy
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,6 +16,7 @@ import torch.nn.functional as F
 from conftest import build_fold
 from ml4fg import folds as FL
 from ml4fg import train as T
+from ml4fg import train_xchrom as tx
 from ml4fg.checkpoint import Checkpoints
 from ml4fg.metrics import sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
@@ -550,6 +554,109 @@ def test_fold1_runs_main_reg_smoke_writes_only_its_own_files_and_records_the_reg
     assert (c["model"], c["augment"], c["dropout"], c["tripwire"], "tripwire_check" in c) == ("main_reg", True, 0.2, None, False)
     assert (report["stopped_by"], set(report["scores"]["chr16"])) == ("backstop", {"model", "region_mean", "type_mean"})
 
+
+needs_fold1 = pytest.mark.skipif(not (FL.fold_dir(1) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
+
+
+class Started(Exception):
+    pass
+
+
+def fold1_start(model, seed, tmp_path):
+    """Runs `fold1_runs.py MODEL --smoke 1 --seed SEED` in this process until training starts. Returns the training
+    seed, the starting weights, the region and metacell indices, and the arrays it trains and selects checkpoints on."""
+    seen = {}
+
+    def spy(load):
+        def wrapped(*a):
+            seen["d"] = load(*a)
+            return seen["d"]
+        return wrapped
+
+    def trainer(model, data, chr16, *a, seed, **kw):
+        seen.update(seed=seed, model=model, arrays=[data.seqs, data.y, data.expr, chr16.seqs, chr16.y, chr16.expr])
+        raise Started
+
+    def train_xchrom(model, seqs, y, cells, val, *a, seed, **kw):
+        seen.update(seed=seed, model=model, arrays=[seqs, y, cells, *val])
+        raise Started
+
+    with pytest.MonkeyPatch.context() as m, torch.random.fork_rng():
+        m.setattr(T, "fold_data", spy(T.fold_data))
+        m.setattr(tx, "gate_data", spy(tx.gate_data))
+        m.setattr(T, "Trainer", trainer)
+        m.setattr(tx, "train", train_xchrom)
+        m.setattr(sys, "argv", ["fold1_runs.py", model, "--smoke", "1", "--seed", str(seed), "--dir", str(tmp_path)])
+        with pytest.raises(Started):
+            runpy.run_path(str(ROOT / "scripts" / "fold1_runs.py"), run_name="__main__")
+    d = seen["d"]
+    regions = [d["regions"], d["chr16_regions"]] if "regions" in d else [d["fit"]]
+    return {"seed": seen["seed"], "weights": seen["model"].state_dict(), "indices": [*regions, d["cell"].train_units, d["cell"].units],
+            "arrays": [np.asarray(x) for x in seen["arrays"]]}
+
+
+@needs_fold1
+@pytest.mark.parametrize("model", ["main", "xchrom"])
+def test_fold1_runs_seed_changes_the_starting_weights_and_training_seed_but_not_the_data(model, tmp_path):
+    a, b = fold1_start(model, 0, tmp_path), fold1_start(model, 1, tmp_path)
+    assert (a["seed"], b["seed"]) == (0, 1)
+    assert [len(i) for i in a["indices"]] == ([64, 64, 260, 31] if model == "main" else [64, 260, 31])
+    for x, y in zip(a["indices"] + a["arrays"], b["indices"] + b["arrays"], strict=True):
+        np.testing.assert_array_equal(x, y)
+    drawn = [k for k, w in a["weights"].items() if w.is_floating_point() and w.numel() > 1 and w.std() > 0]
+    assert len(drawn) > 10
+    assert [k for k in drawn if torch.equal(a["weights"][k], b["weights"][k])] == []
+
+
+TIMING = {"training_loop_hours", "train_seconds", "train_pairs_per_s", "eval_seconds", "seconds"}
+
+
+def without_timing(report):
+    report = {k: v for k, v in report.items() if k not in TIMING}
+    report["history"] = [{k: v for k, v in h.items() if k not in TIMING} for h in report["history"]]
+    return report
+
+
+def deterministic_fold1_run(*args):
+    """fold1_runs.py in deterministic mode: without it, CPU training is not bitwise repeatable across processes."""
+    code = "import runpy, sys, torch; torch.use_deterministic_algorithms(True); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+    r = subprocess.run([sys.executable, "-c", code, str(ROOT / "scripts" / "fold1_runs.py"), *map(str, args)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
+@needs_fold1
+@pytest.mark.parametrize("model", ["main", pytest.param("xchrom", marks=pytest.mark.slow)])
+def test_fold1_runs_seed_0_is_the_default_and_keeps_todays_names(model, tmp_path):
+    deterministic_fold1_run(model, "--smoke", 2, "--dir", tmp_path / "default")
+    deterministic_fold1_run(model, "--smoke", 2, "--dir", tmp_path / "seed0", "--seed", 0)
+    for d in ("default", "seed0"):
+        assert sorted(p.name for p in (tmp_path / d).iterdir()) == [f"fold1_{model}", f"fold1_{model}.json"]
+    default, seed0 = (json.loads((tmp_path / d / f"fold1_{model}.json").read_text()) for d in ("default", "seed0"))
+    assert default["config"]["seed"] == 0
+    assert without_timing(default) == without_timing(seed0)
+
+
+@pytest.mark.slow
+@needs_fold1
+def test_fold1_runs_seed_1_and_adaln_reg_write_only_their_own_files_and_gcs_prefixes(tmp_path):
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "gsutil").write_text('#!/bin/sh\necho "$@" >> "$(dirname "$0")/calls"\n')
+    (fake / "gsutil").chmod(0o755)
+    runs = tmp_path / "runs"
+    env = {**os.environ, "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"}
+    for args in (["xchrom", "--seed", 1], ["adaln_reg"]):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold1_runs.py"), *map(str, args), "--smoke", "2",
+                            "--dir", str(runs), "--gcs", "gs://fake/fold1"], capture_output=True, text=True, env=env)
+        assert r.returncode == 0, r.stderr[-2000:]
+    assert sorted(p.name for p in runs.iterdir()) == ["fold1_adaln_reg", "fold1_adaln_reg.json", "fold1_xchrom_s1", "fold1_xchrom_s1.json"]
+    copies = [line.split() for line in (fake / "calls").read_text().splitlines()]
+    assert {(c[3].rsplit("/", 1)[0], Path(c[2]).parent.name) for c in copies if c[1] == "cp"} == {
+        ("gs://fake/fold1/fold1_xchrom_s1", "fold1_xchrom_s1"), ("gs://fake/fold1/fold1_adaln_reg", "fold1_adaln_reg")}
+    x = json.loads((runs / "fold1_xchrom_s1.json").read_text())
+    assert (x["config"]["model"], x["config"]["seed"], x["stopped_by"]) == ("xchrom", 1, "backstop")
+    c = json.loads((runs / "fold1_adaln_reg.json").read_text())["config"]
+    assert (c["model"], c["seed"], c["augment"], c["dropout"], c["tripwire"]) == ("adaln_reg", 0, True, 0.2, None)
 
 @pytest.mark.slow
 @pytest.mark.skipif(not (FL.fold_dir(1) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
