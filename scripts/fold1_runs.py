@@ -7,8 +7,8 @@ which, and the main model's report always records the tripwire check on its firs
 checkpoints under data/processed/phase4/ (copied to --gcs when given) and resumes from the newest checkpoint there,
 so rerunning a finished model only rescores it, and a run stopped by the budget continues under a larger
 --max-hours. Resume reads local files only: on a new disk, first copy the checkpoints back with
-`gsutil cp 'gs://<prefix>/fold1_<model>/*' data/processed/phase4/fold1_<model>/`. Writes
-results/phase4/fold1_<model>.json: the best-chr16 checkpoint scored on validation metacells x chr16 and x the
+`gsutil cp 'gs://<prefix>/fold1_<model>[_s<N>]/*' data/processed/phase4/fold1_<model>[_s<N>]/`. Writes
+results/phase4/fold1_<model>[_s<N>].json: the best-chr16 checkpoint scored on validation metacells x chr16 and x the
 train-chromosome regions, next to the per-region and within-type means. Validation numbers only.
 
 `main_reg` and `adaln_reg` are the main and adaLN models with XChrom's training regularization (sequence augmentation
@@ -17,7 +17,7 @@ its own fold1_<model> paths.
 
 --seed N (default 0) sets the starting weights, the batch order and the augmentation and dropout draws; the regions,
 metacells and scoring do not depend on it. A non-zero seed appends _s<N> to the run's name, so its report, checkpoint
-directory and GCS prefix are fold1_<model>_s<N>, and a driver logs it to logs/fold1_<model>_s<N>.log.
+directory and GCS prefix are fold1_<model>_s<N>, and a driver should log it to logs/fold1_<model>_s<N>.log.
 
 --smoke STEPS checks the wiring on CPU with 64 train-chromosome and 64 chr16 regions, for STEPS steps (one epoch for
 XChrom); it writes under data/processed/phase4_smoke/ (or --dir) and leaves results/ alone.
@@ -59,6 +59,8 @@ p.add_argument("--gcs", help="gs://bucket/prefix that receives a copy of every c
 p.add_argument("--smoke", type=int, metavar="STEPS")
 p.add_argument("--dir", help="smoke only: directory for checkpoints and the report")
 args = p.parse_args()
+if args.seed < 0:
+    p.error("--seed must be 0 or more")
 
 smoke = args.smoke is not None
 transformer = args.model in TRANSFORMERS
@@ -94,7 +96,7 @@ if not smoke:
     assert round(scores["chr16"]["region_mean"]["bce"], 4) == TRIPWIRE[0], scores["chr16"]["region_mean"]["bce"]
 
 config = {"model": args.model, "patience": PATIENCE, "max_passes": args.max_passes, "max_hours": args.max_hours,
-          "seed": args.seed, "smoke_steps": args.smoke, "eval_every": "one pass over the training (metacell, region) pairs",
+          "seed": args.seed, "data_seed": DATA_SEED, "smoke_steps": args.smoke, "eval_every": "one pass over the training (metacell, region) pairs",
           **{f"n_{k}_regions": len(c) for k, c in cols.items()}}
 torch.manual_seed(args.seed)
 if transformer:
@@ -146,7 +148,8 @@ report = {
     "stopped_by": stopped_by,
     "training_loop_hours": hours,
     "config": config,
-    "runtime": {"device": str(dev), "torch": torch.__version__, "machine": platform.machine()},
+    "runtime": {"device": str(dev), "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
+                "torch": torch.__version__, "machine": platform.machine()},
     "best": best_at,
     "scores": scores,
     "history": history,

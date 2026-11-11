@@ -608,6 +608,13 @@ def test_fold1_runs_seed_changes_the_starting_weights_and_training_seed_but_not_
     assert [k for k in drawn if torch.equal(a["weights"][k], b["weights"][k])] == []
 
 
+def test_fold1_runs_rejects_a_negative_seed(tmp_path):
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold1_runs.py"), "xchrom", "--seed", "-1", "--smoke", "1",
+                        "--dir", str(tmp_path)], capture_output=True, text=True)
+    assert (r.returncode, r.stderr.splitlines()[-1]) == (2, "fold1_runs.py: error: --seed must be 0 or more")
+    assert list(tmp_path.iterdir()) == []
+
+
 TIMING = {"training_loop_hours", "train_seconds", "train_pairs_per_s", "eval_seconds", "seconds"}
 
 
@@ -632,7 +639,7 @@ def test_fold1_runs_seed_0_is_the_default_and_keeps_todays_names(model, tmp_path
     for d in ("default", "seed0"):
         assert sorted(p.name for p in (tmp_path / d).iterdir()) == [f"fold1_{model}", f"fold1_{model}.json"]
     default, seed0 = (json.loads((tmp_path / d / f"fold1_{model}.json").read_text()) for d in ("default", "seed0"))
-    assert default["config"]["seed"] == 0
+    assert (default["config"]["seed"], default["config"]["data_seed"], default["runtime"]["gpu"]) == (0, 0, None)
     assert without_timing(default) == without_timing(seed0)
 
 
