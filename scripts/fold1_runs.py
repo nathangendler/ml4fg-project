@@ -11,6 +11,9 @@ so rerunning a finished model only rescores it, and a run stopped by the budget 
 results/phase4/fold1_<model>.json: the best-chr16 checkpoint scored on validation metacells x chr16 and x the
 train-chromosome regions, next to the per-region and within-type means. Validation numbers only.
 
+`main_reg` is the main model with XChrom's training regularization (sequence augmentation in the training batches,
+dropout 0.2 on each transformer block's residual branches) and no tripwire; it writes only fold1_main_reg paths.
+
 --smoke STEPS checks the wiring on CPU with 64 train-chromosome and 64 chr16 regions, for STEPS steps (one epoch for
 XChrom); it writes under data/processed/phase4_smoke/ (or --dir) and leaves results/ alone.
 """
@@ -31,11 +34,13 @@ from ml4fg.grid import grid_cell
 from ml4fg.metrics import score, sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
 from ml4fg.paths import ROOT
+from ml4fg.xchrom import DROPOUT
 
 FOLD, SEED, PATIENCE = 1, 0, 10
 TRIPWIRE = (0.2355, 3)
 SMOKE_REGIONS = 64
-TRANSFORMERS = {"main": CrossAttnModel, "adaln": AdaLNModel}
+TRANSFORMERS = {"main": CrossAttnModel, "adaln": AdaLNModel, "main_reg": CrossAttnModel}
+REGULARIZATION = {"main_reg": {"augment": True, "dropout": DROPOUT}}
 XCHROM_INPUT = {"xchrom": "rna", "xchrom_tf": "tf"}
 
 p = argparse.ArgumentParser()
@@ -90,9 +95,10 @@ if transformer:
     pass_pairs = d["train"].y.numel()
     max_pairs = args.smoke * T.PER_BATCH if smoke else args.max_passes * pass_pairs
     tripwire = TRIPWIRE if args.model == "main" and not args.no_tripwire else None
-    model = TRANSFORMERS[args.model](len(fold["metacells"].uns["tfs"]))
+    reg = REGULARIZATION.get(args.model, {"augment": False, "dropout": 0.0})
+    model = TRANSFORMERS[args.model](len(fold["metacells"].uns["tfs"]), dropout=reg["dropout"])
     run = T.Trainer(model, d["train"], d["chr16"], max_pairs, pass_pairs, patience=PATIENCE, seed=SEED, tripwire=tripwire,
-                    max_hours=args.max_hours)
+                    max_hours=args.max_hours, augment=reg["augment"])
     state = ckpt.latest()
     if state is not None:
         run.load_state_dict(state)
@@ -105,7 +111,7 @@ if transformer:
     best_at = {"step": min(history, key=lambda h: h["val_bce"])["step"]} if history else None
     config |= {"pairs_per_pass": pass_pairs, "max_pairs": max_pairs, "batch": {"regions": T.REGIONS, "units": T.UNITS},
                "tripwire": tripwire, "amp": run.amp, "lr": T.LR, "warmup_steps": T.WARMUP_STEPS,
-               "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR}
+               "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR, **reg}
     if args.model == "main":
         first = [h["val_bce"] for h in history[: TRIPWIRE[1]]]
         config["tripwire_check"] = {"threshold": TRIPWIRE[0], "first_chr16_bce": first,

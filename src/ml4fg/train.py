@@ -18,6 +18,7 @@ from ml4fg.grid import grid_cell
 from ml4fg.model import CrossAttnModel, build_keys
 from ml4fg.model import loss as bce_loss
 from ml4fg.train_xchrom import cell_inputs
+from ml4fg.xchrom import augment as xchrom_augment
 
 REGIONS, UNITS = 16, 64
 PER_BATCH = REGIONS * UNITS
@@ -178,13 +179,15 @@ class Trainer:
     training regions, then records BCE on `val` (checkpoint selection) and on each of `monitor` (reported only). With a patience, it stops after that many evaluations without a new best.
     With a tripwire (threshold, n), it stops and sets `tripped` when none of the first n evaluations has `val` BCE below
     the threshold. With `max_hours`, it stops once its training loop has run that many hours in all, counted across
-    resumes. `stopped_by` names the rule that ended the run.
+    resumes. With `augment`, each training batch's sequences go through XChrom's augmentation (one draw per batch from
+    the global torch RNG, which checkpoints hold); evaluation and BatchNorm recomputation see unaugmented sequences.
+    `stopped_by` names the rule that ended the run.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
                  weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS,
-                 max_hours=None):
-        self.model, self.data, self.val, self.monitor = model, data, val, monitor or {}
+                 max_hours=None, augment=False):
+        self.model, self.data, self.val, self.monitor, self.augment = model, data, val, monitor or {}, augment
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
         self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
@@ -223,8 +226,11 @@ class Trainer:
         t0 = time.time()
         self.model.train()
         r, u = (torch.from_numpy(i).to(self.dev) for i in next(self.draws))
+        seqs = self.data.seqs[r].float()
+        if self.augment:
+            seqs = xchrom_augment(seqs)
         with torch.autocast(self.dev.type, torch.float16, enabled=self.amp):
-            logits = forward(self.model, self.data.seqs[r], self.data.expr[u])
+            logits = forward(self.model, seqs, self.data.expr[u])
         value = bce_loss(logits, self.data.y[u[:, None], r[None]])
         self.opt.zero_grad(set_to_none=True)
         self.scaler.scale(value).backward()

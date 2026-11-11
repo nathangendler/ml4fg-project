@@ -84,9 +84,10 @@ def modulate(x, norm, mod):
 
 
 class Block(nn.Module):
-    def __init__(self, d, h, cross, affine):
+    def __init__(self, d, h, cross, affine, dropout=0.0):
         super().__init__()
         self.h = h
+        self.drop = nn.Dropout(dropout)
         self.norm_sa = nn.LayerNorm(d, elementwise_affine=affine)
         self.qkv = nn.Linear(d, 3 * d)
         self.sa_out = nn.Linear(d, d)
@@ -108,7 +109,7 @@ class Block(nn.Module):
         q, k, v = self.qkv(modulate(x, self.norm_sa, mods[0])).reshape(M * R, L, 3 * D).chunk(3, -1)
         q, k, v = heads(q, self.h), heads(k, self.h), heads(v, self.h)
         a = F.scaled_dot_product_attention(rope(q, cos, sin), rope(k, cos, sin), v)
-        x = x + self.sa_out(merge(a)).reshape(M, R, L, D)
+        x = x + self.drop(self.sa_out(merge(a)).reshape(M, R, L, D))
         if self.cross:
             q = heads(self.ca_q(self.norm_ca(x)).reshape(M, R * L, D), self.h)
             k, v = self.ca_kv(tf_table)[key_idx].chunk(2, -1)
@@ -119,8 +120,8 @@ class Block(nn.Module):
                 w = (q @ k.transpose(-1, -2) / q.shape[-1] ** 0.5 + mask).softmax(-1)
                 weights.append(w.unflatten(2, (R, L)))
                 a = w @ v
-            x = x + self.ca_out(merge(a)).reshape(M, R, L, D)
-        return x + self.ff(modulate(x, self.norm_ff, mods[1]))
+            x = x + self.drop(self.ca_out(merge(a)).reshape(M, R, L, D))
+        return x + self.drop(self.ff(modulate(x, self.norm_ff, mods[1])))
 
 
 def build_keys(expr, multiple=8):
@@ -157,10 +158,10 @@ def weights_by_tf(w, key_idx, n_tf):
 
 
 class Trunk(nn.Module):
-    def __init__(self, cross, affine, d=D_MODEL, h=N_HEADS, n_layers=N_LAYERS):
+    def __init__(self, cross, affine, d=D_MODEL, h=N_HEADS, n_layers=N_LAYERS, dropout=0.0):
         super().__init__()
         self.stem = Stem(d)
-        self.blocks = nn.ModuleList(Block(d, h, cross, affine) for _ in range(n_layers))
+        self.blocks = nn.ModuleList(Block(d, h, cross, affine, dropout) for _ in range(n_layers))
         self.norm = nn.LayerNorm(d, elementwise_affine=affine)
         self.head = nn.Linear(d, 1)
         cos, sin = rope_tables(N_TOKENS, d // h)

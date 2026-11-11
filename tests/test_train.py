@@ -38,10 +38,10 @@ def synthetic_pairs(n_units=70, n_regions=40, seed=0, tf0_sets_y=False):
     return T.Pairs(seqs, y, expr)
 
 
-def trainer(name="cross_attention", steps=3, every=1, data=None, **kw):
+def trainer(name="cross_attention", steps=3, every=1, data=None, dropout=0.0, **kw):
     kw.setdefault("warmup_steps", 1)
     torch.manual_seed(0)
-    model = MODELS[name](N_TF, n_layers=1)
+    model = MODELS[name](N_TF, n_layers=1, dropout=dropout)
     data = data or synthetic_pairs()
     return T.Trainer(model, data, synthetic_pairs(n_units=5, n_regions=8, seed=1), steps * T.PER_BATCH + 100, every * T.PER_BATCH, **kw)
 
@@ -347,19 +347,20 @@ def deterministic():
     torch.use_deterministic_algorithms(False)
 
 
-@pytest.mark.parametrize("amp", [False, True])
-def test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged(tmp_path, deterministic, amp):
+@pytest.mark.parametrize("amp, reg", [(False, False), (True, False), (False, True)])
+def test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged(tmp_path, deterministic, amp, reg):
     """Step 4.2 Check. The kill lands between evaluations, so only the wall-clock checkpoint holds the state; with
-    amp, the GradScaler runs on CPU under fp16 autocast."""
+    amp, the GradScaler runs on CPU under fp16 autocast; with reg, augmentation and dropout draw from the restored RNG."""
     kill, steps = 6, 16
-    full = trainer(steps=steps, every=4, amp=amp)
+    kw = dict(amp=amp, augment=reg, dropout=0.2 if reg else 0.0)
+    full = trainer(steps=steps, every=4, **kw)
     full_losses, full_scalers = recorded_steps(full)
     full.run(**quiet)
-    first = trainer(steps=steps, every=4, amp=amp)
+    first = trainer(steps=steps, every=4, **kw)
     recorded_steps(first, kill_at=kill)
     with pytest.raises(Killed):
         first.run(**quiet, checkpoints=Checkpoints(tmp_path), every_seconds=0)
-    resumed = trainer(steps=steps, every=4, amp=amp)
+    resumed = trainer(steps=steps, every=4, **kw)
     random.seed(1), np.random.seed(1), torch.manual_seed(1)
     resumed.load_state_dict(Checkpoints(tmp_path).latest())
     assert resumed.step == kill and resumed.scaler.is_enabled() == amp
@@ -372,6 +373,79 @@ def test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses
     if amp:
         assert full_scalers[kill - 1]["_growth_tracker"] == kill
     assert [h["train_bce"] for h in resumed.history] == pytest.approx([h["train_bce"] for h in full.history], abs=1e-5)
+
+
+BASE = "3c64e4a"
+TRAJECTORY = """
+import hashlib, json, sys
+sys.path.insert(0, sys.argv[1])
+import torch, torch.nn.functional as F
+import ml4fg
+from ml4fg import train as T
+from ml4fg.model import CrossAttnModel
+torch.use_deterministic_algorithms(True)
+g = torch.Generator().manual_seed(0)
+seqs = F.one_hot(torch.randint(0, 4, (40, 1344), generator=g), 4).to(torch.uint8)
+on = torch.rand(70, 20, generator=g) < 0.5
+data = T.Pairs(seqs, torch.rand(70, 40, generator=g) * 0.5, torch.log1p(torch.rand(70, 20, generator=g) * 50) * on)
+torch.manual_seed(0)
+model = CrossAttnModel(20, n_layers=2)
+digest = lambda a: hashlib.sha256(a.tobytes()).hexdigest()
+with torch.no_grad():
+    train_mode = digest(T.forward(model.train(), data.seqs[:16], data.expr[:64]).numpy())
+run = T.Trainer(model, data, data, 4 * T.PER_BATCH, 2 * T.PER_BATCH, warmup_steps=2)
+losses = [run.train_step() for _ in range(4)]
+run.evaluate(log=lambda h: None)
+print(json.dumps({"src": ml4fg.__file__, "train_mode": train_mode, "losses": [x.hex() for x in losses],
+                  "val_bce": run.history[-1]["val_bce"].hex(), "eval": digest(T.predict_logits(model, data)),
+                  "weights": [digest(v.numpy()) for v in model.state_dict().values()]}))
+"""
+
+
+def trajectory(src):
+    r = subprocess.run([sys.executable, "-c", TRAJECTORY, str(src)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    out = json.loads(r.stdout)
+    assert out.pop("src") == str(src / "ml4fg" / "__init__.py")
+    return out
+
+
+def test_without_regularization_outputs_and_trajectory_match_the_midcourse_code_bit_for_bit(tmp_path):
+    archive = subprocess.run(["git", "-C", str(ROOT), "archive", BASE, "src/ml4fg"], capture_output=True, check=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(tmp_path)], input=archive, check=True)
+    base, now = trajectory(tmp_path / "src"), trajectory(ROOT / "src")
+    assert len(now["losses"]) == 4 and now == base
+
+
+def augmentations(x):
+    """Every output of XChrom's augmentation of `x` (R, L, 4): identity or reverse complement, shifted by -3 to 3."""
+    out = []
+    for s in (x, x.flip(1).flip(2)):
+        for k in range(-3, 4):
+            pad = torch.full((len(x), abs(k), 4), 0.25)
+            out.append(torch.cat([pad, s[:, : len(s[0]) - k]], 1) if k > 0 else torch.cat([s[:, -k:], pad], 1) if k < 0 else s)
+    return out
+
+
+def test_training_batches_are_augmented_and_evaluation_batches_are_not():
+    seen = []
+    for _ in range(2):
+        run = trainer(steps=12, every=6, augment=True, dropout=0.2)
+        calls = []
+        run.model.stem.register_forward_hook(lambda m, inp, out: calls.append((torch.is_grad_enabled(), inp[0].detach().clone())))
+        run.run(**quiet)
+        seen.append(calls)
+    assert len(seen[0]) == len(seen[1]) and all(torch.equal(a[1], b[1]) for a, b in zip(*seen)), "seeded: same batches twice"
+    draws = T.batches(40, 70, 0)
+    raw = [run.data.seqs[torch.from_numpy(next(draws)[0])].float() for _ in range(12)]
+    train = [x for grad, x in seen[0] if grad]
+    assert len(train) == 12
+    matches = [[i for i, a in enumerate(augmentations(r)) if torch.equal(x, a)] for x, r in zip(train, raw)]
+    assert all(len(m) == 1 for m in matches)
+    assert len({m[0] for m in matches}) > 3
+    evals = [x for grad, x in seen[0] if not grad]
+    chunks = [run.bn_seqs[i : i + T.REGIONS].float() for i in range(0, len(run.bn_seqs), T.REGIONS)] + [run.val.seqs.float()]
+    assert len(evals) == 2 * 4 and all(any(torch.equal(x, c) for c in chunks) for x in evals)
 
 
 def toy_fold():
@@ -453,6 +527,7 @@ def test_fold1_runs_smoke_stops_at_the_budget_resumes_and_reports_its_config(tmp
     c = done["config"]
     assert (done["stopped_by"], done["best"], [h["step"] for h in done["history"]]) == ("backstop", {"step": 2}, [2])
     assert (c["patience"], c["tripwire"], c["pairs_per_pass"], c["n_train_chroms_regions"]) == (10, [0.2355, 3], 64 * 260, 64)
+    assert (c["augment"], c["dropout"]) == (False, 0.0)
     assert set(done["scores"]["chr16"]) == {"model", "region_mean", "type_mean"}
     fold1_run("adaln", "--smoke", 1, "--dir", tmp_path)
     adaln = json.loads((tmp_path / "fold1_adaln.json").read_text())
@@ -461,6 +536,16 @@ def test_fold1_runs_smoke_stops_at_the_budget_resumes_and_reports_its_config(tmp
     x = json.loads((tmp_path / "fold1_xchrom.json").read_text())
     assert (x["stopped_by"], x["config"]["patience"], x["config"]["cell_input"], "tripwire" in x["config"]) == ("backstop", 10, "rna", False)
     assert [h["epoch"] for h in x["history"]] == [1]
+
+
+@pytest.mark.skipif(not (FL.fold_dir(1) / "fold.json").exists(), reason="run scripts/pbmc_folds.py")
+def test_fold1_runs_main_reg_smoke_writes_only_its_own_files_and_records_the_regularization(tmp_path):
+    fold1_run("main_reg", "--smoke", 2, "--dir", tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["fold1_main_reg", "fold1_main_reg.json"]
+    report = json.loads((tmp_path / "fold1_main_reg.json").read_text())
+    c = report["config"]
+    assert (c["model"], c["augment"], c["dropout"], c["tripwire"], "tripwire_check" in c) == ("main_reg", True, 0.2, None, False)
+    assert (report["stopped_by"], set(report["scores"]["chr16"])) == ("backstop", {"model", "region_mean", "type_mean"})
 
 
 @pytest.mark.slow

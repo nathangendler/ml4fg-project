@@ -46,6 +46,23 @@ def test_a_save_cut_short_leaves_no_file_under_a_checkpoint_name(tmp_path, monke
     assert [p.name for p in ck.files()] == ["ckpt-000000.pt", "ckpt-000001.pt"] and ck.latest() == {"i": 1}
 
 
+def test_a_save_fsyncs_the_whole_file_before_the_rename_and_the_directory_after_it(tmp_path, monkeypatch):
+    events, fsync, replace = [], C.fsync, C.os.replace
+
+    def synced(path):
+        events.append(("fsync", path.name, torch.load(path) if path.is_file() else None))
+        fsync(path)
+
+    def renamed(src, dst):
+        events.append(("replace", src.name, dst.name))
+        replace(src, dst)
+
+    monkeypatch.setattr(C, "fsync", synced)
+    monkeypatch.setattr(C.os, "replace", renamed)
+    C.Checkpoints(tmp_path / "ckpt").save({"i": 7})
+    assert events == [("fsync", "ckpt-000000.tmp", {"i": 7}), ("replace", "ckpt-000000.tmp", "ckpt-000000.pt"), ("fsync", "ckpt", None)]
+
+
 def test_files_are_ordered_by_number_not_by_name(tmp_path):
     for n in (999999, 1000000):
         torch.save({"n": n}, tmp_path / f"ckpt-{n:06d}.pt")
