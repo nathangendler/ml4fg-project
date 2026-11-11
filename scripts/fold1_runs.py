@@ -109,9 +109,11 @@ if transformer:
     best_state, history, stopped_by, hours = run.best_state, run.history, run.stopped_by, run.hours
     inputs = {"chr16": d["chr16"], "train_chroms": d["val"]}
     best_at = {"step": min(history, key=lambda h: h["val_bce"])["step"]} if history else None
+    dropout = {b.drop.p for b in model.blocks}
+    assert len(dropout) == 1, dropout
     config |= {"pairs_per_pass": pass_pairs, "max_pairs": max_pairs, "batch": {"regions": T.REGIONS, "units": T.UNITS},
                "tripwire": tripwire, "amp": run.amp, "lr": T.LR, "warmup_steps": T.WARMUP_STEPS,
-               "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR, **reg}
+               "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR, "augment": run.augment, "dropout": dropout.pop()}
     if args.model == "main":
         first = [h["val_bce"] for h in history[: TRIPWIRE[1]]]
         config["tripwire_check"] = {"threshold": TRIPWIRE[0], "first_chr16_bce": first,

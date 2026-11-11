@@ -118,7 +118,7 @@ def batches(n_regions: int, n_units: int, seed: int):
 
 
 def forward(model, seqs, expr):
-    """Logits (units, regions) from uint8 one-hot seqs and log1p(CP10k) expr."""
+    """Logits (units, regions) from one-hot seqs and log1p(CP10k) expr."""
     inputs = build_keys(expr) if isinstance(model, CrossAttnModel) else (expr,)
     return model(seqs.float(), *inputs)
 

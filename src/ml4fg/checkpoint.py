@@ -60,7 +60,8 @@ def fsync(path):
 class Checkpoints:
     """`save` writes `<directory>/<name>-<n>.pt`, n one past the newest, through a temporary file that is fsynced
     before the rename (and the directory after it), so a crash never leaves a partial file under a checkpoint name;
-    it keeps the newest KEEP files and hands the new file and the dropped ones to `mirror`. `latest` returns the newest file that loads, or None."""
+    it keeps the newest KEEP files and hands the new file and the dropped ones to `mirror`. `latest` returns the newest
+    file that loads, or None."""
 
     def __init__(self, directory, name="ckpt", mirror=None):
         self.dir, self.name, self.mirror = Path(directory), name, mirror

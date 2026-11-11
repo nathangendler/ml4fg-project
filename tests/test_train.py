@@ -17,6 +17,7 @@ from ml4fg.checkpoint import Checkpoints
 from ml4fg.metrics import sigmoid
 from ml4fg.model import AdaLNModel, CrossAttnModel
 from ml4fg.paths import ROOT
+from ml4fg.seqs import decode, one_hot
 from ml4fg.train_xchrom import cell_inputs, device
 
 N_TF = 20
@@ -436,6 +437,8 @@ def test_training_batches_are_augmented_and_evaluation_batches_are_not():
         run.run(**quiet)
         seen.append(calls)
     assert len(seen[0]) == len(seen[1]) and all(torch.equal(a[1], b[1]) for a, b in zip(*seen)), "seeded: same batches twice"
+    known = torch.from_numpy(one_hot("AACGTTTG" * 168)).float()[None]
+    assert decode(augmentations(known)[10][0].numpy()) == "CAAACGTT" * 168, "reverse complement, no shift"
     draws = T.batches(40, 70, 0)
     raw = [run.data.seqs[torch.from_numpy(next(draws)[0])].float() for _ in range(12)]
     train = [x for grad, x in seen[0] if grad]
