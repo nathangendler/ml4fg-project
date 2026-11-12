@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {"main": "main (cross-attention)", "adaln": "adaLN", "xchrom": "XChrom", "xchrom_tf": "XChrom with TF input",
-          "main_reg": "main, regularized"}
+          "main_reg": "main, regularized", "xchrom_s1": "XChrom, seed 1"}
 BASELINES = {"region_mean": "per-region mean", "type_mean": "within-type mean", "rna_knn": "RNA nearest neighbours"}
 CELLS = {"val_metacells_x_chr16": "chr16", "val_metacells_x_train_chroms": "train_chroms"}
 CELL_LABELS = {"val_metacells_x_chr16": "chr16", "val_metacells_x_train_chroms": "the train-chromosome regions"}
@@ -74,7 +74,7 @@ def summary(rows) -> str:
     what = "on BCE or pooled AUROC, or the within-type mean on mean Pearson (the per-region mean has Pearson 0 by construction)"
     head = (f"On chr16, {', '.join(dict.fromkeys(beats))} beat an oracle {what}." if beats else
             f"On chr16, no model beats either oracle (per-region or within-type mean) {what}.")
-    return head + " Each model has one seed, so main against adaLN is not resolved here."
+    return head + " XChrom has two seeds and every other model one, so main against adaLN is not resolved here."
 
 
 def markdown(rows, train, missing) -> str:

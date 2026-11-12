@@ -39,6 +39,14 @@ training		main_reg	model	chr16_bce_eval1	0.26847416162490845
 training		main_reg	model	chr16_bce_eval2	0.2630341351032257
 training		main_reg	model	chr16_bce_eval3	0.2538753151893616
 training		main_reg	model	training_loop_hours	12.000003666005902
+training		xchrom_s1	model	stopped_by	patience
+training		xchrom_s1	model	evaluations	50
+training		xchrom_s1	model	best_evaluation	40
+training		xchrom_s1	model	best_epoch	40
+training		xchrom_s1	model	chr16_bce_eval1	0.27107512950897217
+training		xchrom_s1	model	chr16_bce_eval2	0.2637270390987396
+training		xchrom_s1	model	chr16_bce_eval3	0.2629255950450897
+training		xchrom_s1	model	training_loop_hours	1.5421439031025
 scores	val_metacells_x_chr16	region_mean	oracle	bce	0.23552887131072026
 scores	val_metacells_x_chr16	region_mean	oracle	pooled_auroc	0.8498147520224968
 scores	val_metacells_x_chr16	region_mean	oracle	pooled_auprc	0.4512835385886213
@@ -116,6 +124,17 @@ scores	val_metacells_x_chr16	main_reg	model	auprc_mean	0.13684989521818836
 scores	val_metacells_x_chr16	main_reg	model	auprc_median	0.07397626567255648
 scores	val_metacells_x_chr16	main_reg	model	n_regions	3635
 scores	val_metacells_x_chr16	main_reg	model	n_constant	0
+scores	val_metacells_x_chr16	xchrom_s1	model	bce	0.25113521750685064
+scores	val_metacells_x_chr16	xchrom_s1	model	pooled_auroc	0.822171912923936
+scores	val_metacells_x_chr16	xchrom_s1	model	pooled_auprc	0.397068023899421
+scores	val_metacells_x_chr16	xchrom_s1	model	pearson_mean	0.33757046893849496
+scores	val_metacells_x_chr16	xchrom_s1	model	pearson_median	0.362855916001066
+scores	val_metacells_x_chr16	xchrom_s1	model	auroc_mean	0.6217014102998007
+scores	val_metacells_x_chr16	xchrom_s1	model	auroc_median	0.6020213805345443
+scores	val_metacells_x_chr16	xchrom_s1	model	auprc_mean	0.13451358847726333
+scores	val_metacells_x_chr16	xchrom_s1	model	auprc_median	0.070277090624862
+scores	val_metacells_x_chr16	xchrom_s1	model	n_regions	3635
+scores	val_metacells_x_chr16	xchrom_s1	model	n_constant	0
 scores	val_metacells_x_chr16	noise_ceiling	ceiling	bce	0.2025910285243315
 scores	val_metacells_x_chr16	noise_ceiling	ceiling	pooled_auroc	0.9054085063992563
 scores	val_metacells_x_chr16	noise_ceiling	ceiling	pooled_auprc	0.5174637845487816
@@ -214,6 +233,17 @@ scores	val_metacells_x_train_chroms	main_reg	model	auprc_mean	0.1252578009876732
 scores	val_metacells_x_train_chroms	main_reg	model	auprc_median	0.0689427428124821
 scores	val_metacells_x_train_chroms	main_reg	model	n_regions	84402
 scores	val_metacells_x_train_chroms	main_reg	model	n_constant	71
+scores	val_metacells_x_train_chroms	xchrom_s1	model	bce	0.20821211464778183
+scores	val_metacells_x_train_chroms	xchrom_s1	model	pooled_auroc	0.8560477381223115
+scores	val_metacells_x_train_chroms	xchrom_s1	model	pooled_auprc	0.42271361033778515
+scores	val_metacells_x_train_chroms	xchrom_s1	model	pearson_mean	0.38744870959673433
+scores	val_metacells_x_train_chroms	xchrom_s1	model	pearson_median	0.42317783165621736
+scores	val_metacells_x_train_chroms	xchrom_s1	model	auroc_mean	0.6470718713994166
+scores	val_metacells_x_train_chroms	xchrom_s1	model	auroc_median	0.6364091031685357
+scores	val_metacells_x_train_chroms	xchrom_s1	model	auprc_mean	0.1220545804234643
+scores	val_metacells_x_train_chroms	xchrom_s1	model	auprc_median	0.06594313931241225
+scores	val_metacells_x_train_chroms	xchrom_s1	model	n_regions	84402
+scores	val_metacells_x_train_chroms	xchrom_s1	model	n_constant	71
 scores	val_metacells_x_train_chroms	noise_ceiling	ceiling	bce	0.17866406360687107
 scores	val_metacells_x_train_chroms	noise_ceiling	ceiling	pooled_auroc	0.9101350500129489
 scores	val_metacells_x_train_chroms	noise_ceiling	ceiling	pooled_auprc	0.4940132998884713

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "phase4"
-MODELS = ["main", "adaln", "xchrom", "xchrom_tf", "main_reg"]
+MODELS = ["main", "adaln", "xchrom", "xchrom_tf", "main_reg", "xchrom_s1"]
 CELLS = {"val_metacells_x_chr16": "chr16", "val_metacells_x_train_chroms": "train_chroms"}
 METRICS = ["bce", "pooled_auroc", "pooled_auprc", "pearson_mean", "pearson_median", "auroc_mean", "auroc_median",
            "auprc_mean", "auprc_median", "n_regions", "n_constant"]

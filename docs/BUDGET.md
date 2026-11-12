@@ -111,3 +111,13 @@ MEASURED from `results/phase4/fold1/fold1_main_reg.json` and the instance's star
 The 14 sessions ended in: one manual stop after a failed code copy (0.29 h, $0.09), two 4-hour run-limit stops, 11 spot preemptions, and the driver's power-off at the end. Nine preemptions came within 30 minutes of a start (1.44 h of uptime, $0.45). Uptime beyond the training-loop hours (1.62 h) is boots, data loading, final scoring, and work lost between checkpoints at each preemption. The disk cost covers the 25.0 hours from main_reg's first start to its final stop.
 
 Spend. INFERRED: the $4.73 of step 4.3, plus 13.62 VM hours at $0.310295 ($4.23), plus the boot disk from step 4.3's last stop to main_reg's final stop, 31.3 hours at $0.0137 ($0.43), is $9.39 at the end of main_reg. That is under the $19 spend guard and the owner's $20 midcourse cap.
+
+## Measured for XChrom seed 1
+
+MEASURED from `results/phase4/fold1/fold1_xchrom_s1.json`, code `dc6d46d`. The run shared one VM session with `adaln_reg`; its uptime runs from the instance start (05:11:43 UTC on 2026-11-12) to the driver's end-of-run line (06:45:52 UTC). Costs are INFERRED at the step 4.1 prices.
+
+| Model | Stopped by | Passes to best | Passes run | Training-loop hours | Hours per pass | VM uptime | Cost |
+|---|---|---|---|---|---|---|---|
+| XChrom, seed 1 (`xchrom --seed 1`) | patience | 40 | 50 | 1.54 | 0.031 (b) | 1.57 h, one session | $0.49 VM + $0.02 disk = $0.51 |
+
+(b) Training-loop hours over passes run, which includes checkpoint saves. Patience fired at pass 50, the same pass as the 50-pass backstop; the report names patience. No interruption. Spend at the end of the run, INFERRED as above: $9.90.

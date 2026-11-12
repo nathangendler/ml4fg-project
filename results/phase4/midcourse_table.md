@@ -2,7 +2,7 @@
 
 Built by `scripts/midcourse_table.py` from `results/`. Validation metacells only; no test cell or test chromosome is scored. Mean baselines are oracles on chr16 (they average chr16 values of training metacells) and competitors on the train chromosomes. Per-region metrics exclude regions constant across units. The noise ceiling is the split-half Pearson ceiling and the observed-fraction oracle for AUROC, auPR and BCE. Regions scored excludes the constant regions; their sum is the cell's region count. Each model's chr16 row is its best of N evaluations on that same cell (checkpoint selection), so it reads optimistic; its train-chromosome row scores the same checkpoint with no selection on that cell.
 
-On chr16, no model beats either oracle (per-region or within-type mean) on BCE or pooled AUROC, or the within-type mean on mean Pearson (the per-region mean has Pearson 0 by construction). Each model has one seed, so main against adaLN is not resolved here.
+On chr16, no model beats either oracle (per-region or within-type mean) on BCE or pooled AUROC, or the within-type mean on mean Pearson (the per-region mean has Pearson 0 by construction). XChrom has two seeds and every other model one, so main against adaLN is not resolved here.
 
 ## Training
 
@@ -13,6 +13,7 @@ On chr16, no model beats either oracle (per-region or within-type mean) on BCE o
 | XChrom | patience | 34 | 24 | 0.2759 / 0.2646 / 0.2852 | 1.00 |
 | XChrom with TF input | patience | 40 | 30 | 0.2675 / 0.2703 / 0.2790 | 1.20 |
 | main, regularized | budget | 22 | 14 | 0.2685 / 0.2630 / 0.2539 | 12.00 |
+| XChrom, seed 1 | patience | 50 | 40 | 0.2711 / 0.2637 / 0.2629 | 1.54 |
 
 The main model's budget stop was the owner's chosen end for its resumed run (`--max-hours 6.5`, `docs/DECISIONS.md`, 2026-11-10), after its tripwire tripped at evaluation 3.
 
@@ -27,6 +28,7 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | XChrom | model | 0.2503 | 0.8236 | 0.3974 | 0.3402 | 0.3740 | 0.6171 | 0.6006 | 0.1330 | 0.0689 | 3635 | 0 |
 | XChrom with TF input | model | 0.2504 | 0.8232 | 0.3988 | 0.3169 | 0.3590 | 0.6109 | 0.5991 | 0.1255 | 0.0612 | 3635 | 0 |
 | main, regularized | model | 0.2504 | 0.8253 | 0.4025 | 0.3557 | 0.3832 | 0.6272 | 0.6119 | 0.1368 | 0.0740 | 3635 | 0 |
+| XChrom, seed 1 | model | 0.2511 | 0.8222 | 0.3971 | 0.3376 | 0.3629 | 0.6217 | 0.6020 | 0.1345 | 0.0703 | 3635 | 0 |
 | noise ceiling | ceiling | 0.2026 | 0.9054 | 0.5175 | 0.5386 | 0.6172 | 0.8138 | 0.8442 | 0.1959 | 0.1328 | 3635 |  |
 
 ## Validation metacells x the train-chromosome regions
@@ -41,4 +43,5 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | XChrom | model | 0.2128 | 0.8457 | 0.4076 | 0.3804 | 0.4253 | 0.6389 | 0.6305 | 0.1198 | 0.0640 | 84402 | 71 |
 | XChrom with TF input | model | 0.2115 | 0.8493 | 0.4128 | 0.3576 | 0.4155 | 0.6315 | 0.6321 | 0.1123 | 0.0552 | 84402 | 71 |
 | main, regularized | model | 0.2061 | 0.8613 | 0.4281 | 0.4178 | 0.4649 | 0.6552 | 0.6525 | 0.1253 | 0.0689 | 84402 | 71 |
+| XChrom, seed 1 | model | 0.2082 | 0.8560 | 0.4227 | 0.3874 | 0.4232 | 0.6471 | 0.6364 | 0.1221 | 0.0659 | 84402 | 71 |
 | noise ceiling | ceiling | 0.1787 | 0.9101 | 0.4940 | 0.5521 | 0.6331 | 0.8279 | 0.8598 | 0.1794 | 0.1221 | 84402 |  |
