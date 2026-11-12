@@ -14,6 +14,7 @@ On chr16, no model beats either oracle (per-region or within-type mean) on BCE o
 | XChrom with TF input | patience | 40 | 30 | 0.2675 / 0.2703 / 0.2790 | 1.20 |
 | main, regularized | budget | 22 | 14 | 0.2685 / 0.2630 / 0.2539 | 12.00 |
 | XChrom, seed 1 | patience | 50 | 40 | 0.2711 / 0.2637 / 0.2629 | 1.54 |
+| adaLN, regularized | patience | 20 | 10 | 0.2646 / 0.2595 / 0.2540 | 6.68 |
 
 The main model's budget stop was the owner's chosen end for its resumed run (`--max-hours 6.5`, `docs/DECISIONS.md`, 2026-11-10), after its tripwire tripped at evaluation 3.
 
@@ -29,6 +30,7 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | XChrom with TF input | model | 0.2504 | 0.8232 | 0.3988 | 0.3169 | 0.3590 | 0.6109 | 0.5991 | 0.1255 | 0.0612 | 3635 | 0 |
 | main, regularized | model | 0.2504 | 0.8253 | 0.4025 | 0.3557 | 0.3832 | 0.6272 | 0.6119 | 0.1368 | 0.0740 | 3635 | 0 |
 | XChrom, seed 1 | model | 0.2511 | 0.8222 | 0.3971 | 0.3376 | 0.3629 | 0.6217 | 0.6020 | 0.1345 | 0.0703 | 3635 | 0 |
+| adaLN, regularized | model | 0.2523 | 0.8230 | 0.3966 | 0.3639 | 0.4054 | 0.6297 | 0.6162 | 0.1376 | 0.0740 | 3635 | 0 |
 | noise ceiling | ceiling | 0.2026 | 0.9054 | 0.5175 | 0.5386 | 0.6172 | 0.8138 | 0.8442 | 0.1959 | 0.1328 | 3635 |  |
 
 ## Validation metacells x the train-chromosome regions
@@ -44,4 +46,5 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | XChrom with TF input | model | 0.2115 | 0.8493 | 0.4128 | 0.3576 | 0.4155 | 0.6315 | 0.6321 | 0.1123 | 0.0552 | 84402 | 71 |
 | main, regularized | model | 0.2061 | 0.8613 | 0.4281 | 0.4178 | 0.4649 | 0.6552 | 0.6525 | 0.1253 | 0.0689 | 84402 | 71 |
 | XChrom, seed 1 | model | 0.2082 | 0.8560 | 0.4227 | 0.3874 | 0.4232 | 0.6471 | 0.6364 | 0.1221 | 0.0659 | 84402 | 71 |
+| adaLN, regularized | model | 0.2078 | 0.8573 | 0.4255 | 0.4125 | 0.4641 | 0.6526 | 0.6478 | 0.1254 | 0.0685 | 84402 | 71 |
 | noise ceiling | ceiling | 0.1787 | 0.9101 | 0.4940 | 0.5521 | 0.6331 | 0.8279 | 0.8598 | 0.1794 | 0.1221 | 84402 |  |

@@ -121,3 +121,17 @@ MEASURED from `results/phase4/fold1/fold1_xchrom_s1.json`, code `dc6d46d`. The r
 | XChrom, seed 1 (`xchrom --seed 1`) | patience | 40 | 50 | 1.54 | 0.031 (b) | 1.57 h, one session | $0.49 VM + $0.02 disk = $0.51 |
 
 (b) Training-loop hours over passes run, which includes checkpoint saves. Patience fired at pass 50, the same pass as the 50-pass backstop; the report names patience. No interruption. Spend at the end of the run, INFERRED as above: $9.95.
+
+## Measured for adaln_reg
+
+MEASURED from `results/phase4/fold1/fold1_adaln_reg.json` and the instance's start and stop times, code `dc6d46d`. Its uptime starts at the driver's start line (06:45:52 UTC on 2026-11-12), when XChrom seed 1 ended in the same session. Costs are INFERRED at the step 4.1 prices.
+
+| Model | Stopped by | Passes to best | Passes run | Training-loop hours | Hours per pass | VM uptime | Cost |
+|---|---|---|---|---|---|---|---|
+| adaln_reg | patience | 10 | 20 | 6.68 | 0.331 (c) | 6.94 h over 4 sessions | $2.15 VM + $0.18 disk = $2.33 |
+
+(c) The training and evaluation seconds of the 20 evaluated passes, 6.61 h over 20. The other 0.07 h of the 6.68 went to checkpoint saves.
+
+The 4 sessions ended in: a 4-hour run-limit stop, a spot preemption 3 minutes after a start (0.05 h), a spot preemption after 3.0 h at 12:38 UTC, and the driver's power-off at the end. gcloud auth expired at about 10:48 UTC and was renewed at about 18:30 UTC. The 12:38 preemption fell in that gap, so the VM stayed stopped until 18:28 UTC. Uptime beyond the training-loop hours (0.26 h) is boots, data loading, final scoring and work lost between checkpoints. The disk cost covers the 13.13 hours from the end of XChrom seed 1 to adaln_reg's final stop.
+
+Spend. INFERRED: $4.73 for step 4.3, plus 22.33 VM hours since at $0.310295 ($6.93), plus the boot disk from step 4.3's last stop to adaln_reg's final stop, 46.0 hours at $0.0137 ($0.63). That is $12.29 at the end of adaln_reg, under the $19 spend guard and the owner's $20 midcourse cap. The VM is stopped.

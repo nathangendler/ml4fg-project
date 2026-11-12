@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {"main": "main (cross-attention)", "adaln": "adaLN", "xchrom": "XChrom", "xchrom_tf": "XChrom with TF input",
-          "main_reg": "main, regularized", "xchrom_s1": "XChrom, seed 1"}
+          "main_reg": "main, regularized", "xchrom_s1": "XChrom, seed 1",
+          "adaln_reg": "adaLN, regularized"}
 BASELINES = {"region_mean": "per-region mean", "type_mean": "within-type mean", "rna_knn": "RNA nearest neighbours"}
 CELLS = {"val_metacells_x_chr16": "chr16", "val_metacells_x_train_chroms": "train_chroms"}
 CELL_LABELS = {"val_metacells_x_chr16": "chr16", "val_metacells_x_train_chroms": "the train-chromosome regions"}
