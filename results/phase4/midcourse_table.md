@@ -12,6 +12,7 @@ On chr16, no model beats either oracle (per-region or within-type mean) on BCE o
 | adaLN | patience | 13 | 3 | 0.2659 / 0.2621 / 0.2598 | 4.46 |
 | XChrom | patience | 34 | 24 | 0.2759 / 0.2646 / 0.2852 | 1.00 |
 | XChrom with TF input | patience | 40 | 30 | 0.2675 / 0.2703 / 0.2790 | 1.20 |
+| main, regularized | budget | 22 | 14 | 0.2685 / 0.2630 / 0.2539 | 12.00 |
 
 The main model's budget stop was the owner's chosen end for its resumed run (`--max-hours 6.5`, `docs/DECISIONS.md`, 2026-11-10), after its tripwire tripped at evaluation 3.
 
@@ -25,6 +26,7 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | adaLN | model | 0.2598 | 0.8013 | 0.3729 | 0.2816 | 0.3256 | 0.5982 | 0.5813 | 0.1294 | 0.0650 | 3635 | 0 |
 | XChrom | model | 0.2503 | 0.8236 | 0.3974 | 0.3402 | 0.3740 | 0.6171 | 0.6006 | 0.1330 | 0.0689 | 3635 | 0 |
 | XChrom with TF input | model | 0.2504 | 0.8232 | 0.3988 | 0.3169 | 0.3590 | 0.6109 | 0.5991 | 0.1255 | 0.0612 | 3635 | 0 |
+| main, regularized | model | 0.2504 | 0.8253 | 0.4025 | 0.3557 | 0.3832 | 0.6272 | 0.6119 | 0.1368 | 0.0740 | 3635 | 0 |
 | noise ceiling | ceiling | 0.2026 | 0.9054 | 0.5175 | 0.5386 | 0.6172 | 0.8138 | 0.8442 | 0.1959 | 0.1328 | 3635 |  |
 
 ## Validation metacells x the train-chromosome regions
@@ -38,4 +40,5 @@ The main model's budget stop was the owner's chosen end for its resumed run (`--
 | adaLN | model | 0.2213 | 0.8224 | 0.3861 | 0.3178 | 0.3768 | 0.6164 | 0.6082 | 0.1162 | 0.0595 | 84402 | 71 |
 | XChrom | model | 0.2128 | 0.8457 | 0.4076 | 0.3804 | 0.4253 | 0.6389 | 0.6305 | 0.1198 | 0.0640 | 84402 | 71 |
 | XChrom with TF input | model | 0.2115 | 0.8493 | 0.4128 | 0.3576 | 0.4155 | 0.6315 | 0.6321 | 0.1123 | 0.0552 | 84402 | 71 |
+| main, regularized | model | 0.2061 | 0.8613 | 0.4281 | 0.4178 | 0.4649 | 0.6552 | 0.6525 | 0.1253 | 0.0689 | 84402 | 71 |
 | noise ceiling | ceiling | 0.1787 | 0.9101 | 0.4940 | 0.5521 | 0.6331 | 0.8279 | 0.8598 | 0.1794 | 0.1221 | 84402 |  |

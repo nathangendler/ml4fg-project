@@ -97,3 +97,17 @@ MEASURED from the step 4.3 reports in `results/phase4/fold1/` (`training_loop_ho
 The main model's tripwire tripped at its third evaluation, and the owner chose to resume it without the tripwire for about 5 more hours (DECISIONS lines of 2026-11-10). Hours per pass: (a) the training and evaluation seconds of the 12 evaluated passes in the history, 6.115 h over 12, which leaves out checkpoint saves; the remaining 0.385 h of the 6.50 went to checkpoint saves and to part of a 13th pass that was never evaluated. (b) Training-loop hours over passes run, which includes checkpoint saves.
 
 Spend. INFERRED from VM uptime and the step 4.1 prices: 13.98 hours of VM uptime over 7 sessions (two preemptions, two 4-hour run-limit stops, and three power-offs at the end of a driver) at $0.310295 per hour is $4.34. The boot disk from the first start of step 4.3 to the final stop, 16.9 hours at $0.0137 per hour, is $0.23. With the $0.16 spent before step 4.3, the total is $4.73, under the $10 midcourse cap. Uptime beyond the training-loop hours (0.82 h) is data loading, scoring, boots, idle time before and after the drivers, and work lost when the VM stopped between checkpoints.
+
+## Measured for main_reg
+
+MEASURED from `results/phase4/fold1/fold1_main_reg.json` and the instance's start and stop times (`gcloud compute instances describe` and `operations list`), code `55f2991`. Costs are INFERRED at the step 4.1 prices.
+
+| Model | Stopped by | Passes to best | Passes run | Training-loop hours | Hours per pass | VM uptime | Cost |
+|---|---|---|---|---|---|---|---|
+| main_reg | budget (`--max-hours 12`) | 14 | 22 evaluated | 12.00 | 0.538 (a) | 13.62 h over 14 sessions | $4.23 VM + $0.34 disk = $4.57 |
+
+(a) The training and evaluation seconds of the 22 evaluated passes, 11.83 h over 22. The other 0.17 h of the 12.00 went to checkpoint saves and the start of a 23rd pass. Patience could not have stopped the run first: its last new best was pass 14, so patience 10 needed pass 24.
+
+The 14 sessions ended in: one manual stop after a failed code copy (0.29 h, $0.09), two 4-hour run-limit stops, 11 spot preemptions, and the driver's power-off at the end. Nine preemptions came within 30 minutes of a start (1.44 h of uptime, $0.45). Uptime beyond the training-loop hours (1.62 h) is boots, data loading, final scoring, and work lost between checkpoints at each preemption. The disk cost covers the 25.0 hours from main_reg's first start to its final stop.
+
+Spend. INFERRED: the $4.73 of step 4.3, plus 13.62 VM hours at $0.310295 ($4.23), plus the boot disk from step 4.3's last stop to main_reg's final stop, 31.3 hours at $0.0137 ($0.43), is $9.39 at the end of main_reg. That is under the $19 spend guard and the owner's $20 midcourse cap.
