@@ -101,7 +101,7 @@ By construction the per-region mean has per-region Pearson 0 and AUROC 0.5. The 
 
 **Earlier gates.** XChrom underfit on 16,384 and 4,096 regions; on 512 regions for 600 epochs, both versions passed on those regions at the last epoch but failed at their best-chr16 checkpoints [results/phase2/xchrom_fold1_val.json]. The main model trained on chr21 alone beat the per-region mean on chr21 validation cells (BCE 0.1884 against 0.1998) while its chr16 BCE rose at every evaluation, from 0.277 to 0.299 [results/phase3/small_run_fold1.json]. It failed its gate at the best-chr16 checkpoint; by owner decision the gate was judged on the last step [results/phase3/small_run_fold1.json, DECISIONS].
 
-**Spot VM.** 11 spot preemptions (9 within 30 minutes of a start, about $0.45, INFERRED) and two 4-hour run limits spread `main_reg` over 15 VM sessions; an expired gcloud login kept it down from 11:31 to 19:01 UTC on 2026-11-11 [docs/BUDGET.md, DECISIONS].
+**Spot VM.** `main_reg`'s 15 VM sessions ended in a manual stop at the first launch, 11 spot preemptions (9 within 30 minutes of a start, about $0.45, INFERRED), two 4-hour run limits and the final power-off; an expired gcloud login kept it down from 11:31 to 19:01 UTC on 2026-11-11 [docs/BUDGET.md, DECISIONS].
 
 ## 7. Next steps (options for the owner)
 
