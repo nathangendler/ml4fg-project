@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "experiment_id": "pbmc-final",
+  "data": {
+    "1": {
+      "files": {
+        "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+        "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c",
+        "data/processed/pbmc/atac.h5ad": "c526550c01b4aeae69f89b273709700a308af74a79c1f8c23a28905c367d5f5f",
+        "data/processed/pbmc/folds/fold1/fold.json": "14f72b0de55404e380a7090734e6355765f57b1f97c2394a4430895e6f9449fe",
+        "data/processed/pbmc/folds/fold1/cells.tsv.gz": "b174b0846c063ca133a6657cf49abe456dd852f035f74d1ca1d6c635df1057b5",
+        "data/processed/pbmc/folds/fold1/metacells.h5ad": "4871fdb09f2be06a7dfece7e839afa0cee234e01910a20e6b7238450947c767a"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a",
+        "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+        "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+        "n_tfs": 406,
+        "n_train_units": 260,
+        "n_train_regions": 84473
+      },
+      "provenance": {
+        "source": "gs://ml4fg-scatac-runs/data/processed/pbmc/; restored original artifacts, never regenerated",
+        "training_code_revision": "Per-run historical commits and evidence are recorded below and in results/final/recovery.json",
+        "compatible_source_revision": "62f7326",
+        "limitation": "Legacy files lack embedded data hashes. Original GCS object checksums, byte-identical historical reports, matching validation histories, strict model loading and validation replay verify reuse."
+      }
+    }
+  },
+  "runs": [
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0,
+      "report_path": "results/phase4/fold1/fold1_main_reg.json",
+      "report_sha256": "87eab023da1d3050b922c482e955f20022ce74ff1d96bcfb9f836a427b9a52a5",
+      "checkpoint_path": "data/processed/phase4/fold1_main_reg/ckpt-000066.pt",
+      "checkpoint_sha256": "77e8bede3a430fffd4e5cfe41d4c0414c885009601c034c70a0bde1c77e1812e",
+      "source_uri": "gs://ml4fg-scatac-runs/fold1/fold1_main_reg/ckpt-000066.pt#1794459949916715",
+      "training_code_revision": "55f2991ebcb12a5f72e071b5eff4053665b8812a",
+      "training_code_evidence": "docs/DECISIONS.md:117; recovered driver.log",
+      "historical_source_sha256": {
+        "env/ml4fg-vm-requirements.txt": "990a22f0740bd56775c457f6f26b733f8fad09acd014ddf3779fd0543d5b8078",
+        "scripts/fold1_runs.py": "30f6eaded3eb73454d32a1a45f08863d38d0c3a378139dcc02b7fcfc4f7b7d88",
+        "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+        "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+        "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+        "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+        "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+        "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+        "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+        "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+        "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+        "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+        "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+        "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+        "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+        "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+        "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+      }
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0,
+      "report_path": "results/phase4/fold1/fold1_adaln_reg.json",
+      "report_sha256": "293d5ab82a9c641963c9470af8858496c383205ed1f7ec055c1dbcccefabd457",
+      "checkpoint_path": "data/processed/phase4/fold1_adaln_reg/ckpt-000039.pt",
+      "checkpoint_sha256": "c2b5bc340b296bf023bb58fec3a4d1c2b1b41ab795c3fe721d0285695fb1c864",
+      "source_uri": "gs://ml4fg-scatac-runs/fold1/fold1_adaln_reg/ckpt-000039.pt#1794512962437822",
+      "training_code_revision": "dc6d46dc80af8dbc5ab92daed6166894df47eab4",
+      "training_code_evidence": "docs/DECISIONS.md:117 (not independently in retrieved log)",
+      "historical_source_sha256": {
+        "env/ml4fg-vm-requirements.txt": "990a22f0740bd56775c457f6f26b733f8fad09acd014ddf3779fd0543d5b8078",
+        "scripts/fold1_runs.py": "a09b50301d82d6837be83dcdaa6e9db03da4fccdc70da2c3c67bbd52411075e8",
+        "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+        "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+        "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+        "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+        "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+        "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+        "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+        "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+        "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+        "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+        "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+        "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+        "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+        "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+        "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+      }
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "report_path": "results/phase4/fold1/fold1_xchrom_tf.json",
+      "report_sha256": "7b0ce3fe182f9af3b2c0ad3db8be9589093ab2b5b7c447e584647c0813260b70",
+      "checkpoint_path": "data/processed/phase4/fold1_xchrom_tf/ckpt-000039.pt",
+      "checkpoint_sha256": "1adc44dd89a56143f5a4e12d032f42a7f73e626964adb612aa03ea663f599867",
+      "source_uri": "gs://ml4fg-scatac-runs/fold1/fold1_xchrom_tf/ckpt-000039.pt#1794347349445496",
+      "training_code_revision": "095d50b6aec7f4fa8af216cbd1b976ad4ddca009",
+      "training_code_evidence": "docs/DECISIONS.md:105; recovered driver.log",
+      "historical_source_sha256": {
+        "env/ml4fg-vm-requirements.txt": "990a22f0740bd56775c457f6f26b733f8fad09acd014ddf3779fd0543d5b8078",
+        "scripts/fold1_runs.py": "95ac5e8f2afe377ce2c33f7f326119246237532c5f0e5f318c6f9e959b2bb9c6",
+        "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+        "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+        "src/ml4fg/checkpoint.py": "e3821c0ae083de36a51dffcc990acda968a40d57fce9d192fdfccc452651186a",
+        "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+        "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+        "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+        "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+        "src/ml4fg/model.py": "c75583dbc56fd24c82fc07f5df5c81f3e042a4cdd0e0cbab7a6b698112d2765a",
+        "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+        "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+        "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+        "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+        "src/ml4fg/train.py": "221e65e9854370482d3f90531d3f41bd2245ef7f11b3fd41ea4984426ae79a57",
+        "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+        "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+      }
+    }
+  ]
+}

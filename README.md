@@ -25,6 +25,40 @@ The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead.
 
 The XChrom parity check (step 2.4) also needs the original TensorFlow code's env, `conda env create -f env/xchrom-tf.yml` (named `xchrom-tf`); `python -I scripts/xchrom_parity.py` runs it through `conda run`.
 
+## Final PBMC evaluation
+
+The completed fold-1 / seed-0 snapshot, numerical results, coverage limits and cost are in [the final test summary](results/final/SUMMARY.md). It evaluates all three recovered models; the remaining folds, seeds and uncertainty analysis are still pending.
+
+The report figure is available as [PNG](figures/final/pbmc_fold1_test.png) and [SVG](figures/final/pbmc_fold1_test.svg). Regenerate it directly from the frozen JSON with `.venv/bin/python scripts/plot_final_evaluation.py`.
+
+`scripts/final_evaluate.py` evaluates frozen validation-selected checkpoints on test metacells and training chromosomes or chr8/chr9. It never trains. The original validation scripts and midpoint results remain unchanged. `results/final/protocol.json` declares the selected runs and the full 27-run reference; a reduced snapshot is descriptive only.
+
+Use Python >=3.12 with the scientific dependencies and `pip install --no-deps -e .`. The verified CPU scoring environment is pinned in `env/final-eval-cpu-requirements.txt`; `results/final/local_runtime.json` records the runtime. Restore the original processed PBMC artifacts and full training checkpoints first. `results/phase7/pbmc-final/run_manifest.json` records their expected SHA-256 hashes, ordered-data identity, source locations and matching historical reports. Preflight reports missing files or mismatches with exit code 2 and never computes test scores.
+
+```bash
+.venv/bin/python -I scripts/final_evaluate.py --protocol results/final/protocol.json --runs results/phase7/pbmc-final/run_manifest.json --preflight
+.venv/bin/python -I scripts/final_evaluate.py --protocol results/final/protocol.json --runs results/phase7/pbmc-final/run_manifest.json --freeze-selection --snapshot evaluation-2026-11-29
+.venv/bin/python -I scripts/final_evaluate.py --selection results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json --fold 1 --device cpu
+```
+
+Selection copies checkpoints into the snapshot before rotation can remove them, binds the exact source and data hashes, and loads `best_state` strictly. Conflicting frozen outputs fail rather than overwrite. `--allow-incomplete` explicitly permits missing selected runs but cannot permit corrupt inputs or an empty selection. Additional planned runs need a new snapshot ID.
+
+Each fold saves ignored float32 logits in `preds/`, tracked metadata with identity/hash checks, `evaluation.json`, and long-form `scores.tsv`. Use the same evaluation command with `--from-predictions` to regenerate scores without checkpoints or GPU inference. Inputs still require their recorded hashes. Results include combined, seen-type and held-out strata, training-defined variable regions, cross-fitted lineage contrasts and member-cell ceilings. RNA-neighbour k is chosen on validation only; mean baselines on unseen chromosomes are labelled oracles. The separate replication plan owns confidence intervals and any model-superiority claim.
+
+To regenerate the completed snapshot locally (no Modal spending), keep the ignored data and prediction files and use the source commit containing its frozen fingerprints:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I scripts/final_evaluate.py --selection results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json --fold 1 --from-predictions
+```
+
+`scripts/final_modal_infer.py` is the optional bounded GPU adapter: one frozen run per invocation, historical validation replay before test access, a 900-second T4 timeout, and no automatic retry. It requires a temporary `ml4fg-final-evaluation` volume containing the manifest's required data, frozen checkpoint, protocol and selection paths, then writes predictions back to that volume for download. Check the cumulative `results/phase7/modal_usage.json` budget before dispatching. The completed snapshot's temporary volume has been deleted after all outputs were verified locally.
+
+The focused regression suite is:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_final_eval.py tests/test_final_artifacts.py tests/test_final_inference.py tests/test_final_modal_infer.py tests/test_baselines.py tests/test_metrics.py tests/test_midcourse_table.py
+```
+
 ## Tests
 
 ```

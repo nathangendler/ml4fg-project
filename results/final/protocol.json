@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "experiment_id": "pbmc-final",
+  "status": "frozen",
+  "frozen_at": "2026-11-29T22:23:25.349483+00:00",
+  "scope": "Descriptive evaluation of the three existing fold-1 seed-0 checkpoints; no new training in this snapshot.",
+  "checkpoint_selection": "minimum validation-metacells x chr16 BCE",
+  "selected_for_budget": [
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0
+    }
+  ],
+  "reference_matrix": [
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 1
+    },
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 2
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 1
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 2
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 1
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 2
+    },
+    {
+      "fold": 2,
+      "model": "main_reg",
+      "seed": 0
+    },
+    {
+      "fold": 2,
+      "model": "main_reg",
+      "seed": 1
+    },
+    {
+      "fold": 2,
+      "model": "main_reg",
+      "seed": 2
+    },
+    {
+      "fold": 2,
+      "model": "adaln_reg",
+      "seed": 0
+    },
+    {
+      "fold": 2,
+      "model": "adaln_reg",
+      "seed": 1
+    },
+    {
+      "fold": 2,
+      "model": "adaln_reg",
+      "seed": 2
+    },
+    {
+      "fold": 2,
+      "model": "xchrom_tf",
+      "seed": 0
+    },
+    {
+      "fold": 2,
+      "model": "xchrom_tf",
+      "seed": 1
+    },
+    {
+      "fold": 2,
+      "model": "xchrom_tf",
+      "seed": 2
+    },
+    {
+      "fold": 3,
+      "model": "main_reg",
+      "seed": 0
+    },
+    {
+      "fold": 3,
+      "model": "main_reg",
+      "seed": 1
+    },
+    {
+      "fold": 3,
+      "model": "main_reg",
+      "seed": 2
+    },
+    {
+      "fold": 3,
+      "model": "adaln_reg",
+      "seed": 0
+    },
+    {
+      "fold": 3,
+      "model": "adaln_reg",
+      "seed": 1
+    },
+    {
+      "fold": 3,
+      "model": "adaln_reg",
+      "seed": 2
+    },
+    {
+      "fold": 3,
+      "model": "xchrom_tf",
+      "seed": 0
+    },
+    {
+      "fold": 3,
+      "model": "xchrom_tf",
+      "seed": 1
+    },
+    {
+      "fold": 3,
+      "model": "xchrom_tf",
+      "seed": 2
+    }
+  ],
+  "lineages": {
+    "1": "B cells",
+    "2": "Monocytes",
+    "3": "ILC"
+  },
+  "region_splits": {
+    "test": [
+      "chr8",
+      "chr9"
+    ],
+    "validation": [
+      "chr16"
+    ],
+    "training": "all other included autosomes"
+  },
+  "test_units": "test-split metacells, reported combined and as seen/heldout strata",
+  "primary_endpoint": {
+    "metric": "cross-fitted lineage-contrast Pearson on chr8/chr9",
+    "n_select": 2000,
+    "assignment_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "seed_averaging": "mean sigmoid probabilities over matched seeds",
+    "comparisons": [
+      [
+        "main_reg",
+        "xchrom_tf"
+      ],
+      [
+        "main_reg",
+        "adaln_reg"
+      ]
+    ],
+    "bootstrap": "Plan 002; not computed by this evaluator",
+    "overall_claim": "requires paired bootstrap win in at least 2 of 3 folds; unavailable in this snapshot"
+  },
+  "secondary_metrics": [
+    "per-region mean/median Pearson",
+    "per-region mean/median AUROC",
+    "per-region mean/median auPR",
+    "pooled AUROC/auPR and BCE"
+  ],
+  "variable_regions": "top 10% by variance of training-cell-type mean accessibility; chr8/chr9 subset is descriptive and target-informed",
+  "baselines": {
+    "region_mean": "training metacells only; oracle on chr8/chr9",
+    "type_mean": "supported seen types only; oracle on chr8/chr9",
+    "rna_knn": "k selected by validation-metacells x training-chromosome Pearson, then fixed; no test-chromosome result"
+  },
+  "noise_ceilings": "existing member-cell split-half definitions and seeds in ml4fg.metrics; BatchNorm buffers frozen",
+  "inference": "strict best_state loading; float32 without autocast; log1p(CP10k) TF input; no test-time calibration",
+  "legacy_runs": {
+    "main_reg": "budget-stopped at 12 hours; evaluate fixed best validation checkpoint as censored/descriptive",
+    "adaln_reg": "patience stopped",
+    "xchrom_tf": "patience stopped",
+    "no_test_based_continuation_or_selection": true
+  },
+  "modal_budget_usd": 30,
+  "this_evaluation_reservation_usd": 2,
+  "other_work_budget_remaining_at_least_usd": 28,
+  "coverage_limitations": [
+    "folds 2 and 3 not trained",
+    "seeds 1 and 2 unavailable for primary models",
+    "no confidence intervals or model-superiority claim"
+  ],
+  "deferred_to_other_plans": [
+    "replication and bootstrap",
+    "TF intervention/motif interpretation",
+    "bone marrow/scBasset scope reconciliation"
+  ],
+  "registered_source": "docs/PLAN.md and docs/DECISIONS.md; plans/001-final-test-evaluation.md",
+  "test_results_seen_before_freeze": false
+}
