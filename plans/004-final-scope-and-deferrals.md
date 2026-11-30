@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** TODO; the recommendation below is not a claim that a prior owner/instructor approved these final deferrals.
+- **Status:** IN PROGRESS — final scope adopted and documented; refresh the evidence inventory after Plans 002/003 finish. Scope adoption does not imply instructor approval or completed experiments.
 - **Priority / effort / risk:** P1 / S (roughly half a day for scope/protocol/inventory; optional extensions are much larger) / LOW for documentation.
 - **Category:** direction / documentation.
 - **Active constraint:** the user specified **$30 on Modal** on 2026-11-29; treat this as one cumulative project usage cap, not $30 per month or extra funding alongside GCP.
@@ -12,11 +12,11 @@
 
 ## Why this matters
 
-The original proposal includes bone marrow and a standalone scBasset benchmark, but the implemented experiments cover PBMC only. Starting both extensions before the core evaluation is complete risks missing a defensible report. Recommend a focused PBMC submission, documenting the omitted commitments and the limits they impose, while keeping optional extensions behind concrete readiness gates.
+The original proposal includes bone marrow and a standalone scBasset benchmark, but the implemented experiments cover PBMC only. The adopted submission scope prioritizes the matched PBMC comparison and controlled interpretation under the user's $30 cumulative Modal limit. Bone marrow and standalone scBasset are explicitly deferred, with the unmet commitments and their limits preserved in [FINAL_SCOPE.md](../docs/FINAL_SCOPE.md).
 
 ## Current state and evidence
 
-- `README.md:3` describes comparisons "on PBMC 10k multiome and bone marrow (GSE194122)"; the latter has no pipeline/result in this checkout. The original proposal's data/evaluation sections commit to bone marrow and scBasset on held-out chromosomes. `docs/midcourse_report.tex` already states bone marrow has no recorded results.
+- The original proposal and historical overview describe PBMC plus bone marrow (GSE194122), and the proposal includes scBasset on held-out chromosomes. Bone marrow has no implemented dataset-specific pipeline/result in this checkout. `docs/midcourse_report.tex` already states that it has no recorded results; preserve this history while updating the current overview.
 - `data_manifest.tsv` lists PBMC, reference and XChrom inputs, not GSE194122. `src/ml4fg/paths.py:5` fixes the processed root to PBMC:
 
   ```python
@@ -27,31 +27,35 @@ The original proposal includes bone marrow and a standalone scBasset benchmark, 
 - The reused scBasset stem in `src/ml4fg/model.py` and XChrom's `_scbasset_utils.py` are not a trained standalone scBasset baseline. The scBasset cut in `docs/DECISIONS.md` was explicitly for the midcourse, not the final.
 - `README.md:50` records logit parity within 1.5e-5 and an outstanding published-AUROC reproduction check. These are separate claims; do not describe the second as passed.
 - `results/phase4/fold1/` contains fold-1 validation reports. `results/phase1/folds.json` contains 260/191/265 training metacells. `docs/BUDGET.md` records 12.0000/6.6812/1.2036 training hours for main_reg/adaln_reg/xchrom_tf, with main_reg budget stopped. Historical repository decisions set $200 on GCP and retained an $80 review threshold; the user's new **$30 Modal budget supersedes those for this work**. Keep those old decisions as history, not active constraints or available funds.
-- Local data/checkpoints are absent. `docs/DECISIONS.md` records using Mac-produced preprocessing because platform-dependent numerical libraries can change clusters/metacells. Recover those artifacts and hashes; do not silently rebuild a different dataset on Linux for old checkpoints.
-- The Google assignment document could not be read in the preceding review because it required sign-in. Course-format details recorded in `docs/PLAN.md:116` are a secondary record, not a newly verified rubric. The user supplied December 2 for feedback and December 11 at 11:59 pm as the deadline.
+- All three original processed PBMC folds and the three selected fold-1 checkpoints are restored from GCS and verified. The frozen fold-1 evaluation and paired bootstrap replay are complete. Preserve the Mac-produced preprocessing identity rather than silently rebuilding different metacells on Linux.
+- At 05:43 UTC on 2026-11-30, the fixed nine-run seed-0 tier was still running: one of 24 chunks complete, `replication-f2-adaln_reg-s0-c01` active, and finalization waiting. The 18 seed-1/seed-2 entries remain deferred. The ledger's $20.14798637 accounted/reserved plus $5 protected inference/interpretation and $3 contingency totals $28.14798637; see [the budget amendment](../docs/BUDGET.md).
+- Controlled interpretation is implemented and its 4-validation-metacell × 32-chr16-region sanity analysis is recorded at `results/interpretability/validation-sanity-v4-2026-11-30/summary.json`. Versions 3 and 4 reuse the identical version-2 arrays with explicit reporting-only provenance after ordering/caption fixes; no checkpoint inference or scientific settings were repeated. All 91 focused tests and both planted-motif cases passed, and eight saved artifacts regenerated byte for byte; final test interpretation still awaits the new three-fold selection. The initial sanity specification was superseded before scanning/inference, so no model outcomes informed that earlier scope-guard review fix.
+- The Google assignment document returned HTTP 410/deleted on 2026-11-30. The repository's report checklist is provisional; an optional replacement-rubric clarification does not block other work. The user's excerpt establishes a PDF upload, December 2 feedback opportunity and December 11 at 11:59 pm deadline; it does not establish all formatting/video requirements.
 
-## Recommended scope
+## Adopted scope
 
-| Item | Recommendation for the final report | Consequence for claims |
+| Item | Final-report disposition | Consequence for claims |
 |---|---|---|
-| PBMC core | Recover fold-1 models first; target one matched seed across three lineage folds if the Modal pilot fits $30; further matched seeds are stretch work; test scoring and paired uncertainty remain core | Supports only the measured chromosome/lineage generalization within this PBMC dataset |
-| Regularized primary models | Prospectively amend original main/adaLN naming to main_reg/adaln_reg because of validation findings, before test scoring | Transparent validation-informed amendment, not a claim that the original proposal preselected these exact variants |
-| RNA-input XChrom | Contextual baseline, seed 0 on each fold where completed; existing extra seed shown separately | Its seed spread is not uncertainty for the primary trio |
-| Bone marrow | Explicitly defer from submission unless a separate bounded extension meets all gates below | No external-dataset, donor, or developmental-lineage transfer claim |
-| Standalone scBasset | Explicitly defer unless the narrower known-cell/new-region extension meets its gates | No claim of superiority to scBasset; stem reuse does not count as benchmarking it |
-| Different metacell seed | Optional robustness extension, excluded from primary endpoint | Training-seed replication does not measure sensitivity to metacell construction |
-| Single-cell training / chromVAR oracle | Retain stretch/deferred status | Metacell predictions scored on member-cell labels are not independently predicted single-cell profiles; target-derived chromVAR remains a discussion caveat |
-| Interpretation | Focused eligible TF/group perturbations with controls, plus motif association | Model sensitivity and association, not causal regulation or physical binding |
+| PBMC core | Nine seed-0 runs across three lineage folds: reuse three fold-1 models and train six bounded fold-2/3 models; the other 18 reference runs are deferred | Supports only the measured chromosome/lineage generalization within this PBMC dataset; no training-seed robustness or full-reference claim |
+| Regularized primary models | `main_reg`, `adaln_reg`, `xchrom_tf`, frozen in prospective protocols before their corresponding test access | Transparent validation-informed amendment, not a claim that the original proposal preselected these exact variants |
+| RNA-input XChrom | Historical validation context; existing extra RNA-input seed shown separately | Its seed spread is not uncertainty for the primary trio |
+| Bone marrow | Deferred from final submission; any future reopening needs a new scope amendment | No external-dataset, donor, or developmental-lineage transfer claim |
+| Standalone scBasset | Deferred from final submission; the known-cell/new-region extension remains future work | No claim of superiority to scBasset; stem reuse does not count as benchmarking it |
+| Different metacell seed | Deferred robustness extension, excluded from primary endpoint | Training-seed replication does not measure sensitivity to metacell construction |
+| Single-cell training / chromVAR oracle | Deferred; retain discussion limitations | Metacell predictions scored on member-cell labels are not independently predicted single-cell profiles; target-derived chromVAR remains a discussion caveat |
+| Interpretation | All test metacells, 256 identifier-selected chr8/chr9 regions and the three frozen seed-0 cross-attention models; eligible SPI1/CEBPA/PAX5/TBX21 singleton/groups, REST singleton control, random controls and motif association | Model sensitivity and association, not causal regulation or physical binding; final results remain pending |
 
-These recommendations do not guarantee that the instructor accepts reduced scope. Record what was actually adopted and completed without manufacturing approval history. The planning request alone starts no paid work or submission.
+The user-authorized budget and implementation work support this scope adoption; they do not establish instructor acceptance of reduced scope. Paid work is governed separately by the cumulative ledger and dispatch gates. This documentation work starts no resources and performs no submission.
 
 ## Scope and git boundary
 
-Create `docs/FINAL_SCOPE.md` and the prospective `results/final/protocol.json`. Update the overview/status in `README.md`, append a dated final-scope amendment to `docs/PLAN.md` and `docs/DECISIONS.md`, and add a dated feasibility section to `docs/BUDGET.md` after Plan 002 produces its inventory. Update the plan index as milestones complete.
+`docs/FINAL_SCOPE.md` now records the adopted scope; `results/final/protocol.json` and `results/final/protocol-replication.json` already freeze their respective scientific stages. Dated plan/budget amendments and the plan index distinguish implementation from final results. The integration pass updates the overview and decision notes in the same separate fourth commit, preserving historical reports and results.
 
 Do not rewrite the historical proposal or `docs/midcourse_report.*`, alter historic results, implement bone marrow/scBasset, start cloud resources, publish data/code, or create the final PDF under this plan. A new branch uses `codex/`; keep the scope work in its own commit, e.g. `Final scope: prioritize PBMC and document deferred comparisons`.
 
-## Steps
+## Implementation reference and remaining reconciliation
+
+The original planning steps below remain a reference for the inventory, frozen protocols and future extension gates. Recovery, protocol creation, measured workload selection and scope adoption have been carried out. The outstanding step is to refresh the final evidence inventory after the admitted runs/interpretation finish, then produce the final paper as separate follow-on work.
 
 ### 1. Record a commitment and evidence inventory
 
@@ -106,18 +110,18 @@ PY
 
 Expected approximately `1 54.76 34.87` and `3 164.28 144.39` (rounding should follow the recorded floats). Columns are matched seeds, total projected training hours, and additional hours **conditional on verified reuse** of the three existing seed-0 checkpoints. Counts come from `results/phase1/folds.json`; verify them before reusing this formula after any preprocessing change. Main_reg stopped by budget, so these are stopping-length scenarios, not convergence estimates or bounds. They exclude recovery, engineering, evaluation, bootstrap, further convergence, capacity outages, and report production. Without reusable weights, subtract nothing.
 
-Use Plan 002's Modal pilot, run manifest and cumulative ledger for the actual execution forecast. Its cost example puts the 34.87 additional T4-hour one-seed scenario around $26 before overhead, already above the $20 training reservation; neither one-seed three-fold coverage nor a faster L4 configuration is guaranteed. Recover existing weights before spending. Preserve old GCP estimates as dated history, append the user's $30 Modal constraint, and defer unaffordable bundles without treating the old $80 threshold as a new approval requirement. No paid run occurs while writing these plans.
+This original-length scenario is retained as planning history, not the active execution forecast. The recovered checkpoints and measured T4 pilot supported a prospectively bounded nine-run tier: 18.15 additional training-loop hours in 24 finite jobs, $19.3321032 maximum training reservations and $28.27399634 including prior/pilot bounds and protected allocations at admission. The current timestamped ledger amount is lower as completed jobs are reconciled; it is not a convergence guarantee. L4 produced no throughput evidence. Historical GCP figures and the $80 threshold remain inactive for new work.
 
 **Verify:** run the standard-library calculation above; record assumptions and labels next to the figures. Later `--check-budget` must identify missing current Modal price/usage or insufficient reserved headroom rather than substituting old GCP numbers. Use the official [Modal pricing](https://modal.com/pricing) and [budget documentation](https://modal.com/docs/guide/budgets), checked for planning on 2026-11-29 and to be rechecked at execution.
 
 ### 4. Apply optional-extension gates and reconcile documents
 
-Default to completing the PBMC core first. At $30, recommend deferring both extensions. Reconsider only if restored/versioned inputs, reproducible core results, a separate bounded extension plan and a measured budget/elapsed-time forecast fit within the same cap while preserving final-evaluation reserves and the evidence freeze. Passing a gate is readiness evidence, not proof the extension was run.
+Both extensions are deferred from the adopted submission scope. The following gates document what a future reopening would require: restored/versioned inputs, reproducible core results, a separate bounded extension plan, an explicit scope amendment and measured budget/elapsed-time feasibility preserving final-evaluation reserves. Passing a gate is readiness evidence, not proof the extension was run or authorization to reopen it automatically.
 
 - **scBasset extension:** fold 1, training metacells only; fit on training chromosomes, select on chr16, score chr8/chr9 once. Verify fractional-target loss and external split/checkpoint behavior in the pinned scvi-tools version first, including N-base handling documented in `docs/DEVIATIONS.md`. Measure runtime; the old "under $1" figure was not measured. It must not be used for unseen-cell claims.
 - **Bone-marrow extension:** a separate implementation plan must identify exact source/layers/hashes, raw RNA and binary ATAC handling, donor/site/QC summaries, dataset-specific TFs, lineage grouping fixed before training, batch-contained metacells and split leakage tests, followed by a measured timing gate. Do not modify the PBMC loader opportunistically or describe this as just another fold.
 
-If these gates fail, record the deferrals explicitly and complete the PBMC report. Adjust the README overview from an apparent completed two-dataset study to the actual PBMC result and future/deferred scope. Append amendments instead of erasing old decisions. Preserve the distinction between successful logit parity and the outstanding published-AUROC check; either complete that separate fidelity task or disclose its status before claiming reference-model reproduction.
+The deferrals are recorded in `docs/FINAL_SCOPE.md`; complete the admitted PBMC evidence and report. Align the overview with actual PBMC coverage and deferred scope, and append amendments rather than erasing old decisions. Preserve the distinction between successful logit parity and the outstanding published-AUROC check; disclose the latter before claiming reference-model reproduction.
 
 **Verify:** `git diff --check` exits 0; `git diff --name-only` shows only the listed scope files; `git diff --exit-code -- docs/midcourse_report.md docs/midcourse_report.tex results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0. No test suite is needed solely for prose changes.
 
@@ -131,12 +135,12 @@ Keep existing limitations visible: metacell resolution, noisy TF-mRNA activity p
 
 ## Done criteria
 
-- [ ] Initial milestone: commitment inventory and prospective protocol are written, with explicit unresolved fields and new amendments distinguished from historical decisions.
-- [ ] Readiness milestone: actual data/provenance/resource fields pass Plans 001/002 preflight; scientific protocol is frozen before test scoring.
+- [x] Initial milestone: commitment inventory and prospective protocols are written, with new amendments distinguished from historical decisions.
+- [x] Readiness milestone: recovered data/provenance/resource fields passed Plans 001/002 preflight; scientific protocols were frozen before corresponding test access.
 - [ ] Final milestone: every included/deferred item and claim matches the final artifacts; no instructor acceptance or missing baseline result is invented.
 - [ ] README and dated plan/decision notes agree; historical reports/results remain intact.
-- [ ] Budget/time scenarios are reproducible and labelled inferred; the active cap is $30 cumulative Modal usage, with no borrowed GCP allowance, assumed credit reset or convergence guarantee.
-- [ ] Plan index distinguishes scope chosen from study complete; no paid run, publication or submission is performed by this documentation plan.
+- [x] Budget/time scenarios are reproducible and labelled inferred; the active cap is $30 cumulative Modal usage, with no borrowed GCP allowance, assumed credit reset or convergence guarantee.
+- [x] Plan index distinguishes scope chosen from study complete; no paid run, publication or submission is performed by this documentation plan.
 
 ## STOP conditions and maintenance
 

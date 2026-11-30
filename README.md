@@ -1,6 +1,6 @@
 # ml4fg-project
 
-Predict whether a DNA region is open in a cell group from its 1,344 bp sequence and the group's TF expression, using cross-attention from DNA tokens to TF tokens. Compared against XChrom (late fusion), an adaLN early-fusion control, an RNA nearest-neighbour lookup and mean baselines, on PBMC 10k multiome and bone marrow (GSE194122). The full plan is `docs/PLAN.md`; settled decisions are in `docs/DECISIONS.md`.
+Predict whether a DNA region is open in a cell group from its 1,344 bp sequence and the group's TF expression, using cross-attention from DNA tokens to TF tokens. The implemented comparisons use PBMC 10k multiome, with TF-input XChrom (late fusion), an adaLN control, an RNA nearest-neighbour lookup and mean baselines on their supported grids. The adopted $30 Modal scope defers bone marrow (GSE194122), standalone scBasset and additional training seeds. [The scope and evidence inventory](docs/FINAL_SCOPE.md) distinguishes completed fold-1 results, running three-fold replication and pending final interpretation. The historical full plan is `docs/PLAN.md`; dated amendments are in `docs/DECISIONS.md`.
 
 ## Environment
 

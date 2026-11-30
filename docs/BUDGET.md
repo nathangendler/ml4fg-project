@@ -46,6 +46,29 @@ This is a prospective ceiling, not a finalized bill or a claim of completed trai
 
 The finite finalizer reserves six 900-second T4 inference calls only after verified training completion: **$1.8851928 combined**, within the protected $5 allocation. It never repeats inference for the old fold-1 models. CPU scoring and two full bootstrap passes run locally. Both task-owned temporary Modal volumes are deleted only after all required local checkpoints and predictions are reverified; failures preserve artifacts and pending liability.
 
+### Scope and accounting amendment — 2026-11-30
+
+The adopted final scope is the nine-run, one-seed PBMC tier plus controlled interpretation of its three selected cross-attention models. **Bone marrow, standalone scBasset and the other 18 training-seed entries are deferred from this submission.** They have no measured, admitted extension within this budget. Recovered PBMC inputs and historical checkpoints are verified; missing local data is no longer the scope constraint. The original proposal and historical cost estimates below remain intact.
+
+At **05:43 UTC on 2026-11-30**, the queue journal recorded one completed chunk out of 24 and active job `replication-f2-adaln_reg-s0-c01`; finalization remained `waiting_for_queue`. The live ledger recorded:
+
+| Conservative cumulative accounting | USD |
+|---|---:|
+| Earlier evaluation allowance | 0.50000000 |
+| Pilot attempts, retained bounds | 0.44189314 |
+| Completed/active/remaining training liabilities | 19.20609323 |
+| **Accounted or reserved** | **20.14798637** |
+| Protected future inference/interpretation | 5.00000000 |
+| Protected contingency | 3.00000000 |
+| **Total including protected allocations** | **28.14798637** |
+| **Outside those allocations under $30** | **1.85201363** |
+
+The [sanitized billing observation](../results/phase7/pbmc-replication/billing-observation-2026-11-30.json), captured at **05:44:09 UTC**, reports November workspace gross metering of **$13.89481575**, compared with the **$12.86431824** pre-evaluation baseline: an increase of **$1.03049751**. Workspace totals include older/unrelated activity, and metering may lag; this difference is an observation, not a finalized attributable project bill. Modal displays $0 billed after credits/adjustments, but the user's ceiling applies to gross usage. Do not replace the conservative reservation total with that lower displayed bill or reset the allowance in December.
+
+The official price record was refreshed on 30 November in `results/interpretability/pricing-2026-11-30.json`, with unchanged T4/CPU/RAM rates, $0.09/GiB-month volume storage and $0.04/GiB egress. The implemented interpretation dispatcher can admit **one 3,600-second T4 job at $0.8756908**, within the protected $5 inference/interpretation allocation, only after replication finishes and the final analysis spec is frozen. This is a prospective bound, not an existing reservation or a completed analysis. Its source-bound inputs, exact ledger guard, one-worker rule, receipt/array checks and cleanup are tested; local validation does not incur Modal charges. Final biological results remain pending.
+
+Reconcile these timestamped observations when jobs close. Freed bounds do not automatically reopen deferred datasets, baselines or seeds. The [adopted scope](FINAL_SCOPE.md) limits claims to the evidence actually collected.
+
 ## Historical GCP budget (step 4.1)
 
 Recomputed on 2026-11-09 from the T4 timing in `results/phase4/timing_t4.json` (`scripts/phase4_timing.py`) by `scripts/phase4_budget.py`, which writes `results/phase4/budget.json`. It replaces the INFERRED estimates in PLAN section 5.
