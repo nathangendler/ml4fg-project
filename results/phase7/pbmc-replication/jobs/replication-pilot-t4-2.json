@@ -1,0 +1,65 @@
+{
+  "gpu": "T4",
+  "inputs": {
+    "data/processed/pbmc/atac.h5ad": "c526550c01b4aeae69f89b273709700a308af74a79c1f8c23a28905c367d5f5f",
+    "data/processed/pbmc/folds/fold1/cells.tsv.gz": "b174b0846c063ca133a6657cf49abe456dd852f035f74d1ca1d6c635df1057b5",
+    "data/processed/pbmc/folds/fold1/fold.json": "14f72b0de55404e380a7090734e6355765f57b1f97c2394a4430895e6f9449fe",
+    "data/processed/pbmc/folds/fold1/metacells.h5ad": "4871fdb09f2be06a7dfece7e839afa0cee234e01910a20e6b7238450947c767a",
+    "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+    "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c",
+    "results/phase7/pbmc-replication/pilots/protocol.json": "5b0bc8d3ce0d0866422aa325c3bb7d004dcd1e0c08adf6fd61591482365ac63b"
+  },
+  "job_id": "replication-pilot-t4-2",
+  "mode": "pilot",
+  "protocol_path": "results/phase7/pbmc-replication/pilots/protocol.json",
+  "protocol_sha256": "5b0bc8d3ce0d0866422aa325c3bb7d004dcd1e0c08adf6fd61591482365ac63b",
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "replication-pilot-t4-2",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-11-29",
+    "purpose": "pilot",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-11-29T23:09:23.020697+00:00",
+    "reserved_usd": 0.2518108,
+    "run_key": "pilot/T4",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-11-29T23:09:23.020974+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "resources": {
+        "max_hours": 0.15
+      },
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "resources": {
+        "max_hours": 0.15
+      },
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "resources": {
+        "max_hours": 0.15
+      },
+      "seed": 0
+    }
+  ],
+  "schema_version": 1,
+  "smoke_steps": 10,
+  "source_sha256": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9",
+  "timeout_seconds": 600
+}

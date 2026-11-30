@@ -1,0 +1,29 @@
+{
+  "bootstrap_seconds": {
+    "first": 914.7268641740011,
+    "replay": 855.9606453879969
+  },
+  "byte_identical_before_and_after_sha256": {
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224",
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/evaluation.json": "497e71becd693f88185d66fb8b120f2398c4a4f4452610133a693001c8b40d65",
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/scores.tsv": "db24c68fdaf410be960c70994d8c0053ca81957256046e8222879f4be2b19f2e",
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/uncertainty/primary_comparisons.json": "bbdc4d95669bfab356ca733ca5b0dbea881e31a5deb7ee2876e9747572b61a53",
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/uncertainty/primary_comparisons.tsv": "8d2c6321cc0d63504ac7c25b77f4dca90a93872355526890a84692dd4fb35b50"
+  },
+  "independent_full_replay": true,
+  "json_tsv_numeric_consistency_verified": true,
+  "model_pairs_per_pass": 2,
+  "n_boot_per_pair_per_pass": 10000,
+  "numpy": "2.5.5",
+  "passes": 2,
+  "python": "3.12.14",
+  "schema_version": 1,
+  "scientific_payload_identical": true,
+  "scipy": "1.18.1",
+  "thread_limits": {
+    "MKL_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1
+  },
+  "wall_time_excluded_from_scientific_payload": true
+}

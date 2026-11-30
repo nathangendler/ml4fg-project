@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** TODO; no new training or bootstrap has been run by writing this plan.
+- **Status:** IN PROGRESS; runner, guarded Modal dispatch/collection, finite queue, prediction reuse and paired comparison are implemented. The T4 nine-run seed-0 tier is frozen and its queue launched at 23:46 UTC on 2026-11-29; production training and final comparisons are not completed.
 - **Priority / effort / risk:** P1 / L (roughly 1–2 engineering days plus budget-limited compute) / HIGH scientific and schedule risk.
 - **Active budget:** $30 total Modal usage for this work, supplied by the user on 2026-11-29; this supersedes the old GCP budget for these plans.
 - **Category:** direction / reproducibility.
@@ -15,6 +15,12 @@
 One seed of each transformer on one validation fold cannot distinguish an architectural benefit from seed variation. Complete the declared PBMC run matrix and compare cross-attention with both the cheaper adaLN model and XChrom given the same TF input. A negative or inconclusive result is a completed experiment, not a reason to add favourable seeds or change the endpoint.
 
 ## Current state and constraints
+
+Execution update (2026-11-29): the three original fold-1/seed-0 checkpoints and all three processed folds have been recovered and verified from GCS. Plan 001's test predictions already exist and are reused without another inference pass. New work uses `results/final/protocol-replication.json` and the `pbmc-replication` namespace; the original `protocol.json` and frozen selection remain immutable. The historical observations below describe the starting point.
+
+The completed ten-step T4 pilot measured representative training, full chr16 validation and checkpoint persistence for all three models. L4 never obtained a worker; its failed attempt supplies no throughput measurement and remains in the cost ledger. The frozen tier is now **nine seed-0 runs across all three folds**, with the three old runs reused and six new runs selected. **All 18 seed-1/seed-2 reference runs are deferred.** The finite queue is running; selected coverage is not completed coverage, and no additional seed uncertainty has yet been measured.
+
+The six new runs have **24 bounded jobs and 18.15 cumulative training-loop hours**. Per-run caps are fold-2/fold-3 cross-attention **4.50/6.25 h**, adaLN **2.55/3.65 h**, and TF-input XChrom **0.60/0.60 h**. Transformer chunks add at most 0.85 h to fixed cumulative targets; XChrom uses one chunk per run. The exact finite timeout/reservation schedule is in [the active budget](../docs/BUDGET.md). Training reserves **$19.3321032**; prior evaluation and all pilot bounds plus **$5 inference/interpretation and $3 contingency** total **$28.27399634**, leaving **$1.72600366** below the $30 ceiling. These are prospective bounds, not final billed charges or convergence claims. Selection used timing and coverage only.
 
 - `scripts/fold1_runs.py:44,70,95–96` ties the runner to one fold:
 
@@ -37,14 +43,16 @@ One seed of each transformer on one validation fold cannot distinguish an archit
 
   Keep the one-seed RNA-input XChrom outside this call for the primary trio, or it drops the extra primary seeds.
 - `metrics.paired_bootstrap` already implements the registered cross-fitted contrast, resampling metacells within held-out/seen strata and resampling regions jointly for both models. Defaults are 10,000 replicates, seed 0, 20 fixed cross-fit assignments, and 2,000 selected differential regions. `fold_win` requires the paired-difference CI lower bound >0; `overall_claim` requires wins in at least two of three PBMC folds. Preserve these definitions and report the two comparisons separately, without a family-wise claim.
-- Saved fold-1 reports show `main_reg` at 12.0000 training hours, budget stopped at 22 passes; `adaln_reg` at 6.6812 hours, patience stopped at 20; `xchrom_tf` at 1.2036 hours, patience stopped at 40. `xchrom_s1` is RNA-input XChrom, not TF-input seed 1. No weights or processed data are present locally.
-- Bare `python` is missing here; Python 3.10 lacks `anndata`/the installed package. The commands below require restoration of the Python >=3.12 project environment. They are implementation gates, not results already obtained.
+- Saved fold-1 reports show `main_reg` at 12.0000 training hours, budget stopped at 22 passes; `adaln_reg` at 6.6812 hours, patience stopped at 20; `xchrom_tf` at 1.2036 hours, patience stopped at 40. `xchrom_s1` is RNA-input XChrom, not TF-input seed 1. Their selected checkpoints and all three processed folds are now restored locally.
+- Use the restored `.venv/bin/python` (Python 3.12) for the scientific commands below. The separate Modal CLI runs under Python 3.10; its hashing compatibility regression is covered. The original implementation steps below remain a reference; current completion is recorded above and in the checklist.
 
 ## Scope and git boundary
 
 Create `scripts/final_runs.py`, `scripts/final_compare.py`, a thin `scripts/modal_final.py` adapter, a pinned `env/modal-requirements.txt`, `tests/test_final_runs.py`, `tests/test_final_compare.py`, and, only if needed for shared pure functions, `src/ml4fg/final_runs.py`. Produce `results/phase7/{experiment_id}/run_manifest.json`, `results/phase7/{experiment_id}/budget.json`, a cumulative `results/phase7/modal_usage.json`, per-run reports, and final comparisons. Update `docs/BUDGET.md`, final-run instructions in `README.md`, and this plan's index status.
 
 Keep `scripts/fold1_runs.py`, historical result files, `scripts/phase4_budget.py`, existing trainer behavior, and statistical definitions unchanged. Do not implement bone marrow/scBasset or a general cloud job framework here. Use existing checkpoint copying/resume utilities with explicit identity checks. A new implementation branch uses `codex/`; keep this work in its own logical commit, e.g. `PBMC replication: run matched folds and quantify uncertainty`. No push is implied.
+
+The implemented orchestration additionally uses `scripts/replication_queue.py` for the immutable finite job list, `scripts/replication_dispatch.py` for verified result/checkpoint collection, and `scripts/reuse_final_predictions.py` for byte-identical transfer of the old saved logits into a new frozen selection. Reuse requires matching checkpoint, ordered data, registered endpoint/inference configuration and source evidence; it performs no scoring or inference and preserves source artifacts.
 
 ## Steps
 
@@ -88,7 +96,7 @@ Proposed reservations are **$2 pilot/setup, $20 training, $5 final inference/int
 
 The official [Modal pricing page](https://modal.com/pricing), checked 2026-11-29, lists T4 at $0.5904/GPU-hour and L4 at $0.7992, plus CPU $0.04716/physical-core-hour and RAM $0.007992/GiB-hour. As a sizing example, 2 physical CPU cores + 8 GiB add $0.158256/hour: T4 then costs about $0.748656/hour and L4 $0.957456/hour before other charges or higher actual resource use. Recheck rates and measured allocation at execution time. Do not assume higher-priced GPUs are faster for this model without a pilot.
 
-Implement `python -I scripts/final_runs.py --protocol results/final/protocol.json --pilot` as an explicit limited mode: it may use a draft protocol only after data identity, scratch destinations, resource/timeout bounds and the $2 reservation are resolved. It requires neither the final selected matrix nor final training caps. Production training, selection freezing and test access require the fully frozen protocol. Pilot outputs go to ignored scratch paths plus tracked timing/cost metadata, never production checkpoints. Use at most $2 to measure short representative T4/L4 training steps, validation, memory and load/checkpoint overhead; use scratch checkpoints and fixed validation inputs, never test scores. Select by projected **cost per complete matched comparison**, not raw throughput alone. With the $20 training reservation, the sizing example buys about 26.7 T4 hours or 20.9 L4 hours; actual capacity depends on the measured workload. Explicitly defer work beyond that measured envelope rather than consuming the inference reserve.
+The implemented pilot entrypoint is `modal run scripts/modal_final.py --job <reserved-job.json>` with `mode: "pilot"`; this keeps GPU dispatch and reservation validation together instead of duplicating them in the local training CLI. It may use a draft protocol only after data identity, scratch destinations, resource/timeout bounds and the $2 reservation are resolved. It requires neither the final selected matrix nor final training caps. Production training, selection freezing and test access require the fully frozen protocol. Pilot outputs go to ignored scratch paths plus tracked timing/cost metadata, never production checkpoints. Use at most $2 to measure short representative T4/L4 training steps, validation, memory and load/checkpoint overhead; use scratch checkpoints and fixed validation inputs, never test scores. Select by projected **cost per complete matched comparison**, not raw throughput alone. With the $20 training reservation, the sizing example buys about 26.7 T4 hours or 20.9 L4 hours; actual capacity depends on the measured workload. Explicitly defer work beyond that measured envelope rather than consuming the inference reserve.
 
 Modal's [budget documentation](https://modal.com/docs/guide/budgets) distinguishes monthly workspace usage caps before credits from net-spend limits; environment caps are plan-dependent and compute-only. Inspect the available workspace controls when execution begins, but do not rely on credits, a monthly cap, or a compute-only environment cap as the entire project ledger, and do not change a shared workspace limit unilaterally.
 
@@ -126,7 +134,11 @@ Default mode refuses missing budget-selected seeds/folds. A completed reduced ti
 
 ## Done criteria
 
-- [ ] Runner and synthetic integration tests pass before any paid run.
+- [x] Runner and synthetic integration checks passed before paid execution; the latest combined focused budget/runner/comparison/Modal/dispatcher/queue/reuse suite passed 113 tests in 30.28 seconds.
+- [x] Those focused checks include 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone.
+- [x] T4 pilot measured and the fixed nine-run tier frozen using cost/coverage: six new runs, 24 chunks, 18.15 loop-hours, with the other 18 reference entries explicitly deferred. The finite queue launched against the frozen protocol and matching ledger reservations.
+- [x] Existing fold-1 predictions produced two registered 10,000-replicate comparisons; independent full replay reproduced JSON/TSV byte for byte. Results and verification are in the snapshot's `uncertainty/` appendix.
+- [x] A finite finalizer is running and waiting for queue completion; it audits final caps, infers only the six new models, collects and verifies artifacts, scores locally, reproduces the three-fold comparisons, generates the summary and cleans up the two task-owned temporary volumes. Its execution is not yet complete.
 - [ ] The selected $30 workload is completed or precisely accounted for; all 27 reference entries retain explicit completed/deferred/failed coverage, and no partial study is labelled full replication.
 - [ ] All available matched comparison rows use the registered 10,000 replicates; the full three-fold/three-seed claim is enabled only with six complete rows and the full declared seed set. Reduced-budget analyses remain descriptive.
 - [ ] The cumulative Modal ledger, including reserved/pending costs, is <=$30; no extra GCP budget or monthly credit was assumed.

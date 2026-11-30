@@ -21,19 +21,19 @@ conda activate ml4fg
 pip install -e .
 ```
 
-The Linux GPU VM uses `env/ml4fg-linux-cuda.yml` instead.
+The historical Linux GPU VM uses `env/ml4fg-linux-cuda.yml`. The restored local Python 3.12 environment is `.venv`; final CPU dependencies are pinned in `env/final-eval-cpu-requirements.txt`, and the current Modal CUDA image uses `env/modal-requirements.txt`.
 
 The XChrom parity check (step 2.4) also needs the original TensorFlow code's env, `conda env create -f env/xchrom-tf.yml` (named `xchrom-tf`); `python -I scripts/xchrom_parity.py` runs it through `conda run`.
 
 ## Final PBMC evaluation
 
-The completed fold-1 / seed-0 snapshot, numerical results, coverage limits and cost are in [the final test summary](results/final/SUMMARY.md). It evaluates all three recovered models; the remaining folds, seeds and uncertainty analysis are still pending.
+The completed fold-1 / seed-0 snapshot, numerical results, coverage limits and cost are in [the final test summary](results/final/SUMMARY.md). It evaluates all three recovered models. The replication and uncertainty workflow below reuses those saved predictions.
 
 The report figure is available as [PNG](figures/final/pbmc_fold1_test.png) and [SVG](figures/final/pbmc_fold1_test.svg). Regenerate it directly from the frozen JSON with `.venv/bin/python scripts/plot_final_evaluation.py`.
 
 `scripts/final_evaluate.py` evaluates frozen validation-selected checkpoints on test metacells and training chromosomes or chr8/chr9. It never trains. The original validation scripts and midpoint results remain unchanged. `results/final/protocol.json` declares the selected runs and the full 27-run reference; a reduced snapshot is descriptive only.
 
-Use Python >=3.12 with the scientific dependencies and `pip install --no-deps -e .`. The verified CPU scoring environment is pinned in `env/final-eval-cpu-requirements.txt`; `results/final/local_runtime.json` records the runtime. Restore the original processed PBMC artifacts and full training checkpoints first. `results/phase7/pbmc-final/run_manifest.json` records their expected SHA-256 hashes, ordered-data identity, source locations and matching historical reports. Preflight reports missing files or mismatches with exit code 2 and never computes test scores.
+Use Python >=3.12 with the scientific dependencies and `pip install --no-deps -e .`. The verified CPU scoring environment is pinned in `env/final-eval-cpu-requirements.txt`; `results/final/local_runtime.json` records the runtime. All three processed PBMC folds and the three selected original checkpoints have been restored and verified locally; another checkout must recover these ignored files first. `results/phase7/pbmc-final/run_manifest.json` records their expected SHA-256 hashes, ordered-data identity, source locations and matching historical reports. Preflight reports missing files or mismatches with exit code 2 and never computes test scores.
 
 ```bash
 .venv/bin/python -I scripts/final_evaluate.py --protocol results/final/protocol.json --runs results/phase7/pbmc-final/run_manifest.json --preflight
@@ -58,6 +58,40 @@ The focused regression suite is:
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_final_eval.py tests/test_final_artifacts.py tests/test_final_inference.py tests/test_final_modal_infer.py tests/test_baselines.py tests/test_metrics.py tests/test_midcourse_table.py
 ```
+
+## PBMC replication and uncertainty
+
+`scripts/final_runs.py` runs the regularized cross-attention, adaLN and TF-input XChrom models on any PBMC fold. The original trainers and validation checkpoint rule are unchanged. The new [replication protocol](results/final/protocol-replication.json) keeps preprocessing fixed and separates the selected budget tier from the 27-run reference inventory. A draft protocol permits scratch pilots; production training requires a frozen protocol and explicit resources.
+
+The frozen T4 workload selects **nine seed-0 runs across all three folds**: reuse the three completed fold-1 runs and train six new runs on folds 2 and 3. The other **18 reference runs at seeds 1 and 2 are deferred**. The finite queue launched at 23:46 UTC on 2026-11-29; training is in progress, not completed. The completed ten-step T4 pilot supplies throughput measurements; the L4 attempt never obtained a worker, so it supplies no throughput evidence. Selection uses cost and coverage, without test-performance-based allocation.
+
+The six runs have **24 bounded chunks and 18.15 cumulative training-loop hours** in total. Their maximum training reservations are **$19.3321032**; prior evaluation, both failed pilots and the successful pilot, $5 retained for inference/interpretation, and $3 contingency bring the planned total to **$28.27399634 of the cumulative $30 cap**. [The active budget](docs/BUDGET.md) gives every run's cap and timeout schedule. These are budget-censored runs; nine-run coverage remains descriptive and does not measure training-seed uncertainty or enable the full 27-run claim.
+
+```bash
+.venv/bin/python -I scripts/final_runs.py --protocol results/final/protocol-replication.json --dry-run
+.venv/bin/python -I scripts/final_runs.py --protocol results/final/protocol-replication.json --check-manifest
+.venv/bin/python -I scripts/final_runs.py --protocol results/final/protocol-replication.json --check-budget
+```
+
+Run the dry-run command after the budget tier is frozen. Repeating it preserves measured run states. A report alone cannot mark a run complete: the audit requires its matching checkpoint, validation history, dimensions, and hashes. New checkpoints have identity sidecars binding the fold, model, seed, TF order, inputs, scientific settings and source. `--resume` is explicit and fails if no compatible checkpoint is available; resource extensions cannot change that identity. CPU smoke tests use `--smoke 1 --dir data/smoke/<unique-name> --fold 2 --model main_reg`, isolated from real results.
+
+`--check-manifest` audits the available checkpoints under the budget-allowed rule; an intermediate time-capped checkpoint can pass that audit. The fixed campaign is complete only when the finalizer verifies every terminal queue event and every run's final cumulative cap or valid patience/backstop. Do not manually freeze a selection while the queue is still running.
+
+`scripts/modal_final.py` supplies the pinned CUDA runtime and persistent volume. Its job JSON specifies exact source/input hashes, one T4/L4 GPU, two CPU cores, 8 GiB RAM, and a bounded timeout. Before invocation, the job's reservation must exactly match the single running reservation in `results/phase7/modal_usage.json`. Pilot mode runs ten scratch steps per model plus full chr16 validation; production mode runs one model with a cumulative training-hour cap. Every checkpoint save commits to the volume and records its receipt. Recover the latest two checkpoint files and identity sidecar before resuming. No automatic retry is configured, and failed calls retain their budget liability.
+
+`scripts/replication_queue.py` executes only a fixed, frozen list of already reserved jobs, one worker at a time. `scripts/replication_dispatch.py` downloads and verifies each immutable job outcome, report, identity sidecar and latest two checkpoints before updating the manifest and ledger. Any failed or interrupted step stops for explicit reconciliation. Once the new selection is frozen, `scripts/reuse_final_predictions.py --source-selection <original-selection.json> --selection <new-selection.json>` verifies checkpoint/data/endpoint provenance and copies the old fold-1 NPZ files byte for byte; it performs no inference or scoring and preserves the original snapshot.
+
+The finite continuation `scripts/replication_finalize.py` is running alongside the queue, waiting for its verified completion. It then freezes the nine-run selection, reuses the old three predictions, reserves and executes only six new inference calls, scores folds 2/3 locally, and runs two complete CPU bootstrap passes to verify reproducibility. `scripts/replication_summary.py` generates the final tables and provenance; temporary Modal volumes are removed only after local artifacts are reverified. See [replication status](results/final/REPLICATION.md) and the [finalization journal](results/phase7/pbmc-replication/finalization.json). Keep the local processes alive and frozen source/drivers unchanged; do not launch duplicates. Failures stop without automatic retries.
+
+The uncertainty command reads existing prediction files and never runs models:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I scripts/final_compare.py --protocol results/final/protocol.json --selection results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json
+```
+
+It verifies the frozen data, source, checkpoint identities, ordered unit/region IDs and prediction hashes, averages probabilities over exact matched seeds, and runs the registered 10,000 paired bootstrap replicates. JSON/TSV outputs live in the snapshot's `uncertainty/` directory and cannot be overwritten by conflicting results. A separate `--diagnostic --output data/recovery_reports/timing.json` uses 100 replicates only for timing. Missing selected predictions fail unless `--allow-incomplete` is explicit. Reduced reference coverage always remains descriptive, with no overall model-superiority claim.
+
+The combined focused budget/runner/comparison/Modal/dispatcher/queue/reuse/finalizer/summary suite passed **113 tests in 30.28 seconds**, including 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone. The existing fold-1 bootstrap completed two full, byte-identical passes. New training, inference, three-fold comparisons and their exact regeneration remain completion gates handled by the running workflow.
 
 ## Tests
 

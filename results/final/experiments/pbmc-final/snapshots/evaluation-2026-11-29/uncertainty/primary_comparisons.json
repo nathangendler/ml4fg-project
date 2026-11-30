@@ -1,0 +1,214 @@
+{
+  "analysis_source_sha256": {
+    "scripts/final_compare.py": "bf0a99a08d802d431e87a97bde041b508ca363150a67954cf6a701ea8f6d1041",
+    "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2"
+  },
+  "descriptive_only": true,
+  "diagnostic": false,
+  "experiment_id": "pbmc-final",
+  "frozen_source_sha256": {
+    "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+    "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+    "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+    "src/ml4fg/final_eval.py": "2abc75f39a3906b492f695fdea31c15fe0c072d17bceb4389c5e45154d8f7922",
+    "src/ml4fg/final_inference.py": "7f560cf469b0d8339a186c54a195a5703f488699f92daff7ef1c71b8f3e79c9e",
+    "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+    "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+    "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+    "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+    "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+    "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+    "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+    "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+    "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+    "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+    "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+    "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+    "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+  },
+  "grid": "test_metacells_x_chr8_chr9",
+  "ignored_nonprimary_runs": [],
+  "input_evidence": {
+    "1": {
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 406,
+        "n_train_regions": 84473,
+        "n_train_units": 260,
+        "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+        "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "files": {
+        "data/processed/pbmc/atac.h5ad": "c526550c01b4aeae69f89b273709700a308af74a79c1f8c23a28905c367d5f5f",
+        "data/processed/pbmc/folds/fold1/cells.tsv.gz": "b174b0846c063ca133a6657cf49abe456dd852f035f74d1ca1d6c635df1057b5",
+        "data/processed/pbmc/folds/fold1/fold.json": "14f72b0de55404e380a7090734e6355765f57b1f97c2394a4430895e6f9449fe",
+        "data/processed/pbmc/folds/fold1/metacells.h5ad": "4871fdb09f2be06a7dfece7e839afa0cee234e01910a20e6b7238450947c767a",
+        "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+        "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c"
+      },
+      "predictions": [
+        {
+          "checkpoint_sha256": "77e8bede3a430fffd4e5cfe41d4c0414c885009601c034c70a0bde1c77e1812e",
+          "metadata_sha256": "a9af1394680149fdfc957c9de5573a3d78e8a9a71e9903ca7fbafe6fb215b959",
+          "npz_sha256": "0dba6a84f38ab883b1644eda25474638b22ecf19cbea3b35542633a8e463ae88",
+          "run": "fold1/main_reg/seed0"
+        },
+        {
+          "checkpoint_sha256": "c2b5bc340b296bf023bb58fec3a4d1c2b1b41ab795c3fe721d0285695fb1c864",
+          "metadata_sha256": "e37cce890554b3cdbfc061a79b45f9fdcca9c05bb217a92178f11723d25057f7",
+          "npz_sha256": "889aee97dfa2505f3ed30cf3a4bd1bac2fbc8e7c5c7ee9d5cb2dab5d945e37a7",
+          "run": "fold1/adaln_reg/seed0"
+        },
+        {
+          "checkpoint_sha256": "1adc44dd89a56143f5a4e12d032f42a7f73e626964adb612aa03ea663f599867",
+          "metadata_sha256": "dba903cf0a30b6ed7ce0e4b75450e26ddedc92a3e49fc0b0d079b82ae742165b",
+          "npz_sha256": "2bd8068fb84269e3126e93d8b8eb52e4a4c778139f8e73dfd40466bc8ffb9b74",
+          "run": "fold1/xchrom_tf/seed0"
+        }
+      ],
+      "region_ids_sha256": "96a105b7946ee694ee89d472b596f7fcc04d60b0401e3481e8a678b6151924b8",
+      "unit_ids_sha256": "e0dba17dad124cab3425137d730e4186dc24625664bf4920f595f0789526dc74",
+      "unit_metadata_sha256": "337e666a9afdd0138827ae8c0047762a7b50ec70c650d3e44ea21958be318028"
+    }
+  },
+  "limitations": [
+    "Single-model intervals are descriptive; selection is repeated within each bootstrap.",
+    "The paired bootstrap conditions on the included training seeds; it does not estimate training-seed variation.",
+    "The two pairwise comparisons are reported separately without a family-wise claim.",
+    "Partial reference coverage or descriptive selection: no model-superiority claim."
+  ],
+  "missing": [],
+  "overall_claim": {
+    "main_reg_minus_adaln_reg": null,
+    "main_reg_minus_xchrom_tf": null
+  },
+  "parameters": {
+    "assignment_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "bootstrap_seed": 0,
+    "comparisons_adjusted_for_multiplicity": false,
+    "interval": "paired 95% percentile",
+    "n_boot": 10000,
+    "n_select": 2000,
+    "seed_averaging": "mean sigmoid probabilities"
+  },
+  "protocol_sha256": "f061e57a2ca065bb84af8cecf7dfa88e2588f86d60b17cbf3e33bcd2f5dc8fa4",
+  "reference_complete": false,
+  "rows": [
+    {
+      "bootstrap": {
+        "a": {
+          "descriptive_only": true,
+          "estimate": 0.2628632572612191,
+          "hi": 0.41487101105124663,
+          "lo": 0.1163134714052903
+        },
+        "b": {
+          "descriptive_only": true,
+          "estimate": -0.08401429872152236,
+          "hi": 0.18472806664666136,
+          "lo": -0.18325602550387543
+        },
+        "diff": {
+          "estimate": 0.3468775559827415,
+          "hi": 0.5589662969679878,
+          "lo": -0.04195676582542279
+        },
+        "n_boot": 10000,
+        "n_undefined": 0,
+        "seed": 0
+      },
+      "descriptive_only": true,
+      "difference_ci_above_zero": false,
+      "excluded_seeds": [],
+      "fold": 1,
+      "fold_win": null,
+      "heldout_lineage": "B cells",
+      "included_seeds": [
+        0
+      ],
+      "model_a": "main_reg",
+      "model_b": "xchrom_tf",
+      "n_heldout_units": 25,
+      "n_regions": 7788,
+      "n_seen_units": 31,
+      "n_units": 56,
+      "status": "available"
+    },
+    {
+      "bootstrap": {
+        "a": {
+          "descriptive_only": true,
+          "estimate": 0.2628632572612191,
+          "hi": 0.41487101105124663,
+          "lo": 0.1163134714052903
+        },
+        "b": {
+          "descriptive_only": true,
+          "estimate": 0.19303361712733516,
+          "hi": 0.38956900045460946,
+          "lo": -0.056737715824454985
+        },
+        "diff": {
+          "estimate": 0.06982964013388396,
+          "hi": 0.21379753598699858,
+          "lo": 0.008683408499322885
+        },
+        "n_boot": 10000,
+        "n_undefined": 0,
+        "seed": 0
+      },
+      "descriptive_only": true,
+      "difference_ci_above_zero": true,
+      "excluded_seeds": [],
+      "fold": 1,
+      "fold_win": null,
+      "heldout_lineage": "B cells",
+      "included_seeds": [
+        0
+      ],
+      "model_a": "main_reg",
+      "model_b": "adaln_reg",
+      "n_heldout_units": 25,
+      "n_regions": 7788,
+      "n_seen_units": 31,
+      "n_units": 56,
+      "status": "available"
+    }
+  ],
+  "schema_version": 1,
+  "seed_coverage": {
+    "1": {
+      "excluded_seeds": [],
+      "included_seeds": [
+        0
+      ],
+      "reason": null
+    }
+  },
+  "selected_complete": true,
+  "selection_sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224",
+  "snapshot": "evaluation-2026-11-29"
+}

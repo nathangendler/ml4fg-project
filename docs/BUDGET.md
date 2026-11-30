@@ -1,4 +1,52 @@
-# Budget (step 4.1)
+# Budget
+
+## Active final-project budget — 2026-11-29
+
+The user authorized **$30 cumulative Modal usage** for the final-project work. The historical GCP amounts below do not extend this allowance. The project ledger is `results/phase7/modal_usage.json`; credits and a new billing month never reset it.
+
+Replication uses at most $2 for pilots, $20 for training, and $5 for final inference/interpretation, while retaining $3 for pending charges and recovery. These are ceilings, not spending targets. The earlier evaluation's $0.50 allowance is retained until billing settles, so the remaining allocations are also constrained by that prior expense. The budget gate admits one active GPU worker, reserves each full timeout plus startup, shutdown, and transfer/storage overhead, and retains failed-call liability. No new work starts above $27 committed or estimated usage.
+
+Current [Modal prices](https://modal.com/pricing), checked 2026-11-29, are $0.000164/second for T4 and $0.000222/second for L4, plus $0.0000131/physical-core-second and $0.00000222/GiB-second. Jobs cap CPU at two cores and RAM at 8 GiB, making the compute rates $0.748656/hour and $0.957456/hour respectively. Each reservation also includes 120 seconds startup, 10 seconds shutdown, and at least $0.10 for storage/transfer overhead. Workspace counters are observations, not a finalized project invoice.
+
+The matched three-model T4 pilot completed ten scratch training steps and full chr16 validation. The first T4 attempt failed locally before inference; the L4 attempt never obtained a GPU worker and supplies no throughput measurement. All three attempts retain conservative charge bounds. Pilot weights are never final checkpoints. The fixed workload below uses timing and coverage only, before new test access. Bootstrap calculations run locally on saved predictions.
+
+### Fixed T4 replication workload
+
+The frozen tier selects all nine seed-0 runs across three models and three PBMC folds. Reuse the three verified fold-1 checkpoints and saved predictions without reevaluation; train the six fold-2/fold-3 entries below. The 18 seed-1/seed-2 reference entries remain explicitly deferred. The finite queue launched at 23:46 UTC on 2026-11-29; training and new test comparisons are not completed.
+
+The [T4 pilot](../results/phase7/modal_jobs/replication-pilot-t4-2.json) measured median training steps after the first step of 0.08060 seconds for cross-attention, 0.05104 for adaLN, and 0.13300 for XChrom. Fold-1 projected full training passes were 1,728.74, 1,094.64 and 87.78 seconds respectively; these are projections from ten steps, not measured convergence times. Preparation took about 5–8 seconds per model, full validation 0.81–2.86 seconds, and checkpoint persistence about 4–5 seconds. Transformer fold sizing accounts for the recorded 191 and 265 training metacells on folds 2 and 3. XChrom receives no assumed cell-count speedup.
+
+| New seed-0 run | Cumulative loop cap | Finite function timeouts | Maximum reservation |
+|---|---:|---|---:|
+| Fold 2 cross-attention | 4.50 h | 5 × 3,600 s + 1,440 s | $4.8049512 |
+| Fold 3 cross-attention | 6.25 h | 7 × 3,600 s + 1,620 s | $6.5937656 |
+| Fold 2 adaLN | 2.55 h | 3 × 3,600 s | $2.6270724 |
+| Fold 3 adaLN | 3.65 h | 4 × 3,600 s + 1,440 s | $3.9292604 |
+| Fold 2 TF-input XChrom | 0.60 h | 2,700 s | $0.6885268 |
+| Fold 3 TF-input XChrom | 0.60 h | 2,700 s | $0.6885268 |
+| **Total** | **18.15 h** | **24 jobs; 78,300 s** | **$19.3321032** |
+
+Every job reserves `(function timeout + 120 startup seconds + 10 shutdown seconds) × $0.00020796/second + $0.10 overhead`, including one T4, two physical CPU cores and 8 GiB RAM. Transformer chunks increase the cumulative cap by at most 0.85 hours; each XChrom run has one 0.60-hour cap. Each function timeout includes an additional 540 seconds for preparation, sampler replay, checkpoint/validation work and stop-boundary overshoot. Caps are fixed cumulative targets, never a fresh allowance added to already overshot checkpoint hours. The original patience-10 and maximum-50-pass rules may stop a run sooner. Unused reservations do not authorize another tier.
+
+The caps target proportionate fractions of the historical 22/20/40-pass workloads, approximately 57–58% using pilot timing. Actual pass counts and convergence are unknown. Budget-stopped runs must be labelled as such, and the nine-run tier remains descriptive: it cannot support the full three-seed claim.
+
+| Cumulative allocation | USD |
+|---|---:|
+| Earlier evaluation allowance | 0.500000000 |
+| First T4 attempt, retained upper bound | 0.107492743 |
+| Completed T4 pilot, retained upper bound | 0.122606496 |
+| Unallocated L4 attempt, retained upper bound | 0.211793901 |
+| All 24 training reservations | 19.332103200 |
+| Retained final inference/interpretation | 5.000000000 |
+| Retained contingency | 3.000000000 |
+| **Planned total** | **28.273996340** |
+| **Unallocated under $30** | **1.726003660** |
+
+This is a prospective ceiling, not a finalized bill or a claim of completed training. The ledger reconciles each invocation, retains ambiguous failures, and permits only one active worker. Historical GCP figures below remain a record of earlier work, not the basis of this allocation.
+
+The finite finalizer reserves six 900-second T4 inference calls only after verified training completion: **$1.8851928 combined**, within the protected $5 allocation. It never repeats inference for the old fold-1 models. CPU scoring and two full bootstrap passes run locally. Both task-owned temporary Modal volumes are deleted only after all required local checkpoints and predictions are reverified; failures preserve artifacts and pending liability.
+
+## Historical GCP budget (step 4.1)
 
 Recomputed on 2026-11-09 from the T4 timing in `results/phase4/timing_t4.json` (`scripts/phase4_timing.py`) by `scripts/phase4_budget.py`, which writes `results/phase4/budget.json`. It replaces the INFERRED estimates in PLAN section 5.
 
