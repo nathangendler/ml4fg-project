@@ -1,0 +1,70 @@
+✓ Initialized. View run at 
+https://modal.com/apps/davidxionghl/main/ap-Od3OLxSmj2PCyYuadNJnYl
+✓ Created objects.
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/scripts/modal_final.py
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/src
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/pyproject.toml
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/scripts/modal_final.py
+├── 🔨 Created mount 
+│   /home/davidx/Downloads/ml4fg-project/env/modal-requirements.txt
+└── 🔨 Created function run_job.
+{"step": 131160, "pairs": 134307840, "lr": 0.001, "train_bce": 0.22110477451640645, "val_bce": 0.2526973783969879, "train_seconds": 1105.6849324703217, "train_pairs_per_s": 20245.043902324174, "eval_seconds": 2.847717761993408}
+[modal-client] 2026-11-30T16:00:14+0000 Received a cancellation signal while processing input ('in-01M8PHJDGENYSP8M6CEWBMEXMK:1796052956687-0',)
+[modal-client] 2026-11-30T16:00:14+0000 Successfully canceled input ('in-01M8PHJDGENYSP8M6CEWBMEXMK:1796052956687-0',)
+[modal-client] 2026-11-30T11:18:37-0500 Loop attempt for _run_app.<locals>.heartbeat failed
+Traceback (most recent call last):
+  File "/home/davidx/.local/lib/python3.10/site-packages/modal/_utils/async_utils.py", line 571, in loop_coro
+    await asyncio.wait_for(async_f(), timeout=timeout)
+  File "/usr/lib/python3.10/asyncio/tasks.py", line 445, in wait_for
+    return fut.result()
+  File "/home/davidx/.local/lib/python3.10/site-packages/modal/runner.py", line 66, in _heartbeat
+    await client.stub.AppHeartbeat(request, retry=Retry(attempt_timeout=HEARTBEAT_TIMEOUT))
+  File "/home/davidx/.local/lib/python3.10/site-packages/modal/_grpc_client.py", line 128, in __call__
+    with grpc_error_converter():
+  File "/home/davidx/.local/lib/python3.10/site-packages/modal/_grpc_client.py", line 63, in __exit__
+    raise modal_exc from None  # from None to skip the grpc-internal cause
+modal.exception.ConflictError: App state is APP_STATE_STOPPED
+Stopping app - local client disconnected. Use `modal run --detach` to keep apps running even if your local client disconnects.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/davidx/Downloads/ml4fg-project/scripts/modal_final.py:273 in main      │
+│                                                                              │
+│   272 │   │   validate_dispatch(spec, ledger)                                │
+│ ❱ 273 │   │   result = run_job.with_options(gpu=spec["gpu"], timeout=spec["t │
+│   274 │   │   │   str(path), file_hash(LOCAL_ROOT / path))                   │
+│                                                                              │
+│ /home/davidx/.local/lib/python3.10/site-packages/modal/_object.py:46 in      │
+│ wrapped                                                                      │
+│                                                                              │
+│    45 │   │   await self.hydrate()                                           │
+│ ❱  46 │   │   return await method(self, *args, **kwargs)                     │
+│    47                                                                        │
+│                                                                              │
+│ /home/davidx/.local/lib/python3.10/site-packages/modal/_functions.py:1789 in │
+│ remote                                                                       │
+│                                                                              │
+│   1788 │   │                                                                 │
+│ ❱ 1789 │   │   return await self._call_function(args, kwargs)                │
+│   1790                                                                       │
+│                                                                              │
+│ /home/davidx/.local/lib/python3.10/site-packages/modal/_functions.py:1727 in │
+│ _call_function                                                               │
+│                                                                              │
+│   1726 │   │                                                                 │
+│ ❱ 1727 │   │   return await invocation.run_function()                        │
+│   1728                                                                       │
+│                                                                              │
+│ /home/davidx/.local/lib/python3.10/site-packages/modal/_functions.py:479 in  │
+│ run_function                                                                 │
+│                                                                              │
+│    478 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  479 │   │   │   │   return await _process_result(                         │
+│    480 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /home/davidx/.local/lib/python3.10/site-packages/modal/_utils/function_utils │
+│ .py:550 in _process_result                                                   │
+│                                                                              │
+│   549 │   │                                                                  │
+│ ❱ 550 │   │   raise RemoteError(result.exception)                            │
+│   551                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError: Function call was cancelled by user or a failure.

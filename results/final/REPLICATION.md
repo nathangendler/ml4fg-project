@@ -36,4 +36,14 @@ After inference, the finalizer scores folds 2 and 3 locally, runs all six regist
 
 ## Verification
 
+### Interrupted-call recovery, 30 November 2026
+
+After 13 of 24 chunks completed, the host suspended at 15:58:47 UTC. Modal cancelled fold-3 adaLN chunk 3 after the local client disconnected; both controllers stopped. The original call is retained as cancelled, with its full $0.8756908 reservation accounted for. Its failed CLI record is preserved unchanged; it is not a completed training chunk.
+
+The independently retrieved durable checkpoint `ckpt-000011.pt` passed run-identity, configuration, optimizer/scaler/RNG payload, history-prefix, step and cumulative-hour checks against the previously acknowledged checkpoint. It restores step 131160 and 1.857432912 training-loop hours. Work after that saved state is not restored progress. A separately identified recovery job resumes it to the unchanged 2.55-hour chunk cap, with a 3034-second timeout and $0.75798544 reservation. At recovery launch, all accounted/reserved costs plus the protected $5 inference and $3 contingency total $27.577695157. These remain conservative bounds, not a finalized invoice.
+
+The [recovery plan and original evidence](../phase7/pbmc-replication/recoveries/cancellation-2026-11-30T1600Z/recovery-plan.json) preserve the original attempt, source and driver hashes, stopped-app proof, budget and checkpoint provenance. The [recovery journal](../phase7/pbmc-replication/recoveries/cancellation-2026-11-30T1600Z/status.json) records current progress. The bounded continuation verifies the new report and checkpoints before linking the cancelled plan entry to its separate recovery receipt and restarting the original queue at index 14. No original job outcome or checkpoint acknowledgement is invented. **Recovery and the remaining study are not complete at this commit.**
+
+The unchanged drivers now receive `scripts/modal_detached.sh` through their existing `--modal` option. It adds Modal's documented `--detach` flag to `run`, so a local disconnect does not cancel the already bounded remote call; volume commands pass through unchanged. Function timeouts, one-worker accounting and no retries remain enforced. The local controller still has to return to collect results and launch subsequent chunks, and collection failure still stops progress for reconciliation. Argument-boundary checks, real CLI help and independent recovery review passed. The frozen scientific source and driver files are unchanged.
+
 The [verification record](../phase7/pbmc-replication/verification.json) records 113 passing focused tests for the runner, budget, comparison, Modal adapter, dispatcher, finite queue and prediction reuse. Three existing deterministic resume/budget-stop tests also passed. This is not a full-suite pass claim. The original evaluation's broader test record remains in [verification.json](verification.json).

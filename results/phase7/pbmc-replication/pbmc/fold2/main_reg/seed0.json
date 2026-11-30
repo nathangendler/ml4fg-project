@@ -1,9 +1,9 @@
 {
   "best": {
-    "step": 31512
+    "step": 94536
   },
-  "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000004.pt",
-  "checkpoint_sha256": "17e394dd13f07d2be1caf05c4a01b13ba79ccadb06bd63dfdcd2f220c24381e4",
+  "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000014.pt",
+  "checkpoint_sha256": "15c58420435eade66394d286349acd338d3ecebfa1a0bfd71b314169309524f0",
   "config": {
     "amp": true,
     "augment": true,
@@ -15,7 +15,7 @@
     "dropout": 0.2,
     "eval_every": "one pass over the training (metacell, region) pairs",
     "lr": 0.001,
-    "max_hours": 0.85,
+    "max_hours": 2.55,
     "max_pairs": 806717150,
     "max_passes": 50,
     "min_lr": 1e-05,
@@ -52,6 +52,46 @@
       "train_pairs_per_s": 12224.890538601856,
       "train_seconds": 1319.7781975269318,
       "val_bce": 0.246159166097641
+    },
+    {
+      "eval_seconds": 2.5070643424987793,
+      "lr": 0.001,
+      "pairs": 48402432,
+      "step": 47268,
+      "train_bce": 0.21895592597529093,
+      "train_pairs_per_s": 12017.134106586464,
+      "train_seconds": 1342.5949862003326,
+      "val_bce": 0.24400602281093597
+    },
+    {
+      "eval_seconds": 2.4815216064453125,
+      "lr": 0.001,
+      "pairs": 64536576,
+      "step": 63024,
+      "train_bce": 0.21589125988720773,
+      "train_pairs_per_s": 11890.238304017015,
+      "train_seconds": 1356.923518896103,
+      "val_bce": 0.24337545037269592
+    },
+    {
+      "eval_seconds": 3.003828525543213,
+      "lr": 0.001,
+      "pairs": 80670720,
+      "step": 78780,
+      "train_bce": 0.2133845623959008,
+      "train_pairs_per_s": 11565.03308457763,
+      "train_seconds": 1395.0797963142395,
+      "val_bce": 0.24315203726291656
+    },
+    {
+      "eval_seconds": 2.702016592025757,
+      "lr": 0.001,
+      "pairs": 96804864,
+      "step": 94536,
+      "train_bce": 0.21061693929943465,
+      "train_pairs_per_s": 11249.976411778787,
+      "train_seconds": 1434.1491403579712,
+      "val_bce": 0.2409769594669342
     }
   ],
   "identity": {
@@ -118,38 +158,38 @@
   "persistence": [
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000000.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000010.pt",
       "persistence": "callback_completed",
-      "seconds": 3.7797766930000307,
-      "sha256": "d390527e3a118e740bb94fca6614f867f29534f07e90bac2bfbfbb04a9f70d2d"
+      "seconds": 9.30224629899999,
+      "sha256": "d28eaac3be8ee0e8e7b93b383d65b13f5d33a024425115b0478e784d5ca8dbc8"
     },
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000001.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000011.pt",
       "persistence": "callback_completed",
-      "seconds": 4.941057794000017,
-      "sha256": "f2f9a0ae6429ca3b16fc85f17c670d291ea03a3ebfc6aadea2ad1bd037917b33"
+      "seconds": 8.266123808999964,
+      "sha256": "12060a42202817c22a9da31df7d2c029e849809228e9299956c4c48066ce39b8"
     },
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000002.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000012.pt",
       "persistence": "callback_completed",
-      "seconds": 4.040674970000055,
-      "sha256": "06f6916049bfdc85c7c15894cfab2c44750d8ed170c5598c18dcfb5523cd77d5"
+      "seconds": 10.550771206999798,
+      "sha256": "76fa64aebb87b849360aeb87e2aba93c544d1287b74b54140d7a9e023d8ea832"
     },
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000003.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000013.pt",
       "persistence": "callback_completed",
-      "seconds": 4.153176169999824,
-      "sha256": "d2502234b1ee4171c9907ce8e5a92871e7b2cc1f82ef409be84846657a2dfa7c"
+      "seconds": 8.182616110999788,
+      "sha256": "40f175f1f1f7c2d013df66b036be78a36f2baee3d73d59f5ee3d91d91a0d1973"
     },
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000004.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000014.pt",
       "persistence": "callback_completed",
-      "seconds": 4.188284429000305,
-      "sha256": "17e394dd13f07d2be1caf05c4a01b13ba79ccadb06bd63dfdcd2f220c24381e4"
+      "seconds": 7.724516804999894,
+      "sha256": "15c58420435eade66394d286349acd338d3ecebfa1a0bfd71b314169309524f0"
     }
   ],
   "runtime": {
@@ -162,14 +202,14 @@
   "status": "budget_stopped",
   "stopped_by": "budget",
   "timing": {
-    "checkpoint_seconds": 21.10297005600023,
-    "prepare_seconds": 7.564556508999999,
-    "total_seconds": 3071.888768994,
+    "checkpoint_seconds": 44.026274230999434,
+    "prepare_seconds": 10.956997039,
+    "total_seconds": 3078.8689345039998,
     "training_scope": "completed evaluations in cumulative history",
-    "training_seconds": 2638.0743868350983,
+    "training_seconds": 8166.8218286037445,
     "validation_scope": "cumulative history including BN recomputation",
-    "validation_seconds": 5.463196516036987
+    "validation_seconds": 16.15762758255005
   },
-  "training_loop_hours": 0.8500152754427688,
+  "training_loop_hours": 2.5500169545727234,
   "validation_baseline_bce": 0.21574176576536092
 }

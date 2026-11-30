@@ -599,10 +599,12 @@
         "model": "main_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000004.pt",
-      "checkpoint_sha256": "17e394dd13f07d2be1caf05c4a01b13ba79ccadb06bd63dfdcd2f220c24381e4",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000014.pt",
+      "checkpoint_sha256": "15c58420435eade66394d286349acd338d3ecebfa1a0bfd71b314169309524f0",
       "completed_jobs": [
-        "replication-f2-main_reg-s0-c01"
+        "replication-f2-main_reg-s0-c01",
+        "replication-f2-main_reg-s0-c02",
+        "replication-f2-main_reg-s0-c03"
       ],
       "data_identity": {
         "fold": 2,
@@ -618,7 +620,7 @@
       "fold": 2,
       "model": "main_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0.json",
-      "report_sha256": "721403037b997dec589839caf02032443b2035881ae957a44834c510edfc05ff",
+      "report_sha256": "efe4b3e04380acbf57be03f6e3210da8c88ae2bcd7d1565db131a77202513b2f",
       "required": true,
       "resources": {
         "gpu": "T4",
@@ -627,7 +629,7 @@
       "seed": 0,
       "status": "budget_stopped",
       "stopped_by": "budget",
-      "training_loop_hours": 0.8500152754427688
+      "training_loop_hours": 2.5500169545727234
     },
     {
       "architecture": {
@@ -699,7 +701,13 @@
         "model": "adaln_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold2/adaln_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/adaln_reg/seed0/pending-selection.pt",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/adaln_reg/seed0/ckpt-000012.pt",
+      "checkpoint_sha256": "4ac6c9277041f05eb66801b1ae393024cbcf82f70a48dc83365ee1ac7c2ccd1e",
+      "completed_jobs": [
+        "replication-f2-adaln_reg-s0-c01",
+        "replication-f2-adaln_reg-s0-c02",
+        "replication-f2-adaln_reg-s0-c03"
+      ],
       "data_identity": {
         "fold": 2,
         "heldout_lineage": "Monocytes",
@@ -714,13 +722,16 @@
       "fold": 2,
       "model": "adaln_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold2/adaln_reg/seed0.json",
+      "report_sha256": "361625e44cc02de024720e7f7157b1cc0127566fd4256b3280274f962c766e36",
       "required": true,
       "resources": {
         "gpu": "T4",
         "max_hours": 2.55
       },
       "seed": 0,
-      "status": "planned"
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 2.5500024117022266
     },
     {
       "architecture": {
@@ -792,7 +803,11 @@
         "model": "xchrom_tf"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold2/xchrom_tf/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/xchrom_tf/seed0/pending-selection.pt",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/xchrom_tf/seed0/ckpt-000022.pt",
+      "checkpoint_sha256": "53373d09f8dcac7578f480df00cedcfc836cb30ce14d6b72bb200fa7df67fac9",
+      "completed_jobs": [
+        "replication-f2-xchrom_tf-s0-c01"
+      ],
       "data_identity": {
         "fold": 2,
         "heldout_lineage": "Monocytes",
@@ -807,13 +822,16 @@
       "fold": 2,
       "model": "xchrom_tf",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold2/xchrom_tf/seed0.json",
+      "report_sha256": "3f75caa9074e981d0ba63d3f12bf7fc945ef6b29500018611d65af443c13b3fe",
       "required": true,
       "resources": {
         "gpu": "T4",
         "max_hours": 0.6
       },
       "seed": 0,
-      "status": "planned"
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6199331454141667
     },
     {
       "architecture": {
@@ -885,7 +903,13 @@
         "model": "main_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0/pending-selection.pt",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0/ckpt-000012.pt",
+      "checkpoint_sha256": "4a4122702d792cdf242eb2e9bda58805b252fea3a6c8724313e22f00bbadb820",
+      "completed_jobs": [
+        "replication-f3-main_reg-s0-c01",
+        "replication-f3-main_reg-s0-c02",
+        "replication-f3-main_reg-s0-c03"
+      ],
       "data_identity": {
         "fold": 3,
         "heldout_lineage": "ILC",
@@ -900,13 +924,16 @@
       "fold": 3,
       "model": "main_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0.json",
+      "report_sha256": "4232ffd0549677dece79087f37f65f601a33c73576d82b5eb426ebd7a994427c",
       "required": true,
       "resources": {
         "gpu": "T4",
         "max_hours": 6.25
       },
       "seed": 0,
-      "status": "planned"
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 2.5500121352980267
     },
     {
       "architecture": {
@@ -978,7 +1005,12 @@
         "model": "adaln_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/pending-selection.pt",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000010.pt",
+      "checkpoint_sha256": "148a0a9497ac06eebcebcb2015626571d913c5974a100a6f0b4e9d5171a60c3d",
+      "completed_jobs": [
+        "replication-f3-adaln_reg-s0-c01",
+        "replication-f3-adaln_reg-s0-c02"
+      ],
       "data_identity": {
         "fold": 3,
         "heldout_lineage": "ILC",
@@ -993,13 +1025,16 @@
       "fold": 3,
       "model": "adaln_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0.json",
+      "report_sha256": "7fc8c422ed0cb26b5e8f45673b53d0b5a057ea72e6b097dc778462e02894d42c",
       "required": true,
       "resources": {
         "gpu": "T4",
         "max_hours": 3.65
       },
       "seed": 0,
-      "status": "planned"
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 1.7000128281616598
     },
     {
       "architecture": {
@@ -1071,7 +1106,11 @@
         "model": "xchrom_tf"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold3/xchrom_tf/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/xchrom_tf/seed0/pending-selection.pt",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/xchrom_tf/seed0/ckpt-000022.pt",
+      "checkpoint_sha256": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+      "completed_jobs": [
+        "replication-f3-xchrom_tf-s0-c01"
+      ],
       "data_identity": {
         "fold": 3,
         "heldout_lineage": "ILC",
@@ -1086,13 +1125,16 @@
       "fold": 3,
       "model": "xchrom_tf",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold3/xchrom_tf/seed0.json",
+      "report_sha256": "f03c022e86b5ab581aca4e8d6074252fc5c6d782991b41c32a6cd1a66a530474",
       "required": true,
       "resources": {
         "gpu": "T4",
         "max_hours": 0.6
       },
       "seed": 0,
-      "status": "planned"
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.622654483106111
     },
     {
       "architecture": {
