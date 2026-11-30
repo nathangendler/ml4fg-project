@@ -2,12 +2,12 @@
 
 ## Status
 
-- **Status:** TODO; existing synthetic checks are not real-data interpretation results.
-- **Priority / effort / risk:** P2 / L (roughly 2–3 engineering/analysis days, with motif acquisition and compute still unmeasured) / MED.
+- **Status:** IMPLEMENTED AND VALIDATED; validation-only artifacts and verification are recorded. Final real-data interpretation awaits the completed Plan 002 selection and is **not DONE**. Synthetic tests and code are not final interpretation results.
+- **Priority / effort / risk:** P2 / implementation/validation complete; final analysis remains / MED.
 - **Category:** direction / scientific interpretation.
 - **Budget:** shares the user's **$30 total Modal cap**; use local CPU for scanning/tests/bootstrap/figures, and only the remaining shared $5 inference/interpretation/export reservation for necessary remote inference.
-- **Planned at:** `62f7326`, 2026-11-29.
-- **Depends on:** Plan 004's protocol and Plan 001's frozen model loader/selection; final checkpoints from Plan 002. Synthetic tests and a validation-only sanity analysis can precede final inference.
+- **Planned at:** `62f7326`, 2026-11-29. **Implementation amendment:** 2026-11-30, appended in `docs/DECISIONS.md`.
+- **Depends on:** Plan 001's frozen model loader/selection and the active protocol; final checkpoints from Plan 002. Synthetic tests and the separate validation-only sanity analysis precede final inference. Do not freeze an incomplete final scope while replication is running.
 - **Workspace:** `/home/davidx/Downloads/ml4fg-project`; commands run from the root.
 
 ## Why this matters
@@ -26,44 +26,45 @@ The instructor suggested checking lineage TFs SPI1, CEBPA, PAX5 and TBX21. Atten
   ```
 
 - `model.py:151–157` provides `weights_by_tf(w, key_idx, n_tf)`, mapping `(M,H,R,L,K)` weights to `(M,H,R,L,n_tf+1)`; the last column is the null key. `CrossAttnModel.cross_attention` at lines 192–196 returns logits and per-layer weights, asserting eval mode. `train.forward` rebuilds keys from dense expression; `train_xchrom.cell_inputs(..., "tf", ...)` supplies the established expression transform.
-- `tests/test_model.py:178–199` checks attention extraction against normal inference, absent-key weights, and train-mode rejection. `tests/test_overfit.py:55–58,88–97,127–130` performs a planted-TF knockout with a separate scaling helper. The real intervention helper must also be used by that synthetic knockout gate.
+- `tests/test_model.py` checks attention extraction against normal inference, absent-key weights, and train-mode rejection. `tests/test_overfit.py` now uses the production `interpretation.core.zero_columns` helper for its planted-TF knockout; the remaining full-effect and half-expression gates are preserved. The final validation record must include this slow gate.
 - `results/phase1/untrained_tfs.tsv` lists PAX5 and EBF1 as untrained in fold 1. Do not make a PAX5 or PAX5-anchored group claim in that fold. Normal model inference still retains untrained keys; eligibility only limits interpretation.
-- `docs/DECISIONS.md` fixes TFClass subfamilies (or a family with no subfamilies), trained-member group knockouts, and same-size random knockout controls. `docs/PLAN.md:115` specifies MOODS p=1e-4, GC-matched negative tokens, and fold-specific exclusions. The map and real analysis code are absent.
-- `src/ml4fg/tfs.py:13–21` only consumes JASPAR names and matrix IDs. The manifest lists the JASPAR metadata JSON, but the payload is not local and no PFM/PWM artifact is tracked. Inspect the restored payload for matrices; retrieve exact versioned matrices if it contains only metadata. Do not invent matrices from IDs or logos.
-- No processed data/checkpoints are local. Bare `python` is unavailable; system Python lacks `anndata`, MOODS and the installed package. Restore a compatible Python >=3.12 project environment first; add only an explicitly pinned scanner dependency required for this work.
+- The implemented TFClass map and exact motif sources are hash-bound by `results/interpretability/inputs/manifest.json`. The 2026-11-30 decision amendment fixes trained-member biological groups and the REST singleton-control exception. MOODS p=1e-4, GC matching and fold-specific exclusions are implemented.
+- Exact human JASPAR 2026 JSON/PFMs are tracked in `results/interpretability/inputs/jaspar/`, with download rows in `data_manifest.tsv`. The TFClass author-draft excerpt and group table are also tracked. GSC::TBX21 and MAFG::NRF1 heterodimer profiles are preserved as inputs but explicitly excluded from singleton/group motif labels.
+- All three processed PBMC folds and the original fold-1 checkpoints are restored locally. `.venv/bin/python` provides the installed scientific package and MOODS-python 1.9.4.1; its source archive is pinned in `env/interpretability-requirements.txt`. The final three-fold selection must come from the Plan 002 finalizer, not a partly trained run.
 
 ## Scope and git boundary
 
-Create `src/ml4fg/interpret.py`, `scripts/interpretability.py`, `tests/test_interpret.py`; separate scanner/coordinate logic into `src/ml4fg/motifs.py` and `tests/test_motifs.py` if needed. Change only the knockout invocation in `tests/test_overfit.py`, preserving its other checks. Add exact interpretation input rows to `data_manifest.tsv`, a small `env/interpretability-requirements.txt`, and an appended interpretation-specification record in `docs/DECISIONS.md`.
+Implemented `src/ml4fg/interpretation/{core,motifs,spec,inference,workflow,report}.py` and `scripts/interpretability.py`, with focused interpretation, motif, inference, specification and workflow tests. The nested package isolates analysis additions from the top-level scientific source fingerprints frozen for replication. `tests/test_overfit.py` only shares the production knockout helper; its other checks remain. Exact input rows, pinned scanner requirements and the dated decision amendment accompany the implementation.
 
-Write tracked specs/maps/tables under `results/interpretability/` and two figures under `figures/interpretability/`; bulky hits and attention arrays stay in ignored `data/processed/interpretability/`. Add regeneration usage to `README.md` and a narrowly scoped `interpret-figures` Makefile target. Reuse Plan 001's loader and hashes. No architecture, training, split, checkpoint, or primary-endpoint changes; no bone-marrow analysis or cherry-picked test examples. If creating a branch use `codex/`; keep the logical commit separate, e.g. `Interpretability: add controlled TF interventions and motif analysis`.
+Tracked specs/tables live under `results/interpretability/<analysis-id>/`, shared exact inputs under `results/interpretability/inputs/`, and two figures under `figures/interpretability/<analysis-id>/`; bulky scan/attention/intervention arrays stay in ignored `data/processed/interpretability/<analysis-id>/`. `README.md` documents the workflow, and `make interpret-figures` regenerates figures from completed tables without inference or bootstrap. Reuse Plan 001's loader and hashes. No architecture, training, split, checkpoint, or primary-endpoint changes; no bone-marrow analysis or cherry-picked test examples. If creating a branch use `codex/`; keep the logical commit separate, e.g. `Interpretability: add controlled TF interventions and motif analysis`.
 
 ## Steps
 
 ### 1. Freeze a bounded analysis specification and verified inputs
 
-Create `results/interpretability/analysis_spec.json` plus `tf_motif_map.tsv` before examining test-derived effects. Record schema, protocol/selection hashes, source revision, run IDs, TF ordering/data hashes, scanner version, matrix IDs/hashes, TFClass source/version, exact membership, eligibility, grid, aggregation, matching rules, random seeds and uncertainty settings. Freeze SPI1/CEBPA/PAX5/TBX21 and one negative-control TF whose motifs are dissimilar to all four. CTCF is a candidate, not an assumed validated control; choose using matrices and training-expression eligibility, never the smallest observed effect.
+Freeze `results/interpretability/<analysis-id>/analysis_spec.json` against the existing exact-input manifest before examining test-derived effects. Record schema, protocol/selection hashes, source revision, run IDs, TF ordering/data hashes, scanner version, matrix IDs/hashes, TFClass source/version, exact membership, eligibility, grid, aggregation, matching rules, random seeds and uncertainty settings. The four biological focal TFs are SPI1/CEBPA/PAX5/TBX21. REST is the selected singleton negative control, chosen solely using matrices and training-member expression. The prospective alternate order YY1, NRF1, REST, CTCF and all candidate scores are recorded; REST passes the fixed maximum aligned-PFM Pearson <0.5 screen, while the others fail. Its one-member analysis entry is explicitly not its broad TFClass family.
 
-Use the budget-selected `main_reg` family from `results/final/experiments/{experiment_id}/snapshots/{snapshot}/model_selection.json`, retaining per-fold/per-seed rows and the snapshot ID in the analysis spec. Analyze all declared test-split metacells and chr8/chr9 regions, or a deterministic sequence/identity-selected subset fixed here before outcomes; any reduction must be explicit. Map expected lineages to the actual PBMC labels before analysis. Distinguish expected-lineage association in a fold where that lineage trained from generalization to a held-out lineage. PAX5's B-held-out interpretation is unavailable, even if it can be interpreted in other folds.
+The final analysis ID is `pbmc-controlled-2026-11-30`, using `main_reg` seed 0 in all three folds from `results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json` after the finalizer completes. Retain per-fold/per-seed rows and the selection snapshot in the spec. Analyze all test-split metacells and exactly 256 chr8/chr9 regions selected by ascending SHA-256 of peak ID, then retained in original source order. This bounded subset is declared before effects, and no test outcome determines inclusion. Map expected lineages to the actual PBMC labels before analysis. Distinguish expected-lineage association in a fold where that lineage trained from generalization to a held-out lineage. PAX5's B-held-out interpretation is unavailable, even if it can be interpreted in other folds.
 
 Freeze exact monomer/dimer handling, both-strand scanning, pseudocounts, and a sequence-only background: A/C/G/T composition of retained model windows, ignoring N, with overlaps counted per window and that convention disclosed. Use p=1e-4. Group motif labels use the union of the actual included trained members' matrices, not a convenient representative. If a dimer-only matrix lacks a defensible TF attribution, record that ambiguity and skip the affected claim rather than substituting a monomer.
 
-New CLI contracts (not existing commands):
+Implemented CLI (the final `prepare` command requires the completed Plan 002 selection):
 
 ```bash
-python -I scripts/interpretability.py validate --spec results/interpretability/analysis_spec.json
-python -I scripts/interpretability.py scan --spec results/interpretability/analysis_spec.json
-python -I scripts/interpretability.py run --spec results/interpretability/analysis_spec.json
-python -I scripts/interpretability.py report --spec results/interpretability/analysis_spec.json
+.venv/bin/python -I scripts/interpretability.py prepare --selection results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json --analysis-id pbmc-controlled-2026-11-30 --n-regions 256
+.venv/bin/python -I scripts/interpretability.py validate --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
+.venv/bin/python -I scripts/interpretability.py scan --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
+.venv/bin/python -I scripts/interpretability.py run --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json --device cpu
+.venv/bin/python -I scripts/interpretability.py report --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
 ```
 
-`validate` is read-only and checks all identities/inputs without predictions or outcome-based selection. Scan runs on sequence inputs only. A separate validation-sanity specification/output may use SPI1 plus the control first; it must never overwrite the final spec or contribute final test results.
+`validate` is read-only and checks all identities/inputs without predictions or outcome-based selection. Scan runs on sequence inputs only. The separate `validation-sanity-v4-2026-11-30` specification uses the old `pbmc-final/evaluation-2026-11-29` fold-1 checkpoint, 32 chr16 regions and up to four validation metacells (`prepare --grid val --n-regions 32 --unit-limit 4`). It exercises declared interventions without overwriting the final spec or contributing final test results. Existing predictive evaluation and paired-comparison artifacts are not rerun or altered.
 
-**Verify:** `python -m pytest -q tests/test_interpret.py -k 'spec or eligibility'`; expected: wrong TF order/selection hash fails; untrained focal TF/fold is skipped before inference; missing matrices/groups fail rather than fabricating values. `validate` exits nonzero listing unresolved inputs, or 0 with the frozen spec hash.
+**Verify:** `.venv/bin/python -m pytest -q tests/test_interpret_spec.py tests/test_interpret.py`; expected: wrong TF order/selection hash fails; untrained focal TF/fold is skipped before inference; missing matrices/groups fail rather than fabricating values. `validate` exits nonzero listing unresolved inputs, or 0 with the frozen spec hash.
 
 ### 2. Implement interventions with comparable random controls
 
-The reusable intervention helper clones expression, zeros specified columns, and reuses `train.forward`/`build_keys`. Never modify original inputs, weights, BatchNorm buffers, null key, or unrelated TFs. Singleton `{t}` and group interventions use the frozen map intersected with dataset tokens and fold-trained TFs. Record absent/untrained members. An untrained focal TF makes its singleton and anchored group unavailable; dropping only other group members must not become a PAX5-labelled result.
+The reusable intervention helper clones expression, zeros specified columns, and reuses `train.forward`/`build_keys`. Never modify original inputs, weights, BatchNorm buffers, null key, or unrelated TFs. Singleton `{t}` and biological group interventions use the frozen map intersected with dataset tokens and fold-trained TFs. REST receives only its singleton control intervention, never a family knockout. Record absent/untrained members. An untrained focal TF makes its singleton and anchored group unavailable; dropping only other group members must not become a PAX5-labelled result.
 
 For each metacell and intervention, count targeted **expressed** keys actually removed. Use 32 fixed-seed random controls removing exactly that many trained, expressed TFs outside the target group. Zero removed keys is a no-op; insufficient candidates is an explicit unavailable control. Record random TF IDs and removed expression mass so cardinality matching is not mistaken for complete mechanistic equivalence. All paired calculations use identical model, unit, region and seed identities.
 
@@ -71,7 +72,7 @@ Export signed probability drop `sigmoid(base_logits) - sigmoid(knockout_logits)`
 
 Aggregate equally over metacells within each cell type. Keep per-seed values, and label cross-seed summaries descriptive. For uncertainty use 1,000 paired resamples (seed 0) of whole metacells within a cell type and whole region IDs with replacement, retaining all baseline/intervention/control values for each sampled occurrence. Redo the frozen matching rule on sampled occurrences, one-to-one without replacement at occurrence level, and score matched pairs only; do not count tokens or seeds as independent biological replicates. Report unavailable intervals where resampling cannot define the statistic.
 
-**Verify:** `python -m pytest -q tests/test_interpret.py -k knockout`; expected: no mutation, no-op and all-zero inputs, exact expressed-key control counts, trained eligibility, finite predictions and chunked equivalence. Include a deterministic example where unrelated-key removal changes predictions, proving the matched-null correction differs from raw change.
+**Verify:** `.venv/bin/python -m pytest -q tests/test_interpret.py tests/test_interpret_inference.py`; expected: no mutation, no-op and all-zero inputs, exact expressed-key control counts, trained eligibility, finite predictions and chunked equivalence. Include a deterministic example where unrelated-key removal changes predictions, proving the matched-null correction differs from raw change.
 
 ### 3. Scan motifs with verified coordinates and summarize attention
 
@@ -83,28 +84,33 @@ Choose motif-negative tokens without attention scores: same 0.05 GC bin and clip
 
 DNA self-attention precedes cross-attention, so these are positional associations with stem footprints, not literal receptive fields of the final representations or evidence of direct TF binding. Keep that limitation in the result caption.
 
-**Verify:** `python -m pytest -q tests/test_motifs.py tests/test_interpret.py tests/test_model.py`; expected: independently derived fields, boundary/strand/overlap/N-base handling, empty labels and matching shortages pass, and explicit-attention logits retain existing parity with normal inference. If scanner logic remains in `interpret.py`, put the motif cases there and omit the nonexistent test path.
+**Verify:** `.venv/bin/python -m pytest -q tests/test_interpret_motifs.py tests/test_interpret.py tests/test_model.py`; expected: independently derived fields, boundary/strand/overlap/N-base handling, empty labels and matching shortages pass, and explicit-attention logits retain existing parity with normal inference.
 
 ### 4. Share the planted-motif gate and run the declared analysis
 
 Use the production intervention helper for the zero-expression knockout in `tests/test_overfit.py`; retain the existing loss-floor, full-effect and half-expression assertions. This validates wiring, not a requirement that real data show the expected biology.
 
-**Verify:** `python -m pytest -q tests/test_overfit.py` passes, including the existing requirement that the planted effect after knockout is below 10% of its unperturbed effect. Run this slow gate once after the helper change, not repeatedly while editing prose.
+**Verify:** `.venv/bin/python -m pytest -q tests/test_overfit.py` passes, including the existing requirement that the planted effect after knockout is below 10% of its unperturbed effect. Run this slow gate once after the helper change, not repeatedly while editing prose.
 
 After the validation sanity check and final spec freeze, run `validate`, `scan`, `run`, then `report` on the final selected checkpoints. Use the shared Modal ledger and remaining inference reserve, including CPU/RAM/transfer costs; the old GCP interpretation cost was unmeasured. If full inference does not fit, freeze a smaller sequence/ID-selected scope before inspecting effects and document that amendment. Do not spend training or contingency reserves silently. Repeated execution must refuse conflicting existing results and preserve spec/model hashes.
+
+The paid alternative to local `run` is `scripts/interpret_dispatch.py --spec <final-spec> --modal /home/davidx/.local/bin/modal`, executed with `.venv/bin/python -I`. It checks that replication finalization is complete and the three-fold selection matches, requires today's verified `results/interpretability/pricing-YYYY-MM-DD.json`, and reserves one T4 + two CPU + 8 GiB worker with a 3,600-second timeout and no retry. The current maximum reservation is $0.8756908 inside the existing $5 inference allocation, including startup/shutdown and $0.10 overhead. It verifies identities, controls, array digests, no-ops and FP32 attention parity before closing the ledger reservation and deleting only its task-owned volume. A failure retains evidence and reservation for explicit reconciliation. This adapter has synthetic tests; no paid interpretation run has occurred yet.
 
 ### 5. Export explicit coverage and two useful figures
 
 Produce `eligibility.tsv`, `knockout.tsv`, `attention.tsv`, and `summary.json`. Include experiment/run/fold/seed/grid/cell-type/TF/intervention identity; trained/untrained/missing group members; relevant unit/region/positive/negative/control counts; matching losses; raw/adjusted effects or AUROC and CIs; statuses and reasons; input/output hashes and runtime. Skipped cases have null values, not zeros. The summary lists all requested cases, including failures and untrained exclusions.
 
-Render controlled knockout effects by cell type/TF and attention-to-motif AUROC with coverage gaps visible. Regenerate from saved tables via `report`/`make interpret-figures`; do not rerun training or pick attractive examples while plotting. Inspect the figures for labels, intervals, and missing-case handling.
+Render controlled knockout effects by cell type/TF and attention-to-motif AUROC with coverage gaps visible. Regenerate from saved tables via `report --from-tables` / `make interpret-figures PY='.venv/bin/python -I'`; do not rerun training or pick attractive examples while plotting. Inspect the figures for labels, intervals, and missing-case handling.
 
-**Verify:** `python -m pytest -q tests/test_interpret.py` checks table counts/status rules/provenance and regeneration on a small fixture; `python -m pytest -q -m 'not slow' tests/` passes in the restored environment. `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; leave `ML4FG_WRITE_RESULTS` unset when testing.
+**Verify:** run the focused interpretation tests, including workflow/report fixtures, for table counts/status rules/provenance and regeneration. The final validation outcome is recorded in the verification receipt; no full-repository-suite or final test-analysis success is claimed here. `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; leave `ML4FG_WRITE_RESULTS` unset when testing.
 
 ## Done criteria
 
-- [ ] Exact motif/family inputs, control selection and analysis settings are frozen and hash-verified.
-- [ ] The shared planted-motif knockout gate and real-analysis synthetic tests pass.
+- [x] Exact motif/family inputs, scanner dependency, control-selection evidence and prospective scope are implemented and hash-verified.
+- [x] Nested interpretation modules, isolated CLI, table-based figure command and focused tests are implemented.
+- [x] Recorded the validation-sanity run, 91 focused checks and both slow planted-motif gates in `results/interpretability/validation-sanity-v4-2026-11-30/verification.json`; eight saved artifacts regenerate byte for byte.
+- [ ] After Plan 002 completes, freeze the final three-fold analysis spec against the exact new selection.
+- [x] The shared planted-motif knockout gate and real-analysis synthetic tests pass (91 focused checks plus two planted cases).
 - [ ] Every required eligible focal-TF/fold/seed has a result; structural exclusions such as PAX5/fold1 are explicit. Missing matrices/checkpoints, unavailable controls and execution failures keep affected eligible cases incomplete unless the scope is prospectively amended; a table of failures alone is not completion.
 - [ ] Controlled knockout and attention tables/figures regenerate from recorded inputs and retain null/negative findings.
 - [ ] Captions distinguish model intervention from biological causality and attention association from direct binding.

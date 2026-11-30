@@ -9,6 +9,7 @@ import torch
 import torch.nn.functional as F
 
 from ml4fg.model import AdaLNModel, CrossAttnModel, build_keys, loss
+from ml4fg.interpretation.core import zero_columns
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "trackM" / "overfit.json"
 N_TF, PLANTED, R, M = 12, 0, 16, 32
@@ -88,7 +89,7 @@ def test_overfit_planted_motif_and_knockout(name, cls):
             logits = predict(model, seq, expr)
             p = torch.sigmoid(logits)
             p_half = torch.sigmoid(predict(model, seq, scaled(expr, 0.5)))
-            p_ko = torch.sigmoid(predict(model, seq, scaled(expr, 0.0)))
+            p_ko = torch.sigmoid(predict(model, seq, zero_columns(expr, [PLANTED])))
             losses.append(loss(logits, y).item())
             floors.append(entropy(y).item())
             effects.append(motif_effect(p, has))

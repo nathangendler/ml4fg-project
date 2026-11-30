@@ -1,0 +1,19 @@
+focal	group_id	group_level	member	member_id	source_label	human_uniprot
+CEBPA	1.1.8.1	subfamily	CEBPA	1.1.8.1.1	C/EBP α	P49715
+CEBPA	1.1.8.1	subfamily	CEBPB	1.1.8.1.2	C/EBP β (NF-IL6-1)	P17676
+CEBPA	1.1.8.1	subfamily	CEBPG	1.1.8.1.3	C/EBP γ	P53567
+CEBPA	1.1.8.1	subfamily	CEBPD	1.1.8.1.4	C/EBP δ	P49716
+CEBPA	1.1.8.1	subfamily	CEBPE	1.1.8.1.5	C/EBP ε	Q15744
+CEBPA	1.1.8.1	subfamily	DDIT3	1.1.8.1.6	DDIT3 (CHOP-10)	P35638
+CTCF	2.3.3.50	subfamily	CTCF	2.3.3.50.1	CTCF [11]	P49711
+CTCF	2.3.3.50	subfamily	CTCFL	2.3.3.50.2	CTCFL (CTCF-T, BORIS) [11]	Q8NI51
+PAX5	3.2.2.2	subfamily	PAX2	3.2.2.2.1	Pax-2	Q02962
+PAX5	3.2.2.2	subfamily	PAX5	3.2.2.2.2	Pax-5	Q02548
+PAX5	3.2.2.2	subfamily	PAX8	3.2.2.2.3	Pax-8	Q06710
+SPI1	3.5.2.5	subfamily	SPI1	3.5.2.5.1	PU.1 (Spi-1)	P17947
+SPI1	3.5.2.5	subfamily	SPIB	3.5.2.5.2	Spi-B	Q01892
+SPI1	3.5.2.5	subfamily	SPIC	3.5.2.5.3	Spi-C	Q8N5J4
+TBX21	6.5.2	family	TBR1	6.5.2.0.1	TBR-1	Q16650
+TBX21	6.5.2	family	EOMES	6.5.2.0.2	TBR-2 (EOMES)	O95936
+TBX21	6.5.2	family	TBX21	6.5.2.0.3	TBX21 (T-bet)	Q9UL17
+REST	2.3.4	family (provenance only; analysis singleton control)	REST	2.3.4.0.27	REST (NRSF, XBR) [1+7+1]	Q13127

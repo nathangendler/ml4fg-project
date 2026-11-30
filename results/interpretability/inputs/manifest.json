@@ -1,0 +1,991 @@
+{
+  "control_validation": {
+    "candidate_order": [
+      "YY1",
+      "NRF1",
+      "REST",
+      "CTCF"
+    ],
+    "checks": [
+      {
+        "all_three_folds_trained": true,
+        "candidate": "YY1",
+        "comparisons": [
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -4,
+            "overlap": 8,
+            "pearson": 0.43111332212815134,
+            "strand": "+",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.4650996159313893,
+            "strand": "-",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -5,
+            "overlap": 7,
+            "pearson": 0.3716197455860485,
+            "strand": "+",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.45560605901461765,
+            "strand": "-",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.526542072709561,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -2,
+            "overlap": 9,
+            "pearson": 0.26327117245434833,
+            "strand": "+",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -2,
+            "overlap": 8,
+            "pearson": 0.26475109044172673,
+            "strand": "+",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -2,
+            "overlap": 10,
+            "pearson": 0.28633025052757555,
+            "strand": "-",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": 2,
+            "overlap": 12,
+            "pearson": 0.3176908084970597,
+            "strand": "+",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": 2,
+            "overlap": 11,
+            "pearson": 0.3304293266184645,
+            "strand": "-",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA0095.2",
+            "offset": -1,
+            "overlap": 10,
+            "pearson": 0.31790931703171066,
+            "strand": "-",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          }
+        ],
+        "status": "fail",
+        "training_detection_required": 0.01,
+        "training_member_detection_by_fold": [
+          0.34034318152494497,
+          0.3304256803907784,
+          0.33834021779948126
+        ],
+        "training_members_by_fold": [
+          7751,
+          5732,
+          7989
+        ],
+        "worst_pair": {
+          "control_matrix": "MA0095.2",
+          "offset": 2,
+          "overlap": 8,
+          "pearson": 0.526542072709561,
+          "strand": "-",
+          "target_matrix": "MA1636.2",
+          "target_tf": "CEBPG"
+        }
+      },
+      {
+        "all_three_folds_trained": true,
+        "candidate": "NRF1",
+        "comparisons": [
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.4933083790829385,
+            "strand": "-",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.6705828312037914,
+            "strand": "-",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 1,
+            "overlap": 7,
+            "pearson": 0.623940214736496,
+            "strand": "-",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": -3,
+            "overlap": 8,
+            "pearson": 0.65268452999596,
+            "strand": "+",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.24058478501234887,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": -2,
+            "overlap": 9,
+            "pearson": 0.284893252376464,
+            "strand": "+",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": -2,
+            "overlap": 8,
+            "pearson": 0.5473322061899581,
+            "strand": "+",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 4,
+            "overlap": 11,
+            "pearson": 0.4587624815566748,
+            "strand": "+",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 5,
+            "overlap": 11,
+            "pearson": 0.26602909053917284,
+            "strand": "-",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 0,
+            "overlap": 11,
+            "pearson": 0.30732640126628724,
+            "strand": "+",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA0506.1",
+            "offset": 0,
+            "overlap": 10,
+            "pearson": 0.2492024135829693,
+            "strand": "-",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          }
+        ],
+        "status": "fail",
+        "training_detection_required": 0.01,
+        "training_member_detection_by_fold": [
+          0.30086440459294,
+          0.2871598046057145,
+          0.3002878958568092
+        ],
+        "training_members_by_fold": [
+          7751,
+          5732,
+          7989
+        ],
+        "worst_pair": {
+          "control_matrix": "MA0506.1",
+          "offset": 2,
+          "overlap": 8,
+          "pearson": 0.6705828312037914,
+          "strand": "-",
+          "target_matrix": "MA0466.4",
+          "target_tf": "CEBPB"
+        }
+      },
+      {
+        "all_three_folds_trained": true,
+        "candidate": "REST",
+        "comparisons": [
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 0,
+            "overlap": 10,
+            "pearson": 0.33979857593276014,
+            "strand": "+",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.3143184459161871,
+            "strand": "+",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": -8,
+            "overlap": 8,
+            "pearson": 0.4327765528637992,
+            "strand": "+",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.35814613796173017,
+            "strand": "+",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": -10,
+            "overlap": 10,
+            "pearson": 0.3386622959860331,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": -11,
+            "overlap": 9,
+            "pearson": 0.41953920486844115,
+            "strand": "-",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 0,
+            "overlap": 8,
+            "pearson": 0.4089605397718892,
+            "strand": "+",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": -1,
+            "overlap": 16,
+            "pearson": 0.2931313183084697,
+            "strand": "+",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": -4,
+            "overlap": 16,
+            "pearson": 0.1990181421256602,
+            "strand": "-",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 0,
+            "overlap": 13,
+            "pearson": 0.2665069265421591,
+            "strand": "+",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA0138.3",
+            "offset": 0,
+            "overlap": 10,
+            "pearson": 0.46506216683620144,
+            "strand": "+",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          }
+        ],
+        "status": "pass",
+        "training_detection_required": 0.01,
+        "training_member_detection_by_fold": [
+          0.23158302154559793,
+          0.24354501046754523,
+          0.22643634998122858
+        ],
+        "training_members_by_fold": [
+          7751,
+          5732,
+          7989
+        ],
+        "worst_pair": {
+          "control_matrix": "MA0138.3",
+          "offset": 0,
+          "overlap": 10,
+          "pearson": 0.46506216683620144,
+          "strand": "+",
+          "target_matrix": "MA0690.3",
+          "target_tf": "TBX21"
+        }
+      },
+      {
+        "all_three_folds_trained": null,
+        "candidate": "CTCF",
+        "comparisons": [
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.37859945484079693,
+            "strand": "+",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -5,
+            "overlap": 10,
+            "pearson": 0.4651139920578097,
+            "strand": "+",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": 1,
+            "overlap": 9,
+            "pearson": 0.4031599721633975,
+            "strand": "+",
+            "target_matrix": "MA0102.5",
+            "target_tf": "CEBPA"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": -6,
+            "overlap": 9,
+            "pearson": 0.2028628818590637,
+            "strand": "+",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -16,
+            "overlap": 10,
+            "pearson": 0.38513644851095186,
+            "strand": "-",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -4,
+            "overlap": 10,
+            "pearson": 0.3549779645949657,
+            "strand": "+",
+            "target_matrix": "MA0466.4",
+            "target_tf": "CEBPB"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 1,
+            "overlap": 7,
+            "pearson": 0.4646865531066919,
+            "strand": "+",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -6,
+            "overlap": 8,
+            "pearson": 0.5070621402326057,
+            "strand": "+",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": 0,
+            "overlap": 8,
+            "pearson": 0.42928747777165926,
+            "strand": "+",
+            "target_matrix": "MA0836.3",
+            "target_tf": "CEBPD"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 2,
+            "overlap": 8,
+            "pearson": 0.22169355506144428,
+            "strand": "+",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -16,
+            "overlap": 10,
+            "pearson": 0.4072689953813774,
+            "strand": "-",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -5,
+            "overlap": 10,
+            "pearson": 0.37025949415714565,
+            "strand": "+",
+            "target_matrix": "MA0838.1",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": -7,
+            "overlap": 8,
+            "pearson": 0.3445626017542698,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -16,
+            "overlap": 10,
+            "pearson": 0.45729201571708844,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -24,
+            "overlap": 9,
+            "pearson": 0.42312980061325495,
+            "strand": "-",
+            "target_matrix": "MA1636.2",
+            "target_tf": "CEBPG"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": -6,
+            "overlap": 9,
+            "pearson": 0.43953046361921183,
+            "strand": "+",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -23,
+            "overlap": 8,
+            "pearson": 0.4989095834120212,
+            "strand": "+",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -24,
+            "overlap": 9,
+            "pearson": 0.4591258667326963,
+            "strand": "+",
+            "target_matrix": "MA0800.2",
+            "target_tf": "EOMES"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 0,
+            "overlap": 8,
+            "pearson": 0.4249122563035968,
+            "strand": "-",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -12,
+            "overlap": 8,
+            "pearson": 0.503991599813768,
+            "strand": "+",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -13,
+            "overlap": 8,
+            "pearson": 0.4754013023015055,
+            "strand": "+",
+            "target_matrix": "MA0014.4",
+            "target_tf": "PAX5"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 1,
+            "overlap": 15,
+            "pearson": 0.2073335711588974,
+            "strand": "+",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": 3,
+            "overlap": 13,
+            "pearson": 0.21850684933039669,
+            "strand": "-",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -15,
+            "overlap": 16,
+            "pearson": 0.32648800185428717,
+            "strand": "-",
+            "target_matrix": "MA2094.1",
+            "target_tf": "PAX8"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": -2,
+            "overlap": 13,
+            "pearson": 0.30748263274526744,
+            "strand": "+",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -13,
+            "overlap": 18,
+            "pearson": 0.4735832672026754,
+            "strand": "-",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -15,
+            "overlap": 18,
+            "pearson": 0.4294272498550281,
+            "strand": "-",
+            "target_matrix": "MA0080.5",
+            "target_tf": "SPI1"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 2,
+            "overlap": 11,
+            "pearson": 0.33210884534567386,
+            "strand": "-",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": -2,
+            "overlap": 13,
+            "pearson": 0.5703367073967629,
+            "strand": "+",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -2,
+            "overlap": 13,
+            "pearson": 0.5156768297171501,
+            "strand": "+",
+            "target_matrix": "MA0081.3",
+            "target_tf": "SPIB"
+          },
+          {
+            "control_matrix": "MA0139.2",
+            "offset": 0,
+            "overlap": 10,
+            "pearson": 0.4176512872433976,
+            "strand": "-",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          },
+          {
+            "control_matrix": "MA1929.2",
+            "offset": 1,
+            "overlap": 9,
+            "pearson": 0.4962175531232734,
+            "strand": "-",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          },
+          {
+            "control_matrix": "MA1930.2",
+            "offset": -6,
+            "overlap": 10,
+            "pearson": 0.4567695948245174,
+            "strand": "+",
+            "target_matrix": "MA0690.3",
+            "target_tf": "TBX21"
+          }
+        ],
+        "status": "fail",
+        "training_detection_required": 0.01,
+        "training_member_detection_by_fold": null,
+        "training_members_by_fold": null,
+        "worst_pair": {
+          "control_matrix": "MA1929.2",
+          "offset": -2,
+          "overlap": 13,
+          "pearson": 0.5703367073967629,
+          "strand": "+",
+          "target_matrix": "MA0081.3",
+          "target_tf": "SPIB"
+        }
+      }
+    ],
+    "limitations": "A descriptive motif-dissimilarity screen, not a statistical motif similarity test or proof of biological independence; REST is a singleton comparator, never a TFClass family knockout.",
+    "maximum_allowed_pearson_exclusive": 0.5,
+    "method": "maximum flattened column-probability Pearson over both strands and every offset with >=80% of the shorter motif overlapping",
+    "minimum_overlap_fraction": 0.8,
+    "outcomes_used": false,
+    "selected": "REST",
+    "selection_rule": "First in prospective candidate order with raw-cell training-member detection >=1% in each of folds1-3, and maximum aligned probability-PFM Pearson strictly below0.5 against every included singlefactor matrix in the four focal trained-family unions. CTCF rejection was established before specifying this alternate order.",
+    "status": "pass"
+  },
+  "files": {
+    "results/interpretability/inputs/jaspar/MA0014.4.json": "51d9118b443f9de7eca6513f5d6a47396d89eda5dc382b0aecbfaf3a0abc6a38",
+    "results/interpretability/inputs/jaspar/MA0080.5.json": "92d6a0203b1985b823795a6c007e8c043faee0ec3f7c545999dabb9c98db5af4",
+    "results/interpretability/inputs/jaspar/MA0081.3.json": "cace59484fb6cf338d3f4f89abd4162ccfb1eb1712e7a6282076855e4026d504",
+    "results/interpretability/inputs/jaspar/MA0089.3.json": "01da577afb508e2c76bd610bce59972f737a7fe165581dd1541fbd546b2cb36a",
+    "results/interpretability/inputs/jaspar/MA0095.2.json": "6d22e91a5f51b9c5227a624a79240d32deb13c0d92eb403a708dadae1be3d3d9",
+    "results/interpretability/inputs/jaspar/MA0102.5.json": "1dc72bc154793c9072527629e62f62ddb61c0f9a9d5b464716f869ba07d76bed",
+    "results/interpretability/inputs/jaspar/MA0138.3.json": "bd65038c813f0c778653245884d1a0cbd0ba9a388e873aa4a0ce44d5ed4424a2",
+    "results/interpretability/inputs/jaspar/MA0139.2.json": "995fe3749c0212ac6974b6e96b8aebae812efcfa9d79a3ab94ebb31b0ce71508",
+    "results/interpretability/inputs/jaspar/MA0466.4.json": "478668ffc01f5bb3724c1295b2483c3b67319f74e7f3a0c4b4a5046de0d0879a",
+    "results/interpretability/inputs/jaspar/MA0506.1.json": "ce29b17ef51a57e578674ee83ab672dc02e926a8a388cc24903a6e07a5ffe577",
+    "results/interpretability/inputs/jaspar/MA0690.3.json": "5504b9aaad1043aee18789f3b8d16e8f4153cf34f94a9db05b8ea9f636177389",
+    "results/interpretability/inputs/jaspar/MA0800.2.json": "2c9831cd22e41149516c9cadc0ccf32a129357de3f92cacdace92a10bc7e0786",
+    "results/interpretability/inputs/jaspar/MA0836.3.json": "be329ed0837c580a8dcd0607be89fb5a0a27aba8ecaded4d9217929addfba676",
+    "results/interpretability/inputs/jaspar/MA0838.1.json": "12ebef4cfd9993170b3ce751b38f038432980c66e30890959d4a3d9a0f77d0fa",
+    "results/interpretability/inputs/jaspar/MA1636.2.json": "b6cc1edd16e6a12e5659681ea80c2480d08984781fe9d54f0a3ecf6de54aabb6",
+    "results/interpretability/inputs/jaspar/MA1929.2.json": "09d81ef84d199334aa10b94e0e929dbc7544363ebd351b6403670d49e57e21a9",
+    "results/interpretability/inputs/jaspar/MA1930.2.json": "45e9b28577a1ecec932d868e15546dbffc8f38bbd5a5103dd1fc9407e20985d2",
+    "results/interpretability/inputs/jaspar/MA2094.1.json": "09013d868ee1c875d76c53e6cbc9eb92ac94ca8b2b6ed0c5f70b64b96831d96f",
+    "results/interpretability/inputs/jaspar/MA2629.1.json": "7510d91bbfe1eb43183a8796e463fe70cbd3c1c081f131f5b5d796e2c7b80fcb",
+    "results/interpretability/inputs/tfclass_excerpt.html": "e684fd967d9036ebee9bef3f4327b2c7bbc5c077d2dfaad97fe34f2b662c9916",
+    "results/interpretability/inputs/tfclass_groups.tsv": "0a4d8ac88f986c530869883b5983612d45de6f06798dfc813763137a4c3e99b0"
+  },
+  "focal_tfs": [
+    "SPI1",
+    "CEBPA",
+    "PAX5",
+    "TBX21",
+    "REST"
+  ],
+  "group_definitions": {
+    "REST": {
+      "purpose": "singleton negative control; not a TFClass family",
+      "reason": "A negative-control TF intervention is not a broad-family biological hypothesis.",
+      "tfclass_family": "2.3.4",
+      "tfclass_family_expanded": false,
+      "tfclass_genus": "2.3.4.0.27"
+    }
+  },
+  "group_ids": {
+    "CEBPA": "1.1.8.1",
+    "PAX5": "3.2.2.2",
+    "REST": null,
+    "SPI1": "3.5.2.5",
+    "TBX21": "6.5.2"
+  },
+  "groups": {
+    "CEBPA": [
+      "CEBPA",
+      "CEBPB",
+      "CEBPG",
+      "CEBPD",
+      "CEBPE",
+      "DDIT3"
+    ],
+    "PAX5": [
+      "PAX2",
+      "PAX5",
+      "PAX8"
+    ],
+    "REST": [
+      "REST"
+    ],
+    "SPI1": [
+      "SPI1",
+      "SPIB",
+      "SPIC"
+    ],
+    "TBX21": [
+      "TBR1",
+      "EOMES",
+      "TBX21"
+    ]
+  },
+  "matrices": {
+    "CEBPA": [
+      {
+        "id": "MA0102.5",
+        "path": "results/interpretability/inputs/jaspar/MA0102.5.json",
+        "sha256": "1dc72bc154793c9072527629e62f62ddb61c0f9a9d5b464716f869ba07d76bed",
+        "status": "included"
+      }
+    ],
+    "CEBPB": [
+      {
+        "id": "MA0466.4",
+        "path": "results/interpretability/inputs/jaspar/MA0466.4.json",
+        "sha256": "478668ffc01f5bb3724c1295b2483c3b67319f74e7f3a0c4b4a5046de0d0879a",
+        "status": "included"
+      }
+    ],
+    "CEBPD": [
+      {
+        "id": "MA0836.3",
+        "path": "results/interpretability/inputs/jaspar/MA0836.3.json",
+        "sha256": "be329ed0837c580a8dcd0607be89fb5a0a27aba8ecaded4d9217929addfba676",
+        "status": "included"
+      }
+    ],
+    "CEBPG": [
+      {
+        "id": "MA0838.1",
+        "path": "results/interpretability/inputs/jaspar/MA0838.1.json",
+        "sha256": "12ebef4cfd9993170b3ce751b38f038432980c66e30890959d4a3d9a0f77d0fa",
+        "status": "included"
+      },
+      {
+        "id": "MA1636.2",
+        "path": "results/interpretability/inputs/jaspar/MA1636.2.json",
+        "sha256": "b6cc1edd16e6a12e5659681ea80c2480d08984781fe9d54f0a3ecf6de54aabb6",
+        "status": "included"
+      }
+    ],
+    "CTCF": [
+      {
+        "id": "MA0139.2",
+        "path": "results/interpretability/inputs/jaspar/MA0139.2.json",
+        "sha256": "995fe3749c0212ac6974b6e96b8aebae812efcfa9d79a3ab94ebb31b0ce71508",
+        "status": "included"
+      },
+      {
+        "id": "MA1929.2",
+        "path": "results/interpretability/inputs/jaspar/MA1929.2.json",
+        "sha256": "09d81ef84d199334aa10b94e0e929dbc7544363ebd351b6403670d49e57e21a9",
+        "status": "included"
+      },
+      {
+        "id": "MA1930.2",
+        "path": "results/interpretability/inputs/jaspar/MA1930.2.json",
+        "sha256": "45e9b28577a1ecec932d868e15546dbffc8f38bbd5a5103dd1fc9407e20985d2",
+        "status": "included"
+      }
+    ],
+    "EOMES": [
+      {
+        "id": "MA0800.2",
+        "path": "results/interpretability/inputs/jaspar/MA0800.2.json",
+        "sha256": "2c9831cd22e41149516c9cadc0ccf32a129357de3f92cacdace92a10bc7e0786",
+        "status": "included"
+      }
+    ],
+    "NRF1": [
+      {
+        "id": "MA0089.3",
+        "path": "results/interpretability/inputs/jaspar/MA0089.3.json",
+        "reason": "Heterodimer MAFG::NRF1 requires another partner; not a NRF1-only motif.",
+        "sha256": "01da577afb508e2c76bd610bce59972f737a7fe165581dd1541fbd546b2cb36a",
+        "status": "excluded"
+      },
+      {
+        "id": "MA0506.1",
+        "path": "results/interpretability/inputs/jaspar/MA0506.1.json",
+        "sha256": "ce29b17ef51a57e578674ee83ab672dc02e926a8a388cc24903a6e07a5ffe577",
+        "status": "included"
+      }
+    ],
+    "PAX5": [
+      {
+        "id": "MA0014.4",
+        "path": "results/interpretability/inputs/jaspar/MA0014.4.json",
+        "sha256": "51d9118b443f9de7eca6513f5d6a47396d89eda5dc382b0aecbfaf3a0abc6a38",
+        "status": "included"
+      }
+    ],
+    "PAX8": [
+      {
+        "id": "MA2094.1",
+        "path": "results/interpretability/inputs/jaspar/MA2094.1.json",
+        "sha256": "09013d868ee1c875d76c53e6cbc9eb92ac94ca8b2b6ed0c5f70b64b96831d96f",
+        "status": "included"
+      }
+    ],
+    "REST": [
+      {
+        "id": "MA0138.3",
+        "path": "results/interpretability/inputs/jaspar/MA0138.3.json",
+        "sha256": "bd65038c813f0c778653245884d1a0cbd0ba9a388e873aa4a0ce44d5ed4424a2",
+        "status": "included"
+      }
+    ],
+    "SPI1": [
+      {
+        "id": "MA0080.5",
+        "path": "results/interpretability/inputs/jaspar/MA0080.5.json",
+        "sha256": "92d6a0203b1985b823795a6c007e8c043faee0ec3f7c545999dabb9c98db5af4",
+        "status": "included"
+      }
+    ],
+    "SPIB": [
+      {
+        "id": "MA0081.3",
+        "path": "results/interpretability/inputs/jaspar/MA0081.3.json",
+        "sha256": "cace59484fb6cf338d3f4f89abd4162ccfb1eb1712e7a6282076855e4026d504",
+        "status": "included"
+      }
+    ],
+    "TBX21": [
+      {
+        "id": "MA0690.3",
+        "path": "results/interpretability/inputs/jaspar/MA0690.3.json",
+        "sha256": "5504b9aaad1043aee18789f3b8d16e8f4153cf34f94a9db05b8ea9f636177389",
+        "status": "included"
+      },
+      {
+        "id": "MA2629.1",
+        "path": "results/interpretability/inputs/jaspar/MA2629.1.json",
+        "reason": "Heterodimer GSC::TBX21 requires partner GSC; not a TBX21-only motif.",
+        "sha256": "7510d91bbfe1eb43183a8796e463fe70cbd3c1c081f131f5b5d796e2c7b80fcb",
+        "status": "excluded"
+      }
+    ],
+    "YY1": [
+      {
+        "id": "MA0095.2",
+        "path": "results/interpretability/inputs/jaspar/MA0095.2.json",
+        "sha256": "6d22e91a5f51b9c5227a624a79240d32deb13c0d92eb403a708dadae1be3d3d9",
+        "status": "included"
+      }
+    ]
+  },
+  "negative_control": "REST",
+  "path_base": "repository_root",
+  "rejected_control_groups": {
+    "CTCF": [
+      "CTCF",
+      "CTCFL"
+    ]
+  },
+  "retrieved_utc": "2026-11-30T05:31:47.452017+00:00",
+  "scanner_settings": {
+    "background": "ACGT composition of all retained input windows, ignoring N and counting overlapping windows separately; fixed for all scans",
+    "heterodimer_policy": "exact input retained but excluded from singlefactor/group labels; absent partner cannot be inferred",
+    "motif_union": "all included singlefactor profiles for each TF; group union only across actual eligible trained members",
+    "package": "MOODS-python",
+    "pseudocount_per_column": 0.01,
+    "pvalue": 0.0001,
+    "strands": [
+      "+",
+      "-"
+    ],
+    "threshold_precision": 2000,
+    "unknown_bases": "exclude every hit crossing an all-zero/N base",
+    "version": "1.9.4.1"
+  },
+  "schema_version": 1,
+  "source": {
+    "jaspar_release": "2026",
+    "jaspar_urls": {
+      "results/interpretability/inputs/jaspar/MA0014.4.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0014.4/?format=json",
+      "results/interpretability/inputs/jaspar/MA0080.5.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0080.5/?format=json",
+      "results/interpretability/inputs/jaspar/MA0081.3.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0081.3/?format=json",
+      "results/interpretability/inputs/jaspar/MA0089.3.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0089.3/?format=json",
+      "results/interpretability/inputs/jaspar/MA0095.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0095.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA0102.5.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0102.5/?format=json",
+      "results/interpretability/inputs/jaspar/MA0138.3.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0138.3/?format=json",
+      "results/interpretability/inputs/jaspar/MA0139.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0139.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA0466.4.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0466.4/?format=json",
+      "results/interpretability/inputs/jaspar/MA0506.1.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0506.1/?format=json",
+      "results/interpretability/inputs/jaspar/MA0690.3.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0690.3/?format=json",
+      "results/interpretability/inputs/jaspar/MA0800.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0800.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA0836.3.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0836.3/?format=json",
+      "results/interpretability/inputs/jaspar/MA0838.1.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA0838.1/?format=json",
+      "results/interpretability/inputs/jaspar/MA1636.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA1636.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA1929.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA1929.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA1930.2.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA1930.2/?format=json",
+      "results/interpretability/inputs/jaspar/MA2094.1.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA2094.1/?format=json",
+      "results/interpretability/inputs/jaspar/MA2629.1.json": "https://jaspar2026.elixir.no/api/v1/matrix/MA2629.1/?format=json"
+    },
+    "matrix_ids_from": "results/phase1/tf_list_pbmc.tsv",
+    "matrix_ids_source_sha256": "abffb54948f473cd179bc66ccce279234571ed80866c0f1821c6a9ccd00d28e2",
+    "tfclass_group_rule": "Subfamily where present; family for TBrain-related because subfamily level is absent (0).",
+    "tfclass_original_sha256": "986bb2b3e9aa0a714611b704ab5ac7492cdcd6baed96361f580ebc57a2f7750a",
+    "tfclass_original_size_bytes": 3226244,
+    "tfclass_paper": "https://doi.org/10.1093/nar/gks1123",
+    "tfclass_url": "http://www.edgar-wingender.de/huTFclassification.html",
+    "tfclass_version": "author draft October 05, 2018"
+  }
+}

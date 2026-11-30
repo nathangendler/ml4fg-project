@@ -1,3 +1,8 @@
 # An unavailable final value is an empty last TSV field, including its delimiter.
 results/final/**/scores.tsv whitespace=-blank-at-eol
 results/final/**/primary_comparisons.tsv whitespace=-blank-at-eol
+results/interpretability/**/eligibility.tsv whitespace=-blank-at-eol
+results/interpretability/**/knockout.tsv whitespace=-blank-at-eol
+results/interpretability/**/attention.tsv whitespace=-blank-at-eol
+# Matplotlib preserves spaces between SVG path-coordinate lines.
+figures/interpretability/**/*.svg whitespace=-blank-at-eol

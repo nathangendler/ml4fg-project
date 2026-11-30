@@ -1,0 +1,25 @@
+{
+  "analysis_id": "validation-sanity-v2-2026-11-30",
+  "archive": "results/interpretability/history/validation-sanity-v2-2026-11-30.zip",
+  "archive_sha256": "8c74710585126c25df8756ac7ebd749600554f022ddb698c021735c02d2d8b32",
+  "files": {
+    "figures/interpretability/validation-sanity-v2-2026-11-30/attention.png": "dbfc6a93b248c07f7dc06df8c864253b61c8dd0eb7b9f609bbaa1b50b6c1a70e",
+    "figures/interpretability/validation-sanity-v2-2026-11-30/attention.svg": "6e64d88ebc6ec07145aca2b4cd15c999f01bde37d1bda2bfde08bcfd9fa7dcf5",
+    "figures/interpretability/validation-sanity-v2-2026-11-30/knockout.png": "7daa76a04f700e48dffd3c5c2aad20202bd25d4d1ad3f8379ed083bb85db7a9a",
+    "figures/interpretability/validation-sanity-v2-2026-11-30/knockout.svg": "0240d3545414418fb915c0e54f989c69a8014c53ee35d8262c8562ee73bbbcad",
+    "results/interpretability/validation-sanity-v2-2026-11-30/README.md": "8969e84467b442d8bcb8891b2b31b7e3baf5d881d40f3dbaa32c83340191724b",
+    "results/interpretability/validation-sanity-v2-2026-11-30/analysis_spec.json": "d34e5d846ce5910000ef57a2d96cba3ef31ea3e34221ba2836952e3486f450a8",
+    "results/interpretability/validation-sanity-v2-2026-11-30/attention.tsv": "c17332bffad2af42c3025585e34798394d6e791d22969bff3c6d04378a110456",
+    "results/interpretability/validation-sanity-v2-2026-11-30/eligibility.tsv": "248962263ba2d925e578d3916dda2f332e0fd4ffc59b5a7e74711d30a02411ba",
+    "results/interpretability/validation-sanity-v2-2026-11-30/knockout.tsv": "ceadc19a1a6638f239501a5bb4b9886a9967f1b5ea80bfa35e401075f621247f",
+    "results/interpretability/validation-sanity-v2-2026-11-30/provenance/fold1.json": "2aaf4ca4474a1a28a20de55d4b52b30c74b5ee218df3c9cac2f1a54c3f90c216",
+    "results/interpretability/validation-sanity-v2-2026-11-30/provenance/report_source.py": "8f7d2242af179073d63608ffc00227079a4a9d33ac4d3f5dc55d389fff8e41ed",
+    "results/interpretability/validation-sanity-v2-2026-11-30/provenance/scan.json": "8ccf5ebf3d12bc8bebf1711d1f0f998fa7a00e655f636be31f458e3fd2046836",
+    "results/interpretability/validation-sanity-v2-2026-11-30/statistics.json": "970b853fbdf79c4206be6f3581dff029a50422afabb67043a4a59f6b1938638d",
+    "results/interpretability/validation-sanity-v2-2026-11-30/summary.json": "b51dc2b16a67719fc66c86b66d8a63cca4b32e88733d3127ba8c185151e942a9",
+    "results/interpretability/validation-sanity-v2-2026-11-30/superseded.json": "13eec60961cd7551a4a3e2b27f05166380bc943c9dbd2da1634c8f4a337a9bd1"
+  },
+  "note": "Original artifact bytes and reporting sources preserved; current validation reuses identical predictions. Extract relative paths into an audit checkout to inspect archived results.",
+  "schema_version": 1,
+  "status": "superseded_reporting_only"
+}

@@ -1,0 +1,137 @@
+{
+  "analysis_id": "validation-sanity-v4-2026-11-30",
+  "focused_tests": {
+    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I -m pytest tests/test_interpret.py tests/test_interpret_spec.py tests/test_interpret_inference.py tests/test_interpret_motifs.py tests/test_interpret_dispatch.py tests/test_interpret_report.py -q",
+    "passed": 91,
+    "seconds": 7.2,
+    "status": "pass",
+    "warnings": 23,
+    "warnings_note": "Anndata/Pandas and Matplotlib deprecation warnings; no failures."
+  },
+  "modal": {
+    "budget_note": "Future inference must fit the existing protected allocation after replication completes; this bound is not a current reservation.",
+    "cumulative_cap_usd": 30,
+    "future_one_hour_inference_reservation_bound_usd": 0.8756908,
+    "interpretation_jobs_launched": 0,
+    "validation_cost_usd": 0
+  },
+  "not_claimed": [
+    "Full repository test suite pass",
+    "Three-fold biological interpretation completed",
+    "Final test analysis readiness",
+    "Causal TF regulation or physical binding",
+    "Training-seed robustness"
+  ],
+  "real_validation": {
+    "bootstrap_replicates": 1000,
+    "coverage": {
+      "attention": {
+        "estimated": 21,
+        "total": 27,
+        "unavailable": 6
+      },
+      "knockout": {
+        "estimated": 21,
+        "total": 27,
+        "unavailable": 6
+      }
+    },
+    "defined_intervals": {
+      "attention": 21,
+      "knockout": 13
+    },
+    "eligible_interventions": 7,
+    "excluded_focal_tf": "PAX5: untrained in fold1; singleton and anchored group unavailable",
+    "inference": {
+      "attention_reduction": "sum intervention TF keys; uniform mean over heads and layers",
+      "changed_unit_conditions": 627,
+      "condition_batch": 8,
+      "device": "cpu",
+      "elapsed_seconds": 28.102234067000154,
+      "explicit_attention_logit_max_abs_difference": 9.5367431640625e-07,
+      "explicit_attention_logit_parity_status": "pass",
+      "explicit_attention_logit_tolerance": 0.0001,
+      "inference_precision": "float32, no autocast",
+      "region_batch": 8,
+      "reused_no_op_conditions": 297,
+      "stem_batches": 4,
+      "torch": "2.15.0+cpu"
+    },
+    "scan_seconds": 9.460781823999923,
+    "status": "pass"
+  },
+  "regeneration": {
+    "bootstrap_repeated": false,
+    "byte_identical_artifacts": 8,
+    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 make interpret-figures PY='.venv/bin/python -I' INTERPRET_SPEC=results/interpretability/validation-sanity-v4-2026-11-30/analysis_spec.json",
+    "inference_repeated": false,
+    "replayed_artifact_sha256": {
+      "figures/interpretability/validation-sanity-v4-2026-11-30/attention.png": "a9fc35107c3bd740a98abc027a23761e29a393a4835ff0493c06cebca46667ae",
+      "figures/interpretability/validation-sanity-v4-2026-11-30/knockout.png": "559230ec800a96f43b8cda6cb063d45aaf5e8fa4a591a714ea48f9626860a3d4",
+      "results/interpretability/validation-sanity-v4-2026-11-30/README.md": "e3c7ad430f95838564de20fd941705fca2c64db778aede4ca56f9d041f6020ee",
+      "results/interpretability/validation-sanity-v4-2026-11-30/attention.tsv": "84aef4e2dec8669e518622c16da2fa6a9fad8160b2755d2ce176c2904b01cb0e",
+      "results/interpretability/validation-sanity-v4-2026-11-30/eligibility.tsv": "1b09b942be45647dcec38664737a0701e5795bc0f51a6b7dc051ca71591eef7d",
+      "results/interpretability/validation-sanity-v4-2026-11-30/knockout.tsv": "b4cfd9b74c85f16744abdffdb57cdd890ae1d3ac9f4d31e932c61f24f5f4d04d",
+      "results/interpretability/validation-sanity-v4-2026-11-30/statistics.json": "3c2c1c74a52c4817bbc13773207c70871c283c8ab30e11cc7c50d66ddad12cb4",
+      "results/interpretability/validation-sanity-v4-2026-11-30/summary.json": "4f63f5a044799e063ef8408017a8a0eaa875abf31b45faca3c01dda37fe2ea45"
+    },
+    "status": "pass",
+    "svg_note": "SVG figures regenerated and visually checked; nondeterministic metadata dates/IDs are not part of the byte-identity claim."
+  },
+  "reporting_amendments": {
+    "history_manifests": [
+      "results/interpretability/history/validation-sanity-v2-2026-11-30.json",
+      "results/interpretability/history/validation-sanity-v3-2026-11-30.json"
+    ],
+    "initial_spec_note": "Superseded before scanning/inference to strengthen final fold coverage validation. Saved in local recovery audit.",
+    "initial_spec_sha256": "313268d70634f630f61475f09206100316d401b876f960c7d84e5627a3df2144",
+    "reuse_receipt": "results/interpretability/validation-sanity-v4-2026-11-30/inference_reuse.json",
+    "scientific_choices_unchanged_after_effects_seen": true
+  },
+  "schema_version": 1,
+  "scope": "Validation sanity only: four validation metacells, 32 chr16 regions, one original selected fold1 main_reg seed0 checkpoint. No final test conclusion.",
+  "slow_planted_gate": {
+    "assertions": "Original loss floor, full effect, half-expression effect, and knockout less than 10% of full effect retained.",
+    "cases": [
+      "cross_attention",
+      "adaln"
+    ],
+    "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_overfit.py",
+    "device": "cpu",
+    "executions": 1,
+    "historical_result_writing_enabled": false,
+    "passed": 2,
+    "python": "3.12.14",
+    "seconds": 1322.98,
+    "status": "pass",
+    "torch": "2.15.0+cpu"
+  },
+  "source_checks": {
+    "historic_results_unchanged": [
+      "results/phase1",
+      "results/phase2",
+      "results/phase3",
+      "results/phase4",
+      "results/trackM"
+    ],
+    "source_ruff_select_F": "pass",
+    "training_queue_hash_unchanged": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9"
+  },
+  "spec_sha256": "f25704731df9a46231d3e1bb53046fea8a7becc99dbfccf650de5455aa0e7b46",
+  "status": "pass_validation_only",
+  "updated_at_utc": "2026-11-30T05:54:21.175258+00:00",
+  "visual_review": {
+    "checks": [
+      "Explicit validation-only scope and sample sizes",
+      "Readable labels and legends without clipping",
+      "PAX5 unavailable markers visible",
+      "REST labeled singleton control",
+      "Legend distinguishes undefined intervals from intervals spanning reference"
+    ],
+    "figures": [
+      "figures/interpretability/validation-sanity-v4-2026-11-30/knockout.png",
+      "figures/interpretability/validation-sanity-v4-2026-11-30/attention.png"
+    ],
+    "status": "pass"
+  }
+}

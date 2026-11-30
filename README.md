@@ -93,6 +93,38 @@ It verifies the frozen data, source, checkpoint identities, ordered unit/region 
 
 The combined focused budget/runner/comparison/Modal/dispatcher/queue/reuse/finalizer/summary suite passed **113 tests in 30.28 seconds**, including 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone. The existing fold-1 bootstrap completed two full, byte-identical passes. New training, inference, three-fold comparisons and their exact regeneration remain completion gates handled by the running workflow.
 
+## Controlled TF interpretation
+
+The interpretation tooling and validation sanity check are complete; the final three-fold analysis awaits the completed Plan 002 selection. It lives in `src/ml4fg/interpretation/`, preserving the frozen top-level training and evaluation sources. It does not repeat the existing predictive evaluation or bootstrap comparisons. Paired baseline/intervention inference is a separate, focused analysis of `main_reg` seed 0 in each selected fold.
+
+[The input manifest](results/interpretability/inputs/manifest.json) pins exact human JASPAR 2026 profiles, TFClass membership and scanner settings. SPI1, CEBPA, PAX5 and TBX21 receive singleton and trained-member group interventions; REST is the sequence-validated **singleton negative control**, not a TFClass family knockout. PAX5 and its anchored group are unavailable in fold 1. The final scope is all test metacells and 256 chr8/chr9 regions selected by SHA-256 of peak ID before inspecting intervention effects. Each intervention has 32 controls matched on the number of expressed trained keys removed. Confidence intervals use 1,000 paired whole-metacell/whole-region resamples with matching repeated in every replicate. These are descriptive model sensitivities and attention associations, not causal effects or binding evidence.
+
+Install the local scanner without changing the remote training environment:
+
+```bash
+CC=gcc CXX=g++ .venv/bin/python -m pip install --require-hashes --no-deps -r env/interpretability-requirements.txt
+```
+
+The [completed validation check](results/interpretability/validation-sanity-v4-2026-11-30/verification.json) uses the original fold-1 checkpoint, 32 chr16 regions and four validation metacells. All **91 focused tests and both planted-motif tests passed**; saved tables, statistics, summary, report text and PNGs regenerate byte for byte. The plots explicitly identify validation-only results. The original preparation command was:
+
+```bash
+.venv/bin/python -I scripts/interpretability.py prepare --selection results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json --analysis-id validation-sanity-v4-2026-11-30 --grid val --n-regions 32 --unit-limit 4
+```
+
+After the replication finalizer produces the new selection, freeze and execute the final scope. The `validate`, `scan`, `run` and `report` commands also apply to the validation specification by substituting its path. `run` is local CPU inference; these commands do not launch Modal jobs.
+
+```bash
+.venv/bin/python -I scripts/interpretability.py prepare --selection results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json --analysis-id pbmc-controlled-2026-11-30 --n-regions 256
+.venv/bin/python -I scripts/interpretability.py validate --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
+.venv/bin/python -I scripts/interpretability.py scan --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I scripts/interpretability.py run --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json --device cpu
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I scripts/interpretability.py report --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
+```
+
+Specifications, tables, summaries and provenance are tracked under `results/interpretability/<analysis-id>/`; large scan/inference arrays remain in ignored `data/processed/interpretability/<analysis-id>/`. Figures go to `figures/interpretability/<analysis-id>/`. Regenerate figures from completed tables, without inference or another bootstrap, with `make interpret-figures PY='.venv/bin/python -I'`; set `INTERPRET_SPEC=results/interpretability/validation-sanity-v4-2026-11-30/analysis_spec.json` for validation figures. Conflicting frozen inputs or outputs fail rather than overwrite. See [Plan 003](plans/003-controlled-tf-interpretability.md) for the remaining completion gates.
+
+For final GPU inference, replace the local `run` step with `.venv/bin/python -I scripts/interpret_dispatch.py --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json --modal /home/davidx/.local/bin/modal`. This requires the completed replication selection, no other paid worker, a fresh official-price record at `results/interpretability/pricing-YYYY-MM-DD.json`, and sufficient shared inference allocation. It reserves one T4 worker for at most 3,600 seconds (at the recorded rates, at most $0.8756908 including CPU/RAM/startup/overhead), verifies collected outputs before deleting its own volume, and refuses ambiguous retries. Scanning, bootstrap and plotting stay local. Do not execute both CPU and GPU inference on the same frozen analysis.
+
 ## Tests
 
 ```
