@@ -143,7 +143,7 @@
     }
   ],
   "pending_reservation_note": "Cumulative prior evaluation allowance plus replication job reservations; credits and month changes do not replenish the $30 user budget.",
-  "pending_reservation_usd": 19.577695156999997,
+  "pending_reservation_usd": 19.458316190999998,
   "prediction_verification": {
     "method": "ml4fg.final_eval.load_predictions against frozen selection provenance; validate_data; no scoring/inference",
     "runs": [
@@ -196,9 +196,9 @@
   "pricing_source": "https://modal.com/pricing",
   "pricing_verified_date": "2026-11-29",
   "project_cost_observed_usd": 0.14098966,
-  "project_estimated_or_reserved_usd": 19.577695156999997,
+  "project_estimated_or_reserved_usd": 19.458316190999998,
   "project_spend_confirmed_usd": 0,
-  "remaining_unreserved_usd": 10.422304843000003,
+  "remaining_unreserved_usd": 10.541683809000002,
   "replication_budget": {
     "baseline_observation": {
       "billed_cost_usd": "0",
@@ -658,8 +658,9 @@
         "run_key": "fold2/main_reg/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-11-30T17:40:47.527944+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "running",
         "timeout_seconds": 3600
       },
       {
@@ -825,7 +826,13 @@
         "timeout_seconds": 1620
       },
       {
+        "accounted_usd": 0.638606474,
+        "app_id": null,
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 2579.952267849003,
+        "finished_at_utc": "2026-11-30T17:40:45.058927+00:00",
         "gpu": "T4",
         "job_id": "replication-f3-adaln_reg-s0-c03-recovery1",
         "memory_gib": 8,
@@ -840,7 +847,7 @@
         "shutdown_seconds": 10,
         "started_at_utc": "2026-11-30T16:57:30.405843+00:00",
         "startup_timeout_seconds": 120,
-        "status": "running",
+        "status": "complete",
         "timeout_seconds": 3034
       }
     ],

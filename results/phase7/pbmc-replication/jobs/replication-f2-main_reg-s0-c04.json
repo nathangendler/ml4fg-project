@@ -1,0 +1,51 @@
+{
+  "gpu": "T4",
+  "inputs": {
+    "data/processed/pbmc/folds/fold2/cells.tsv.gz": "7c2853a62b78e9f3df40565ee88afed7c8180577bfef5a149bcf42ebc550fa9f",
+    "data/processed/pbmc/folds/fold2/fold.json": "d508a87eaf71cd574b79f97b219c2dbf4d106eb3ede69b443b95260403714380",
+    "data/processed/pbmc/folds/fold2/metacells.h5ad": "c62848ef40d2b8952b8b7bb616353f07e93c19722979668408dc58342e9d0bd7",
+    "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+    "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c",
+    "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000013.pt": "40f175f1f1f7c2d013df66b036be78a36f2baee3d73d59f5ee3d91d91a0d1973",
+    "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000014.pt": "15c58420435eade66394d286349acd338d3ecebfa1a0bfd71b314169309524f0",
+    "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/identity.json": "f7554b1aa68ab31d8754a92a4d9b4cc65cebc8cc7e41ede778e170bc3ddf554d",
+    "results/final/protocol-replication.json": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6"
+  },
+  "job_id": "replication-f2-main_reg-s0-c04",
+  "mode": "train",
+  "protocol_path": "results/final/protocol-replication.json",
+  "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "replication-f2-main_reg-s0-c04",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-11-29",
+    "purpose": "training",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-11-29T23:46:34.406502+00:00",
+    "reserved_usd": 0.8756908,
+    "run_key": "fold2/main_reg/seed0",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-11-30T17:40:47.527944+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 3600
+  },
+  "runs": [
+    {
+      "fold": 2,
+      "model": "main_reg",
+      "resources": {
+        "max_hours": 3.4
+      },
+      "resume": true,
+      "seed": 0
+    }
+  ],
+  "schema_version": 1,
+  "source_sha256": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9",
+  "timeout_seconds": 3600
+}

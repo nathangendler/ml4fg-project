@@ -1,0 +1,28 @@
+{
+  "accounting": {
+    "accounted_usd": 19.458316190999998,
+    "by_purpose_usd": {
+      "inference": 0.0,
+      "pilot": 0.44189314,
+      "training": 18.516423050999997
+    },
+    "future_inference_reserve_usd": 5.0,
+    "remaining_usd": 10.541683809000002,
+    "running_workers": 0
+  },
+  "cancelled_job_id": "replication-f3-adaln_reg-s0-c03",
+  "checkpoint_sha256": "9b85cc503e73800c8bb284eb793fd6a0b1efd244ec0397542ea2d54d29ce28d1",
+  "dispatch_record_path": "data/recovery_reports/replication-f3-adaln_reg-s0-c03-recovery1.dispatch.json",
+  "dispatch_record_sha256": "e68f407c72730fe1305638047c6425bb4d19bc404e55bcf0a713245bb450dd6e",
+  "job_path": "results/phase7/pbmc-replication/jobs/replication-f3-adaln_reg-s0-c03-recovery1.json",
+  "job_sha256": "310b24c7372b4d910fd4bad505919f948990386eacda002c98df24473e864c87",
+  "outcome_path": "results/phase7/modal_jobs/replication-f3-adaln_reg-s0-c03-recovery1.json",
+  "outcome_sha256": "92f3909df01c7212037499fd520f107f4275640d868ba631a7503b2b5df658f2",
+  "recovery_job_id": "replication-f3-adaln_reg-s0-c03-recovery1",
+  "recovery_plan_sha256": "7b610fb3477d7b8867c984cf2270dbfed4ee93e83d0750798844205edbcae666",
+  "report_path": "results/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0.json",
+  "report_sha256": "f7ff9d2018816cc04e33be4fb916e8e5430aa33281a745b95c5675da0733a9c3",
+  "schema_version": 1,
+  "stopped_by": "budget",
+  "training_loop_hours": 2.550007802864992
+}

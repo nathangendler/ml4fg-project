@@ -1,4 +1,43 @@
 {
-  "job_path": "results/phase7/pbmc-replication/jobs/replication-f3-adaln_reg-s0-c03-recovery1.json",
-  "status": "recovering"
+  "completed_at_utc": "2026-11-30T17:40:45.637644+00:00",
+  "launches": [
+    {
+      "command": [
+        "systemd-inhibit",
+        "--what=idle:sleep",
+        "--mode=block",
+        "--why=Complete bounded PBMC project runs",
+        "/home/davidx/Downloads/ml4fg-project/.venv/bin/python",
+        "-I",
+        "scripts/replication_queue.py",
+        "--plan",
+        "results/phase7/pbmc-replication/job_plan.json",
+        "--modal",
+        "/home/davidx/Downloads/ml4fg-project/scripts/modal_detached.sh"
+      ],
+      "driver": "replication_queue",
+      "log": "data/recovery_reports/replication_queue-after-cancellation.log",
+      "pid": 318706
+    },
+    {
+      "command": [
+        "systemd-inhibit",
+        "--what=idle:sleep",
+        "--mode=block",
+        "--why=Complete bounded PBMC project runs",
+        "/home/davidx/Downloads/ml4fg-project/.venv/bin/python",
+        "-I",
+        "scripts/replication_finalize.py",
+        "--plan",
+        "results/phase7/pbmc-replication/job_plan.json",
+        "--modal",
+        "/home/davidx/Downloads/ml4fg-project/scripts/modal_detached.sh",
+        "--wait-for-queue"
+      ],
+      "driver": "replication_finalize",
+      "log": "data/recovery_reports/replication_finalize-after-cancellation.log",
+      "pid": 318707
+    }
+  ],
+  "status": "complete_queue_resumed"
 }

@@ -1,0 +1,15 @@
+{
+  "accounted_wall_seconds": 2579.952267849003,
+  "job_id": "replication-f3-adaln_reg-s0-c03-recovery1",
+  "job_path": "results/phase7/pbmc-replication/jobs/replication-f3-adaln_reg-s0-c03-recovery1.json",
+  "job_sha256": "310b24c7372b4d910fd4bad505919f948990386eacda002c98df24473e864c87",
+  "log_path": "data/recovery_reports/replication-f3-adaln_reg-s0-c03-recovery1.dispatch.log",
+  "outcome_path": "results/phase7/modal_jobs/replication-f3-adaln_reg-s0-c03-recovery1.json",
+  "outcome_sha256": "92f3909df01c7212037499fd520f107f4275640d868ba631a7503b2b5df658f2",
+  "reconciliation_seconds": 40.639161663995765,
+  "returncode": 0,
+  "schema_version": 1,
+  "started_at_utc": "2026-11-30T16:57:45.100892+00:00",
+  "status": "complete",
+  "wall_seconds": 2539.322527877004
+}
