@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "checked_at_utc": "2026-12-01T03:05:35.470971+00:00",
+  "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -m pytest tests/test_replication_collect_finalization.py -q",
+  "passed": 34,
+  "seconds": 12.54,
+  "source_sha256": "1a5fbf50d32672b8a6e2cb814a47cdbc4d2a0b578fd248ef8695539567458fda",
+  "tests_sha256": "d4a23768839ce06f2404697e8a30fdd53491f86ffdf1ebcf346b430b4d59e675",
+  "independent_review": "No remaining actionable findings after moving failed-attempt terminal status to after successful ledger reconciliation. Copy-failure and exactly-five-dispatch regressions pass.",
+  "paid_calls": 0,
+  "scientific_inference_repeated": false
+}

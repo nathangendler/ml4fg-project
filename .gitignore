@@ -8,6 +8,7 @@ checkpoints/
 *.hdf5
 results/**/preds/
 results/**/checkpoints/
+results/phase7/pbmc-replication/recoveries/**/execution-archive/**/*.npz
 .env
 .venv/
 *credentials*.json

@@ -958,8 +958,9 @@
         "run_key": "fold2/adaln_reg/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T03:06:43.848582+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "running",
         "timeout_seconds": 900
       },
       {
@@ -1035,7 +1036,13 @@
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.3141988,
+        "app_id": "ap-Rc9XY7KvLPbfK3dZxFcnbI",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": null,
+        "finished_at_utc": "2026-12-01T03:06:41.821289+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
         "memory_gib": 8,
@@ -1050,7 +1057,7 @@
         "shutdown_seconds": 10,
         "started_at_utc": "2026-12-01T02:04:20.487880+00:00",
         "startup_timeout_seconds": 120,
-        "status": "running",
+        "status": "complete",
         "timeout_seconds": 900
       }
     ],

@@ -1,0 +1,10 @@
+{
+  "cached_source": "/home/davidx/.cache/pip/http-v2/6/7/3/b/8/673b867861395765857e25256e8940716c539411a57ae138fd4bb690.body",
+  "installed_from": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/wheels/torch-2.15.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "official_hash_matches": true,
+  "official_index": "https://download.pytorch.org/whl/cpu/torch/",
+  "official_wheel_url": "https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3",
+  "purpose": "Local TorchVersion return deserialization only; remote inference remains torch 2.9.1+cu126.",
+  "wheel_bytes": 209530490,
+  "wheel_sha256": "0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3"
+}

@@ -1,0 +1,9 @@
+{
+  "compute_jobs": 0,
+  "expect": "missing",
+  "fixture_sha256": "6e932f0140f8fc493dcd2657bb20cbe2796341946bdaea8b130861f850d82987",
+  "modal_version": "1.6.4",
+  "network_calls": 0,
+  "reproduced_exception": "Deserialization failed because the 'torch' module is not available in the local environment.",
+  "status": "pass"
+}

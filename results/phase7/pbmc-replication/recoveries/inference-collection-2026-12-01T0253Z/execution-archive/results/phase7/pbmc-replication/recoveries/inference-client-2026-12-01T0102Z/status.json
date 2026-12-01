@@ -1,0 +1,5 @@
+{
+  "error": "Inference CLI failed or has no unique app receipt; liability retained",
+  "error_type": "ValueError",
+  "status": "failed_requires_reconciliation"
+}

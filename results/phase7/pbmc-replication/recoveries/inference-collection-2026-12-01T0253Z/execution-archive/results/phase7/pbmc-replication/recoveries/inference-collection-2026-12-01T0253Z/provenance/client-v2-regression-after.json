@@ -1,0 +1,14 @@
+{
+  "compute_jobs": 0,
+  "deserialized_remote_torch_version": "2.9.1+cu126",
+  "expect": "present",
+  "fixture_sha256": "6e932f0140f8fc493dcd2657bb20cbe2796341946bdaea8b130861f850d82987",
+  "json_result_matches": true,
+  "modal_serialization_roundtrip_matches": true,
+  "modal_version": "1.6.4",
+  "network_calls": 0,
+  "restored_type": "torch.torch_version.TorchVersion",
+  "status": "pass",
+  "torch_cuda_build": null,
+  "torch_version": "2.15.0+cpu"
+}

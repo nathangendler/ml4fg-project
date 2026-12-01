@@ -2,6 +2,8 @@
 
 ## 2026-12-01 inference recovery update
 
+At 02:58 UTC, the retry's three saved outputs passed local verification. Remote inference had completed successfully; its CLI failed afterward while decoding a PyTorch version object. The [collection continuation](../results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/README.md) closes that existing reservation at its full $0.3141988 bound without another inference call or reservation. Only the five untouched reservations remain for GPU evaluation. The previous failed-call liability remains separate; collection changes no allocation or protected total below.
+
 The 24-entry training queue is complete. The first new inference call failed in the local Modal client and was subsequently cancelled remotely before publishing test predictions. Its entire $0.3141988 reservation remains accounted for. A distinct 900-second recovery call reserves another $0.3141988; the five untouched inference reservations remain intact. The original fold-1 predictions continue to be reused without model inference.
 
 At recovery admission (02:04 UTC), conservative costs and outstanding reservations total **$20.60465702**: prior allowance $0.50, pilots $0.44189314, training $17.46337228 and inference $2.19939160. The remaining inference allocation is $2.80060840. Including that allocation and $3 contingency gives **$26.40526542**, leaving $3.59473458 outside these protections. The planned $0.8756908 interpretation bound fits inside the remaining inference allocation, subject to its completion and budget gates. All amounts include failed attempts and remain bounds pending final billing; December credits do not replenish the cumulative $30 cap.

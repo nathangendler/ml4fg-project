@@ -36,6 +36,12 @@ After inference, the finalizer scores folds 2 and 3 locally, runs all six regist
 
 ## Verification
 
+### Collecting completed inference, 1 December 2026
+
+The retry completed remotely and saved predictions, metadata and validation replay at about 02:14 UTC. Its local client then failed to deserialize the returned `torch.__version__` object because the isolated CLI lacked PyTorch. The [collection recovery](../phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/README.md) preserves the code-1 CLI traceback and previous failed attempt. Downloaded outputs passed the unchanged finalizer validator against the frozen selection and checkpoint; historical-precision validation BCE matches exactly. **This inference will not be repeated.**
+
+The isolated client now includes CPU PyTorch, with an offline reproduction of the missing-module failure and passing return-deserialization, JSON and round-trip checks afterward. No scientific source or remote environment changed. `scripts/replication_collect_finalization.py` passed 34 focused tests, independent review and read-only admission, then launched at 03:06 UTC. It collects the existing artifacts and retains the retry's full $0.3141988 cost, then permits only the five untouched original reservations and the existing CPU finalization sequence. The new admission links the earlier recovery and both failed CLI records; successful artifact collection does not erase the return code. No additional GPU reservation is needed, so the protected total remains $26.40526542 before the remaining calls reconcile. The recovery's `status.json` and the canonical finalization journal distinguish collection, continuing evaluation and actual completion.
+
 ### Inference client recovery, 1 December 2026
 
 The first new inference call, fold-2 cross-attention, failed locally with a Modal client `_transport` error at 01:02:52 UTC. Its detached remote input was subsequently cancelled and the app stopped at 01:04:26 UTC. The validation replay passed exactly at historical precision, but no test predictions or metadata survived. The [recovery evidence](../phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/README.md) preserves the original failed journal, CLI/remote logs and partial validation artifact. Only that partial remote validation file was removed after archival; no completed inference was discarded.

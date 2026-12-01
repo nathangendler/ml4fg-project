@@ -1,4 +1,5 @@
 {
-  "started_at_utc": "2026-12-01T02:04:20.414266+00:00",
-  "status": "admitted"
+  "error": "Inference CLI failed or has no unique app receipt; liability retained",
+  "error_type": "ValueError",
+  "status": "failed_requires_reconciliation"
 }

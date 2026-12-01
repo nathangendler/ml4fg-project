@@ -1,0 +1,20 @@
+[
+  {
+    "filename": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/preds",
+    "type": "dir",
+    "created_modified": "2026-11-30 21:14:32-05:00",
+    "size": 15
+  },
+  {
+    "filename": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/main_reg_s0.metadata.json",
+    "type": "file",
+    "created_modified": "2026-11-30 21:14:32-05:00",
+    "size": 1194454
+  },
+  {
+    "filename": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/main_reg_s0.validation-replay.json",
+    "type": "file",
+    "created_modified": "2026-11-30 21:04:51-05:00",
+    "size": 1273
+  }
+]

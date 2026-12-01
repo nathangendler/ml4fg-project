@@ -1,0 +1,118 @@
+{
+  "accounting": {
+    "accounted_usd": 20.604657019999998,
+    "by_purpose_usd": {
+      "inference": 2.1993916000000002,
+      "pilot": 0.44189314,
+      "training": 17.463372279999998
+    },
+    "future_inference_reserve_usd": 2.8006083999999998,
+    "remaining_usd": 9.395342980000002,
+    "running_workers": 0
+  },
+  "archives": {
+    "data/recovery_reports/replication-infer-f2-main_reg-s0-20261130.finalize.log": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/data/recovery_reports/replication-infer-f2-main_reg-s0-20261130.finalize.log",
+      "sha256": "c2c4c14fffe6b114cfb60c7311827295e9aed3d04918c2381fbb04545e18d772"
+    },
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json",
+      "sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707"
+    },
+    "results/interpretability/pricing-2026-12-01.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/interpretability/pricing-2026-12-01.json",
+      "sha256": "4938e3fadddfd523bfd1babe54a2f555fb6ddf2e4acac1ca5fbab187c9ab293f"
+    },
+    "results/phase7/modal_usage.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/modal_usage.json",
+      "sha256": "902c1569e38694352ad2467742561bbbaee69d813479de65342b7934edffbddf"
+    },
+    "results/phase7/pbmc-replication/finalization.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/finalization.json",
+      "sha256": "7b1016acda30938232b6507eb9378d6ca1b224be8c85fe969d8b8da388e8847e"
+    },
+    "results/phase7/pbmc-replication/job_plan.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/job_plan.json",
+      "sha256": "f40cac3b5960ea99460b0a0799e0631c9ec451c9ce77dda22042c47d5f2f98b8"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json",
+      "sha256": "8dd33831212f117c54ef48e80868a5b0c1f6ed4005cf9a06022ce74b90ffc0c5"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/admission-apps.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/admission-apps.json",
+      "sha256": "39dbdedf81f22eb3a915def611ab23e3b84955c3b2b48ef71a741d64874b2d8a"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/admission-remote-files.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/admission-remote-files.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-install-report.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-install-report.json",
+      "sha256": "1c1bd593ecf80a7196b00c1c7c408c7376072766864a3c838c8c2419d4d51352"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.json",
+      "sha256": "2a427a0fb7859e952e6fc8979d8e844697375cab27bb6fed0748f75da99db718"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.py": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.py",
+      "sha256": "ac74e8bc754edd592a9fb68f1cd21f917f873baac9efad220fc22e46c4af9315"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-requirements.txt": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-requirements.txt",
+      "sha256": "ba16a3c1ebd29ec98119a7e9c9d9c2c417b5d92aeaf00cfaf490a11e8c18c900"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-validation.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-validation.json",
+      "sha256": "9ea5788fb427664f7fd3efd5939c23d647c3ea4e3571707e0eed52f2682771b7"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/partial-validation-replay.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/partial-validation-replay.json",
+      "sha256": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/remote.log": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/remote.log",
+      "sha256": "cca689ea24585feb050e9ebed2aed22d9f720c7ec1073802ef941d978507a0c4"
+    },
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/stopped-proof.json": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/stopped-proof.json",
+      "sha256": "1e650aad747d036313c838d65402bf870955c6afa583f48e0eddaf08e7a93fd6"
+    },
+    "scripts/modal_detached.sh": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/scripts/modal_detached.sh",
+      "sha256": "5f1456a00f4ded2f912977ceda0d2132ea5d23d56ad45fae264d2b010ed8a9e4"
+    },
+    "scripts/replication_resume_finalization.py": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/scripts/replication_resume_finalization.py",
+      "sha256": "3a22950daec44728c27c585c527fafa40167faf634e072b00b4a1c3b5d3ed90d"
+    },
+    "tests/test_replication_resume_finalization.py": {
+      "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/tests/test_replication_resume_finalization.py",
+      "sha256": "df8a4f064be78b9a54ec2adba8496c4cccfc85ad1d89a797e25df4bbaf4619c7"
+    }
+  },
+  "continuation_source_sha256": "3a22950daec44728c27c585c527fafa40167faf634e072b00b4a1c3b5d3ed90d",
+  "failed_reservation_retained_usd": 0.3141988,
+  "plan_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json",
+  "plan_sha256": "8dd33831212f117c54ef48e80868a5b0c1f6ed4005cf9a06022ce74b90ffc0c5",
+  "retry_reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-12-01",
+    "purpose": "inference",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-12-01T02:04:20.324629+00:00",
+    "reserved_usd": 0.3141988,
+    "run_key": "fold2/main_reg/seed0",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "startup_timeout_seconds": 120,
+    "status": "reserved",
+    "timeout_seconds": 900
+  },
+  "schema_version": 1
+}
