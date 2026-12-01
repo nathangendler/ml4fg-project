@@ -1,5 +1,7 @@
 # Plan: TF-conditioned single-cell accessibility model
 
+> **Evidence completion, 2026-12-01:** The adopted $30 PBMC tier is complete: nine seed-0 runs, six paired comparisons with exact replay, and controlled TF interpretation with reviewed reproducible figures. [FINAL_SCOPE.md](FINAL_SCOPE.md) records the actual evidence, bone-marrow/scBasset/extra-seed deferrals and remaining paper/PDF work. The plan below retains its original broader ambitions; it is not evidence that deferred experiments ran or that the current rubric is confirmed.
+
 Written 2026-11-08. Revised after review rounds 1 to 5 (`docs/reviews/`). Covers the whole project; the midcourse report is the first checkpoint. The owner chose not to plan against due dates, so work is ordered by dependency and sized in working days.
 
 **Current scope amendment:** Section 8 records the adopted 2026-11-30 PBMC submission scope and $30 cumulative Modal constraint. It supersedes the historical GCP, extra-seed, bone-marrow and standalone-scBasset execution commitments below without erasing them. [FINAL_SCOPE.md](FINAL_SCOPE.md) is the current evidence and claims inventory.
