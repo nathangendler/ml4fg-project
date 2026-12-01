@@ -143,7 +143,7 @@
     }
   ],
   "pending_reservation_note": "Cumulative prior evaluation allowance plus replication job reservations; credits and month changes do not replenish the $30 user budget.",
-  "pending_reservation_usd": 20.604657019999998,
+  "pending_reservation_usd": 19.915190714999998,
   "prediction_verification": {
     "method": "ml4fg.final_eval.load_predictions against frozen selection provenance; validate_data; no scoring/inference",
     "runs": [
@@ -196,9 +196,9 @@
   "pricing_source": "https://modal.com/pricing",
   "pricing_verified_date": "2026-11-29",
   "project_cost_observed_usd": 0.14098966,
-  "project_estimated_or_reserved_usd": 20.604657019999998,
+  "project_estimated_or_reserved_usd": 19.915190714999998,
   "project_spend_confirmed_usd": 0,
-  "remaining_unreserved_usd": 9.395342980000002,
+  "remaining_unreserved_usd": 10.084809285000002,
   "replication_budget": {
     "baseline_observation": {
       "billed_cost_usd": "0",
@@ -945,7 +945,13 @@
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.222439043,
+        "app_id": "ap-HAStnUDkqcQDk3YPk5goLb",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 578.7624665629992,
+        "finished_at_utc": "2026-12-01T03:16:22.643238+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f2-adaln_reg-s0-20261130",
         "memory_gib": 8,
@@ -960,11 +966,17 @@
         "shutdown_seconds": 10,
         "started_at_utc": "2026-12-01T03:06:43.848582+00:00",
         "startup_timeout_seconds": 120,
-        "status": "running",
+        "status": "complete",
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.17228061,
+        "app_id": "ap-pHAYiMIQLSjLCexJrTeR21",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 337.56977271000505,
+        "finished_at_utc": "2026-12-01T03:22:00.300974+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f2-xchrom_tf-s0-20261130",
         "memory_gib": 8,
@@ -977,12 +989,19 @@
         "run_key": "fold2/xchrom_tf/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T03:16:22.703453+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "complete",
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.189304576,
+        "app_id": "ap-Kp5jr57FSIVPVHdxRsDuYn",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 419.4315051339945,
+        "finished_at_utc": "2026-12-01T03:28:59.837940+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f3-main_reg-s0-20261130",
         "memory_gib": 8,
@@ -995,12 +1014,19 @@
         "run_key": "fold3/main_reg/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T03:22:00.375510+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "complete",
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.153017403,
+        "app_id": "ap-tyEyZQh4uyoCPjLbizjJX5",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 244.9403881670005,
+        "finished_at_utc": "2026-12-01T03:33:04.829754+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f3-adaln_reg-s0-20261130",
         "memory_gib": 8,
@@ -1013,12 +1039,19 @@
         "run_key": "fold3/adaln_reg/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T03:28:59.872285+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "complete",
         "timeout_seconds": 900
       },
       {
+        "accounted_usd": 0.144486063,
+        "app_id": "ap-O0eTTfNFgUNMZzoFhJztXJ",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
         "cpu": 2,
+        "dispatch_wall_seconds": 203.91643844899954,
+        "finished_at_utc": "2026-12-01T03:36:28.855414+00:00",
         "gpu": "T4",
         "job_id": "replication-infer-f3-xchrom_tf-s0-20261130",
         "memory_gib": 8,
@@ -1031,8 +1064,9 @@
         "run_key": "fold3/xchrom_tf/seed0",
         "schema_version": 1,
         "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T03:33:04.916587+00:00",
         "startup_timeout_seconds": 120,
-        "status": "reserved",
+        "status": "complete",
         "timeout_seconds": 900
       },
       {

@@ -1,0 +1,16 @@
+{
+  "status": "implementation_verified_final_render_pending",
+  "checked_at_utc": "2026-12-01T04:36:45.355954+00:00",
+  "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_plot_replication_evaluation.py",
+  "passed": 9,
+  "seconds": 14.99,
+  "synthetic_visual_review": "pass; labels and captions legible without clipping",
+  "real_snapshot_rendered": false,
+  "inference_performed": false,
+  "statistics_recomputed": false,
+  "source_sha256": {
+    "scripts/plot_replication_evaluation.py": "81a6b0f82e8ffb54d0f51f49e397ded12524f1c913d3b6ef2e330be65a12ffca",
+    "tests/test_plot_replication_evaluation.py": "bc70c3ae175b5eac3e5c4cd3812f3c606a8af9c6b833b401e5fdbc3a48b7a6c8"
+  },
+  "final_gate": "Completed finalization index, six comparison rows and saved-prediction regeneration, followed by real-figure visual review and deterministic rerender."
+}

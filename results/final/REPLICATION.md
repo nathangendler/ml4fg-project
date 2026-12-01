@@ -1,6 +1,8 @@
 # PBMC replication and uncertainty
 
-The fold-1 paired bootstrap and byte-identical replay are complete using existing saved predictions. **The six new fold-2/3 training runs reached their declared limits, and the 24-entry queue completed on 1 December 2026 at about 00:54 UTC. Three-fold test evaluation and uncertainty analysis are still in progress.** The nine-run [selection](experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json) is frozen, and original fold-1 predictions were reused unchanged. The [finalization journal](../phase7/pbmc-replication/finalization.json) records current progress. Training began on 29 November at 23:46 UTC; its reboot interruption and later cancelled-call recovery remain preserved in their separate records below.
+**All six new inference runs completed and were collected by 03:36 UTC on 1 December 2026.** The nine-run [selection](experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json) is frozen, original fold-1 predictions were reused unchanged, and folds 2/3 have saved evaluation JSON and score tables. The [414-check audit](../phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/inference-completion-verification.json) verifies all nine saved prediction arrays, six new inference receipts, checkpoint/report identities, recovery links and retained failure costs. Three-fold paired comparisons, full regeneration verification and volume cleanup are still running locally; inference completion alone is not finalization completion. The [finalization journal](../phase7/pbmc-replication/finalization.json) records current progress.
+
+All six new training runs reached their declared limits, and the 24-entry queue completed at about 00:54 UTC. Training began on 29 November at 23:46 UTC; its reboot interruption and later cancelled-call recovery remain preserved in their separate records below. Five new validation replays match the recorded historical BCE exactly; fold-3 adaLN differs by 2.98e-8. All six pass the frozen 0.001 tolerance; the largest FP32 difference is 4.43e-6. The earlier fold-1 paired bootstrap and byte-identical replay remain complete.
 
 The [bootstrap appendix](experiments/pbmc-final/snapshots/evaluation-2026-11-29/uncertainty/README.md) reports 10,000 paired replicates per comparison. Cross-attention minus adaLN has a 95% interval of [0.008683, 0.213798]; cross-attention minus TF-input XChrom has [-0.041957, 0.558966]. These are conditional on one fitted seed and one fold. They do not establish training-seed robustness or general superiority.
 
@@ -35,6 +37,16 @@ The ignored local queue journal is `data/recovery_reports/replication-<job-plan-
 After inference, the finalizer scores folds 2 and 3 locally, runs all six registered paired comparisons, and performs a second complete CPU bootstrap to verify byte-identical JSON/TSV regeneration. It produces `results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/SUMMARY.md`, with training stop reasons, conditional intervals, artifact fingerprints and a cost snapshot. These later results are not yet available at this milestone. After rechecking the local checkpoints and predictions, it removes only the two task-owned temporary Modal volumes. Any failure retains the relevant artifacts and budget liability for explicit reconciliation.
 
 ## Verification
+
+The new `scripts/plot_replication_evaluation.py` renderer passed nine focused tests and synthetic visual review. It reads only saved JSON and requires the completed finalization index, verified comparison replay and owned-volume cleanup before producing a three-fold paired-interval/Pearson figure. It preserves undefined results and labels the single seed, conditional intervals, unequal training durations and budget stops. No final figure has been rendered yet. After finalization, run:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python -I scripts/plot_replication_evaluation.py \
+  --selection results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json
+```
+
+Outputs are PNG, SVG and a deterministic provenance receipt under `figures/final/replication-2026-11-30/`. Final visual review and byte-identical regeneration remain required; the synthetic check is not a final result. See [renderer verification](replication-figure-verification.json).
 
 ### Collecting completed inference, 1 December 2026
 

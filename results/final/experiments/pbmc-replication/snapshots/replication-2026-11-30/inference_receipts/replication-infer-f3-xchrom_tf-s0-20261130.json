@@ -1,0 +1,101 @@
+{
+  "accounted_wall_seconds": 203.91643844899954,
+  "app_id": "ap-O0eTTfNFgUNMZzoFhJztXJ",
+  "artifacts": {
+    "metadata": {
+      "path": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/xchrom_tf_s0.metadata.json",
+      "sha256": "e68a770d4791537277e0e4bc1d235d7472bb4d8ff114f95ab376aed31f7556b5"
+    },
+    "predictions": {
+      "path": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/preds/xchrom_tf_s0.npz",
+      "sha256": "935c44a3d06eb4769f7aeef779638d77f13fe403f5f74c4acc2746153c5db3eb"
+    },
+    "validation_replay": {
+      "path": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/xchrom_tf_s0.validation-replay.json",
+      "sha256": "e96f20dbf969fe75e2a2bfba860d3199e8e36d1eb85cecf254353a8a4d4aaf94"
+    }
+  },
+  "checkpoint_sha256": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+  "data_identity": {
+    "fold": 3,
+    "heldout_lineage": "ILC",
+    "n_tfs": 406,
+    "n_train_regions": 84473,
+    "n_train_units": 265,
+    "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+    "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+    "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+  },
+  "dispatch_wall_seconds": 58.47439404000761,
+  "job_id": "replication-infer-f3-xchrom_tf-s0-20261130",
+  "log_path": "data/recovery_reports/replication-infer-f3-xchrom_tf-s0-20261130.finalize.log",
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "replication-infer-f3-xchrom_tf-s0-20261130",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-11-30",
+    "purpose": "inference",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-12-01T00:55:57.387465+00:00",
+    "reserved_usd": 0.3141988,
+    "run_key": "fold3/xchrom_tf/seed0",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-12-01T03:33:04.916587+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 900
+  },
+  "returncode": 0,
+  "run": "fold3/xchrom_tf/seed0",
+  "runtime": {
+    "cpu_limit": 2,
+    "device": "cuda",
+    "elapsed_seconds": 29.832571444,
+    "gpu": "Tesla T4",
+    "memory_limit_mib": 8192,
+    "python": "3.12.10",
+    "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+    "timeout_seconds": 900,
+    "torch": "2.9.1+cu126"
+  },
+  "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+  "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+  "started_at_utc": "2026-12-01T03:33:04.921402+00:00",
+  "status": "complete",
+  "validation_replay": {
+    "device": "cuda",
+    "float32_absolute_difference": 0.0,
+    "float32_bce": 0.25161293148994446,
+    "grid": "val_metacells_x_chr16",
+    "historical_absolute_difference": 0.0,
+    "historical_amp": false,
+    "historical_precision_bce": 0.25161293148994446,
+    "n_regions": 3635,
+    "n_units": 32,
+    "provenance": {
+      "checkpoint_sha256": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84473,
+        "n_train_units": 265,
+        "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+        "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "fold": 3,
+      "model": "xchrom_tf",
+      "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+      "seed": 0,
+      "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707"
+    },
+    "reported_bce": 0.25161293148994446,
+    "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+    "status": "pass",
+    "tolerance": 0.001
+  }
+}

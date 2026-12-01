@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** IN PROGRESS; the six new training runs reached their declared limits and the 24-entry queue completed on 2026-12-01. The nine-run seed-0 selection is frozen and original fold-1 predictions are reused. New inference and three-fold comparisons remain pending; a guarded continuation started at 02:04 UTC after the first inference client's failure. See `results/final/REPLICATION.md` and the finalization journal for actual completion.
+- **Status:** IN PROGRESS; all six new training and inference runs are complete, the nine-run seed-0 selection is frozen, and original fold-1 predictions are reused unchanged. Folds 2/3 have saved evaluation JSON and score tables; the 2026-12-01 04:19 UTC audit passed 414 inference/provenance/recovery checks. Three-fold paired comparisons, complete regeneration and cleanup remain in progress under the bounded collection continuation. See `results/final/REPLICATION.md` and the finalization journal for actual completion.
 - **Priority / effort / risk:** P1 / L (roughly 1–2 engineering days plus budget-limited compute) / HIGH scientific and schedule risk.
 - **Active budget:** $30 total Modal usage for this work, supplied by the user on 2026-11-29; this supersedes the old GCP budget for these plans.
 - **Category:** direction / reproducibility.
@@ -138,7 +138,7 @@ Default mode refuses missing budget-selected seeds/folds. A completed reduced ti
 - [x] Those focused checks include 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone.
 - [x] T4 pilot measured and the fixed nine-run tier frozen using cost/coverage: six new runs, 24 chunks, 18.15 loop-hours, with the other 18 reference entries explicitly deferred. The finite queue launched against the frozen protocol and matching ledger reservations.
 - [x] Existing fold-1 predictions produced two registered 10,000-replicate comparisons; independent full replay reproduced JSON/TSV byte for byte. Results and verification are in the snapshot's `uncertainty/` appendix.
-- [x] A finite finalizer is running and waiting for queue completion; it audits final caps, infers only the six new models, collects and verifies artifacts, scores locally, reproduces the three-fold comparisons, generates the summary and cleans up the two task-owned temporary volumes. Its execution is not yet complete.
+- [x] The finite finalizer and guarded recovery collected all six new models' outputs and scored folds 2/3. Nine saved arrays, six immutable receipts and recovery/cost links pass the 414-check audit. Local paired comparisons, regeneration, summary and owned-volume cleanup remain pending; finalizer execution is not yet complete.
 - [ ] The selected $30 workload is completed or precisely accounted for; all 27 reference entries retain explicit completed/deferred/failed coverage, and no partial study is labelled full replication.
 - [ ] All available matched comparison rows use the registered 10,000 replicates; the full three-fold/three-seed claim is enabled only with six complete rows and the full declared seed set. Reduced-budget analyses remain descriptive.
 - [ ] The cumulative Modal ledger, including reserved/pending costs, is <=$30; no extra GCP budget or monthly credit was assumed.

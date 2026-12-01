@@ -1,5 +1,11 @@
 # Budget
 
+## 2026-12-01 inference completion update
+
+All six new inference jobs were collected by 03:36 UTC. At 04:19 UTC, the [verified ledger snapshot](../results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/inference-completion-verification.json) accounted for **$19.915190715**: earlier evaluation allowance $0.50, pilots $0.44189314, training $17.46337228 and inference $1.509925295. This includes the separate failed inference attempt and collected retry at their full $0.3141988 bounds each. No paid worker is active; CPU comparisons and replay run locally.
+
+The unspent protected inference/interpretation allocation is **$3.490074705**. Including it and $3 contingency gives the unchanged **$26.40526542** protected total, leaving $3.59473458 outside those protections under the cumulative $30 ceiling. The planned $0.8756908 interpretation job fits within the protected allocation but has not yet been dispatched. These remain conservative accounted bounds, not a finalized invoice; deferred work is not reopened by released bounds.
+
 ## 2026-12-01 inference recovery update
 
 At 02:58 UTC, the retry's three saved outputs passed local verification. Remote inference had completed successfully; its CLI failed afterward while decoding a PyTorch version object. The [collection continuation](../results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/README.md) closes that existing reservation at its full $0.3141988 bound without another inference call or reservation. Only the five untouched reservations remain for GPU evaluation. The previous failed-call liability remains separate; collection changes no allocation or protected total below.
