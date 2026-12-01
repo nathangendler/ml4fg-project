@@ -1,0 +1,44 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/davidxionghl/main/ap-KL0d7ccS3F6OXuRBQVa5nU
+Building image im-JfmysQCapX82h9IoM9m9Jn
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install --no-deps -e /workspace/ml4fg-project
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Obtaining file:///workspace/ml4fg-project
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: ml4fg
+  Building editable for ml4fg (pyproject.toml): started
+  Building editable for ml4fg (pyproject.toml): finished with status 'done'
+  Created wheel for ml4fg: filename=ml4fg-0.0.1-0.editable-py3-none-any.whl size=1147 sha256=4f419e3729c2508462f1672f24569efe4a9b7cd31d9e907e7685b798c2cfb0e7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-kaqe3t1x/wheels/09/a2/fd/cab91aa34bd5ac7077b518c2012607d65552ec90f2d965d3cb
+Successfully built ml4fg
+Installing collected packages: ml4fg
+Successfully installed ml4fg-0.0.1
+
+[notice] A new release of pip is available: 25.1.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 527.99ms
+
+Built image im-JfmysQCapX82h9IoM9m9Jn in 4.30s
+
+
+✓ Created objects.
+├── 🔨 Created mount 
+│   /home/davidx/Downloads/ml4fg-project/scripts/final_modal_infer.py
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/src
+├── 🔨 Created mount /home/davidx/Downloads/ml4fg-project/pyproject.toml
+└── 🔨 Created function infer_one.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ 'Connection' object has no attribute '_transport'                            │
+╰──────────────────────────────────────────────────────────────────────────────╯

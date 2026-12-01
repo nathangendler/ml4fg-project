@@ -1,0 +1,154 @@
+{
+  "artifact_sha256": {
+    "client-install-report.json": "1c1bd593ecf80a7196b00c1c7c408c7376072766864a3c838c8c2419d4d51352",
+    "client-regression.json": "2a427a0fb7859e952e6fc8979d8e844697375cab27bb6fed0748f75da99db718",
+    "client-regression.py": "ac74e8bc754edd592a9fb68f1cd21f917f873baac9efad220fc22e46c4af9315",
+    "client-requirements.txt": "ba16a3c1ebd29ec98119a7e9c9d9c2c417b5d92aeaf00cfaf490a11e8c18c900"
+  },
+  "checked_at_utc": "2026-12-01T02:01:30.880011+00:00",
+  "client_executable": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/bin/modal",
+  "client_fix": "Released ModalChannel._connected also requires not connection.is_closing().",
+  "compute_jobs_launched": 0,
+  "diagnostic_environment_for_guarded_retry": {
+    "MODAL_TRACEBACK": "1"
+  },
+  "fix_source_start_line": 180,
+  "frozen_adapter_import": {
+    "app_name": "ml4fg-final-inference",
+    "network_calls": 0,
+    "status": "pass"
+  },
+  "limitation": "Reproduces the exact error and verifies the released fix; the failed historical CLI did not preserve a full traceback, so its keepalive trigger remains inferred.",
+  "modal_version": "1.6.4",
+  "modal_wheel_sha256": "1bb631edeb7c4eae86be330430924784bf54b646cd16dc996a229c1ef81f6c9d",
+  "modal_wheel_url": "https://files.pythonhosted.org/packages/e2/83/4ba3719b4367ecd2bd295e993767f9db45722e35a08f6fc7350c9bcc4d2b/modal-1.6.4-py3-none-any.whl",
+  "official_release_notes": "https://modal.com/docs/sdk/py/releases",
+  "offline_regression": {
+    "command": [
+      "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/bin/python",
+      "/home/davidx/Downloads/ml4fg-project/results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.py"
+    ],
+    "exit_code": 0,
+    "network_calls": 0,
+    "result_sha256": "2a427a0fb7859e952e6fc8979d8e844697375cab27bb6fed0748f75da99db718"
+  },
+  "old_system_source_sha256": {
+    "grpclib/client.py": "d82fbb894585901b316c29da4d7da5a4283d859c407705da03753964d4b0d455",
+    "grpclib/protocol.py": "0d1b768a23c63e07737d867e8ebe0c8a34b563e7c5c9a0dbce929fd3d4b9932f",
+    "modal/_utils/grpc_utils.py": "1183f165ed7690cb9d49ffb2dc9b8ebd71c86bcbc035bfec93ae557b414fd2ec"
+  },
+  "packages": {
+    "Pygments": "2.21.0",
+    "aiohappyeyeballs": "2.7.1",
+    "aiohttp": "3.14.5",
+    "aiosignal": "1.4.0",
+    "anyio": "4.16.0",
+    "attrs": "26.1.0",
+    "cbor2": "6.3.0",
+    "certifi": "2026.11.20",
+    "click": "8.5.1",
+    "frozenlist": "1.8.0",
+    "grpclib": "0.4.9",
+    "h2": "4.4.1",
+    "hpack": "4.2.0",
+    "hyperframe": "6.1.0",
+    "idna": "3.20",
+    "markdown-it-py": "4.3.0",
+    "mdurl": "0.1.2",
+    "modal": "1.6.4",
+    "multidict": "7.2.1",
+    "pip": "25.0.1",
+    "propcache": "0.5.4",
+    "protobuf": "7.36.2",
+    "rich": "15.0.0",
+    "synchronicity": "0.12.7",
+    "toml": "0.10.2",
+    "types-certifi": "2021.10.8.3",
+    "types-toml": "0.10.8.20260518",
+    "typing_extensions": "4.16.0",
+    "watchfiles": "1.3.0",
+    "yarl": "1.25.1"
+  },
+  "patch_applied": false,
+  "pip_check": {
+    "exit_code": 0,
+    "stdout": "No broken requirements found."
+  },
+  "protected_source_sha256": {
+    "pyproject.toml": "adc7fa4d4c658a28eca2a162513937cbb7dd7ee59d32138f430bf6b33e849bcd",
+    "scripts/final_modal_infer.py": "1c2edef59a2a9f67618fe58039a5d7dcc76e1b7f8681bf8e6a3b4cc9f9dce828",
+    "scripts/modal_detached.sh": "5f1456a00f4ded2f912977ceda0d2132ea5d23d56ad45fae264d2b010ed8a9e4",
+    "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+    "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+    "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+    "src/ml4fg/final_budget.py": "835113f65dddaa0ed54a9a6169b3b6a14e155624d0db0f7e5ac39495a1bcb2cc",
+    "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+    "src/ml4fg/final_eval.py": "2abc75f39a3906b492f695fdea31c15fe0c072d17bceb4389c5e45154d8f7922",
+    "src/ml4fg/final_inference.py": "7f560cf469b0d8339a186c54a195a5703f488699f92daff7ef1c71b8f3e79c9e",
+    "src/ml4fg/final_runs.py": "ecf07449420a42a0a33599040f5d99a67a375240c5c1227758b0140976cd9394",
+    "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+    "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+    "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+    "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+    "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+    "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+    "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+    "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+    "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+    "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+    "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+    "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+    "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+  },
+  "python_base_executable": "/home/davidx/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "python_executable": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/bin/python",
+  "python_version": "3.12.14",
+  "read_only_authentication": {
+    "app_list": {
+      "command": [
+        "modal",
+        "app",
+        "list",
+        "--json"
+      ],
+      "exit_code": 0,
+      "rows": 3,
+      "sha256": "39dbdedf81f22eb3a915def611ab23e3b84955c3b2b48ef71a741d64874b2d8a"
+    },
+    "volume_list": {
+      "command": [
+        "modal",
+        "volume",
+        "list",
+        "--json"
+      ],
+      "exit_code": 0,
+      "rows": 9,
+      "sha256": "532aa78a5695bad83ae3878f66676cbb1f43c358a55ef96cc141ee864b21bd74"
+    }
+  },
+  "schema_version": 1,
+  "source_files": {
+    "grpclib/client.py": {
+      "path": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/lib/python3.12/site-packages/grpclib/client.py",
+      "sha256": "d82fbb894585901b316c29da4d7da5a4283d859c407705da03753964d4b0d455",
+      "wheel_record_matches": true
+    },
+    "grpclib/protocol.py": {
+      "path": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/lib/python3.12/site-packages/grpclib/protocol.py",
+      "sha256": "0d1b768a23c63e07737d867e8ebe0c8a34b563e7c5c9a0dbce929fd3d4b9932f",
+      "wheel_record_matches": true
+    },
+    "modal/_utils/grpc_utils.py": {
+      "path": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/lib/python3.12/site-packages/modal/_utils/grpc_utils.py",
+      "sha256": "fdc937ddf6fc0ab0b90acb8c9cbd6ad58d078102f93d869267f77f154a058c3f",
+      "wheel_record_matches": true
+    }
+  },
+  "status": "ready",
+  "upstream_regression": {
+    "head_commit": "ad3022e8e7a50eab717a15f7833b749c7f0faeca",
+    "state_at_inspection": "open; not merged",
+    "url": "https://github.com/vmagamedov/grpclib/pull/219"
+  }
+}

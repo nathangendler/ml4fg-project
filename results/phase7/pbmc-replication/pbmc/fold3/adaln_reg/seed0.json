@@ -1,9 +1,9 @@
 {
   "best": {
-    "step": 87440
+    "step": 196740
   },
-  "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000016.pt",
-  "checkpoint_sha256": "9b85cc503e73800c8bb284eb793fd6a0b1efd244ec0397542ea2d54d29ce28d1",
+  "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000024.pt",
+  "checkpoint_sha256": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05",
   "config": {
     "amp": true,
     "augment": true,
@@ -15,7 +15,7 @@
     "dropout": 0.2,
     "eval_every": "one pass over the training (metacell, region) pairs",
     "lr": 0.001,
-    "max_hours": 2.55,
+    "max_hours": 3.65,
     "max_pairs": 1119267250,
     "max_passes": 50,
     "min_lr": 1e-05,
@@ -112,6 +112,36 @@
       "train_pairs_per_s": 19571.88659070932,
       "train_seconds": 1143.7139642238617,
       "val_bce": 0.2526889443397522
+    },
+    {
+      "eval_seconds": 2.6117911338806152,
+      "lr": 0.0005,
+      "pairs": 201461760,
+      "step": 196740,
+      "train_bce": 0.21302346943043451,
+      "train_pairs_per_s": 20132.642206463588,
+      "train_seconds": 1111.8580348491669,
+      "val_bce": 0.2516253888607025
+    },
+    {
+      "eval_seconds": 2.454124689102173,
+      "lr": 0.0005,
+      "pairs": 223846400,
+      "step": 218600,
+      "train_bce": 0.2120575249184874,
+      "train_pairs_per_s": 20227.623300914034,
+      "train_seconds": 1106.6371796131134,
+      "val_bce": 0.2522881329059601
+    },
+    {
+      "eval_seconds": 2.477717638015747,
+      "lr": 0.0005,
+      "pairs": 246231040,
+      "step": 240460,
+      "train_bce": 0.21126134319423484,
+      "train_pairs_per_s": 20220.981721948086,
+      "train_seconds": 1107.0006544589996,
+      "val_bce": 0.25332191586494446
     }
   ],
   "identity": {
@@ -178,38 +208,17 @@
   "persistence": [
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000012.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000023.pt",
       "persistence": "callback_completed",
-      "seconds": 3.4304369339999994,
-      "sha256": "6138ca2e63e4fb3d2ca48035f4dddb122fcfbfd50c36f459b36093aac339cb34"
+      "seconds": 4.513465821000011,
+      "sha256": "d8cdf750341d17722ed0879f0ab113408a3421d227647c4d32d01038c7660145"
     },
     {
       "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000013.pt",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000024.pt",
       "persistence": "callback_completed",
-      "seconds": 4.085367711999879,
-      "sha256": "f021c40050081891d271d301d1b9d5680230f055a077e53258bb5856de18e514"
-    },
-    {
-      "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000014.pt",
-      "persistence": "callback_completed",
-      "seconds": 3.8818624589998763,
-      "sha256": "5b085a9345c9cff3c41cfe41419498227dac693c81a8f705b7f07d322d728a62"
-    },
-    {
-      "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000015.pt",
-      "persistence": "callback_completed",
-      "seconds": 4.412442677999934,
-      "sha256": "17f58146473007ec6b3094e0a462cef10c9fabb8f95fdcc6073035e7791b5e68"
-    },
-    {
-      "event": "checkpoint",
-      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000016.pt",
-      "persistence": "callback_completed",
-      "seconds": 3.9322304469997107,
-      "sha256": "9b85cc503e73800c8bb284eb793fd6a0b1efd244ec0397542ea2d54d29ce28d1"
+      "seconds": 4.57716163200007,
+      "sha256": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05"
     }
   ],
   "runtime": {
@@ -222,14 +231,14 @@
   "status": "budget_stopped",
   "stopped_by": "budget",
   "timing": {
-    "checkpoint_seconds": 19.7423402299994,
-    "prepare_seconds": 9.924690597,
-    "total_seconds": 2507.211499137,
+    "checkpoint_seconds": 9.090627453000081,
+    "prepare_seconds": 10.905201775999998,
+    "total_seconds": 915.671380686,
     "training_scope": "completed evaluations in cumulative history",
-    "training_seconds": 8898.860681533813,
+    "training_seconds": 12224.356550455093,
     "validation_scope": "cumulative history including BN recomputation",
-    "validation_seconds": 20.6441433429718
+    "validation_seconds": 28.187776803970337
   },
-  "training_loop_hours": 2.550007802864992,
+  "training_loop_hours": 3.650006174295865,
   "validation_baseline_bce": 0.2359327702330833
 }

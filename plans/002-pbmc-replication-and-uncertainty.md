@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** IN PROGRESS; runner, guarded Modal dispatch/collection, finite queue, prediction reuse and paired comparison are implemented. The T4 nine-run seed-0 tier is frozen and its queue launched at 23:46 UTC on 2026-11-29; production training and final comparisons are not completed.
+- **Status:** IN PROGRESS; the six new training runs reached their declared limits and the 24-entry queue completed on 2026-12-01. The nine-run seed-0 selection is frozen and original fold-1 predictions are reused. New inference and three-fold comparisons remain pending; a guarded continuation started at 02:04 UTC after the first inference client's failure. See `results/final/REPLICATION.md` and the finalization journal for actual completion.
 - **Priority / effort / risk:** P1 / L (roughly 1–2 engineering days plus budget-limited compute) / HIGH scientific and schedule risk.
 - **Active budget:** $30 total Modal usage for this work, supplied by the user on 2026-11-29; this supersedes the old GCP budget for these plans.
 - **Category:** direction / reproducibility.

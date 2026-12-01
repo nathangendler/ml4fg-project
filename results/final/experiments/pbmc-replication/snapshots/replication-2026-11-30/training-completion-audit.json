@@ -1,0 +1,101 @@
+{
+  "final_runs": [
+    {
+      "cap_hours": 4.5,
+      "checkpoint_sha256": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+      "hours": 4.500020521123765,
+      "run": "fold2/main_reg/seed0",
+      "stopped_by": "budget"
+    },
+    {
+      "cap_hours": 2.55,
+      "checkpoint_sha256": "4ac6c9277041f05eb66801b1ae393024cbcf82f70a48dc83365ee1ac7c2ccd1e",
+      "hours": 2.5500024117022266,
+      "run": "fold2/adaln_reg/seed0",
+      "stopped_by": "budget"
+    },
+    {
+      "cap_hours": 0.6,
+      "checkpoint_sha256": "53373d09f8dcac7578f480df00cedcfc836cb30ce14d6b72bb200fa7df67fac9",
+      "hours": 0.6199331454141667,
+      "run": "fold2/xchrom_tf/seed0",
+      "stopped_by": "budget"
+    },
+    {
+      "cap_hours": 6.25,
+      "checkpoint_sha256": "2126e27ac210a20a4ded3a506f5c0bf7d4245e02cb95427b891c6589eafc61cc",
+      "hours": 6.250008069948164,
+      "run": "fold3/main_reg/seed0",
+      "stopped_by": "budget"
+    },
+    {
+      "cap_hours": 3.65,
+      "checkpoint_sha256": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05",
+      "hours": 3.650006174295865,
+      "run": "fold3/adaln_reg/seed0",
+      "stopped_by": "budget"
+    },
+    {
+      "cap_hours": 0.6,
+      "checkpoint_sha256": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+      "hours": 0.622654483106111,
+      "run": "fold3/xchrom_tf/seed0",
+      "stopped_by": "budget"
+    }
+  ],
+  "manifest_audit": {
+    "reference_complete": false,
+    "runs": [
+      {
+        "run": "fold1/main_reg/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold1/adaln_reg/seed0",
+        "status": "verified",
+        "stopped_by": "patience"
+      },
+      {
+        "run": "fold1/xchrom_tf/seed0",
+        "status": "verified",
+        "stopped_by": "patience"
+      },
+      {
+        "run": "fold2/main_reg/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold2/adaln_reg/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold2/xchrom_tf/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold3/main_reg/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold3/adaln_reg/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      },
+      {
+        "run": "fold3/xchrom_tf/seed0",
+        "status": "verified",
+        "stopped_by": "budget"
+      }
+    ],
+    "selected_complete": true,
+    "status": "complete"
+  },
+  "manifest_sha256": "593b9d9d8aec40e5d03fdc625379428bcad0ecd0b8c12a491de72c418776532f",
+  "queue_path": "data/recovery_reports/replication-f40cac3b5960ea99460b.queue.json",
+  "queue_sha256": "618b1ca6c411e5a06885f9138e1a9f29694cac4695ae7b825f81c9efaa85f39a"
+}

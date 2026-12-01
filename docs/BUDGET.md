@@ -1,5 +1,13 @@
 # Budget
 
+## 2026-12-01 inference recovery update
+
+The 24-entry training queue is complete. The first new inference call failed in the local Modal client and was subsequently cancelled remotely before publishing test predictions. Its entire $0.3141988 reservation remains accounted for. A distinct 900-second recovery call reserves another $0.3141988; the five untouched inference reservations remain intact. The original fold-1 predictions continue to be reused without model inference.
+
+At recovery admission (02:04 UTC), conservative costs and outstanding reservations total **$20.60465702**: prior allowance $0.50, pilots $0.44189314, training $17.46337228 and inference $2.19939160. The remaining inference allocation is $2.80060840. Including that allocation and $3 contingency gives **$26.40526542**, leaving $3.59473458 outside these protections. The planned $0.8756908 interpretation bound fits inside the remaining inference allocation, subject to its completion and budget gates. All amounts include failed attempts and remain bounds pending final billing; December credits do not replenish the cumulative $30 cap.
+
+Official rates were rechecked on December 1 and match the existing budget model. The [admitted recovery plan](../results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json) binds these inputs to the exact stopped-app evidence, frozen selection and isolated, verified Modal 1.6.4 client. The continuation permits one active worker, no automatic retry, and a six-hour outer limit. See [the replication record](../results/final/REPLICATION.md) for actual progress; this admission is not evidence of completed final inference.
+
 ## Active final-project budget — 2026-11-29
 
 The user authorized **$30 cumulative Modal usage** for the final-project work. The historical GCP amounts below do not extend this allowance. The project ledger is `results/phase7/modal_usage.json`; credits and a new billing month never reset it.

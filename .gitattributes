@@ -8,3 +8,4 @@ results/interpretability/**/attention.tsv whitespace=-blank-at-eol
 figures/interpretability/**/*.svg whitespace=-blank-at-eol
 # Preserve archived CLI evidence byte for byte, including progress-line spaces.
 results/phase7/pbmc-replication/recoveries/**/provenance/**/*.log whitespace=-blank-at-eol
+results/phase7/pbmc-replication/recoveries/**/execution-archive/**/*.log whitespace=-blank-at-eol

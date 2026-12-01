@@ -599,12 +599,15 @@
         "model": "main_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000014.pt",
-      "checkpoint_sha256": "15c58420435eade66394d286349acd338d3ecebfa1a0bfd71b314169309524f0",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000026.pt",
+      "checkpoint_sha256": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
       "completed_jobs": [
         "replication-f2-main_reg-s0-c01",
         "replication-f2-main_reg-s0-c02",
-        "replication-f2-main_reg-s0-c03"
+        "replication-f2-main_reg-s0-c03",
+        "replication-f2-main_reg-s0-c04",
+        "replication-f2-main_reg-s0-c05",
+        "replication-f2-main_reg-s0-c06"
       ],
       "data_identity": {
         "fold": 2,
@@ -620,7 +623,7 @@
       "fold": 2,
       "model": "main_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0.json",
-      "report_sha256": "efe4b3e04380acbf57be03f6e3210da8c88ae2bcd7d1565db131a77202513b2f",
+      "report_sha256": "e079dbbe1722d16c35e4407be7a1e78d89998f3d810715781036e3bd44b401bb",
       "required": true,
       "resources": {
         "gpu": "T4",
@@ -629,7 +632,7 @@
       "seed": 0,
       "status": "budget_stopped",
       "stopped_by": "budget",
-      "training_loop_hours": 2.5500169545727234
+      "training_loop_hours": 4.500020521123765
     },
     {
       "architecture": {
@@ -903,12 +906,17 @@
         "model": "main_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0/ckpt-000012.pt",
-      "checkpoint_sha256": "4a4122702d792cdf242eb2e9bda58805b252fea3a6c8724313e22f00bbadb820",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0/ckpt-000032.pt",
+      "checkpoint_sha256": "2126e27ac210a20a4ded3a506f5c0bf7d4245e02cb95427b891c6589eafc61cc",
       "completed_jobs": [
         "replication-f3-main_reg-s0-c01",
         "replication-f3-main_reg-s0-c02",
-        "replication-f3-main_reg-s0-c03"
+        "replication-f3-main_reg-s0-c03",
+        "replication-f3-main_reg-s0-c04",
+        "replication-f3-main_reg-s0-c05",
+        "replication-f3-main_reg-s0-c06",
+        "replication-f3-main_reg-s0-c07",
+        "replication-f3-main_reg-s0-c08"
       ],
       "data_identity": {
         "fold": 3,
@@ -924,7 +932,7 @@
       "fold": 3,
       "model": "main_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0.json",
-      "report_sha256": "4232ffd0549677dece79087f37f65f601a33c73576d82b5eb426ebd7a994427c",
+      "report_sha256": "9da82478dd7fc6aab4732ebee48dd06856967362d75f62d2617dbe0985a90ff6",
       "required": true,
       "resources": {
         "gpu": "T4",
@@ -933,7 +941,7 @@
       "seed": 0,
       "status": "budget_stopped",
       "stopped_by": "budget",
-      "training_loop_hours": 2.5500121352980267
+      "training_loop_hours": 6.250008069948164
     },
     {
       "architecture": {
@@ -1005,12 +1013,14 @@
         "model": "adaln_reg"
       },
       "checkpoint_dir": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0",
-      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000016.pt",
-      "checkpoint_sha256": "9b85cc503e73800c8bb284eb793fd6a0b1efd244ec0397542ea2d54d29ce28d1",
+      "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0/ckpt-000024.pt",
+      "checkpoint_sha256": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05",
       "completed_jobs": [
         "replication-f3-adaln_reg-s0-c01",
         "replication-f3-adaln_reg-s0-c02",
-        "replication-f3-adaln_reg-s0-c03-recovery1"
+        "replication-f3-adaln_reg-s0-c03-recovery1",
+        "replication-f3-adaln_reg-s0-c04",
+        "replication-f3-adaln_reg-s0-c05"
       ],
       "data_identity": {
         "fold": 3,
@@ -1026,7 +1036,7 @@
       "fold": 3,
       "model": "adaln_reg",
       "report_path": "results/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0.json",
-      "report_sha256": "f7ff9d2018816cc04e33be4fb916e8e5430aa33281a745b95c5675da0733a9c3",
+      "report_sha256": "224249eff70f2f6e4ac151026fc8dae9ee912e14aa4b2e71997b2afd29b3ccbf",
       "required": true,
       "resources": {
         "gpu": "T4",
@@ -1035,7 +1045,7 @@
       "seed": 0,
       "status": "budget_stopped",
       "stopped_by": "budget",
-      "training_loop_hours": 2.550007802864992
+      "training_loop_hours": 3.650006174295865
     },
     {
       "architecture": {

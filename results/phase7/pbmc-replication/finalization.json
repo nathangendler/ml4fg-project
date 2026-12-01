@@ -1,18 +1,271 @@
 {
-  "schema_version": 1,
+  "driver_sha256": {
+    "scripts/final_modal_infer.py": "1c2edef59a2a9f67618fe58039a5d7dcc76e1b7f8681bf8e6a3b4cc9f9dce828",
+    "scripts/replication_dispatch.py": "2f0f2d6f2fb54552d684d462cfafa29876ff4c97f09f737217b04a113bba37fe",
+    "scripts/replication_finalize.py": "8e24ef6af5fbe9e3f3be529a1f9795ef07161cd6996c0f97669dbb167e337dcf",
+    "scripts/replication_queue.py": "59497faf74d4bb6d8f55fc92ccfcc5910cb521bc7eab646d919364bfc839c761",
+    "scripts/replication_summary.py": "876bc7d2cd7625ce945cc03252eac0b2a03ba22a8d705e2ac7551a4ddcc0eb71",
+    "scripts/reuse_final_predictions.py": "4a77dec86c1aeb3c9ff5ee1bc65b08e0166d67767acc27e391cf98952fa9261b"
+  },
+  "evaluation_reference": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/evaluation-reference.json",
+  "failed_inference_attempts": [
+    {
+      "original_finalization": {
+        "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/finalization.json",
+        "sha256": "7b1016acda30938232b6507eb9378d6ca1b224be8c85fe969d8b8da388e8847e"
+      },
+      "record": {
+        "app_id": "ap-KL0d7ccS3F6OXuRBQVa5nU",
+        "checkpoint_sha256": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+        "data_identity": {
+          "fold": 2,
+          "heldout_lineage": "Monocytes",
+          "n_tfs": 406,
+          "n_train_regions": 84473,
+          "n_train_units": 191,
+          "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+          "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+          "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+        },
+        "dispatch_wall_seconds": 362.31110996499774,
+        "job_id": "replication-infer-f2-main_reg-s0-20261130",
+        "log_path": "data/recovery_reports/replication-infer-f2-main_reg-s0-20261130.finalize.log",
+        "reservation": {
+          "cpu": 2,
+          "gpu": "T4",
+          "job_id": "replication-infer-f2-main_reg-s0-20261130",
+          "memory_gib": 8,
+          "overhead_usd": 0.1,
+          "price_verified_date": "2026-11-30",
+          "purpose": "inference",
+          "rate_usd_per_second": 0.00020796,
+          "reserved_at_utc": "2026-12-01T00:55:57.376506+00:00",
+          "reserved_usd": 0.3141988,
+          "run_key": "fold2/main_reg/seed0",
+          "schema_version": 1,
+          "shutdown_seconds": 10,
+          "started_at_utc": "2026-12-01T00:56:50.627520+00:00",
+          "startup_timeout_seconds": 120,
+          "status": "running",
+          "timeout_seconds": 900
+        },
+        "returncode": 1,
+        "run": "fold2/main_reg/seed0",
+        "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+        "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+        "started_at_utc": "2026-12-01T00:56:50.629309+00:00",
+        "status": "running"
+      },
+      "terminal_ledger_status": "failed"
+    }
+  ],
+  "inference_jobs": [
+    {
+      "checkpoint_sha256": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 406,
+        "n_train_regions": 84473,
+        "n_train_units": 191,
+        "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+        "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+      "reservation": {
+        "cpu": 2,
+        "gpu": "T4",
+        "job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+        "memory_gib": 8,
+        "overhead_usd": 0.1,
+        "price_verified_date": "2026-12-01",
+        "purpose": "inference",
+        "rate_usd_per_second": 0.00020796,
+        "reserved_at_utc": "2026-12-01T02:04:20.324629+00:00",
+        "reserved_usd": 0.3141988,
+        "run_key": "fold2/main_reg/seed0",
+        "schema_version": 1,
+        "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T02:04:20.487880+00:00",
+        "startup_timeout_seconds": 120,
+        "status": "running",
+        "timeout_seconds": 900
+      },
+      "returncode": null,
+      "run": "fold2/main_reg/seed0",
+      "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+      "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+      "started_at_utc": "2026-12-01T02:04:20.497910+00:00",
+      "status": "running"
+    }
+  ],
   "plan_path": "results/phase7/pbmc-replication/job_plan.json",
   "plan_sha256": "f40cac3b5960ea99460b0a0799e0631c9ec451c9ce77dda22042c47d5f2f98b8",
   "queue_source_sha256": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9",
+  "recovery": {
+    "path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-admission.json",
+    "sha256": "8a3eefcde6de241512f59f8fa7c0bdf12358232b1707f93d87e6a4d33a5ba2c5"
+  },
+  "reservations": [
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-12-01",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T02:04:20.324629+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold2/main_reg/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    },
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f2-adaln_reg-s0-20261130",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-11-30",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T00:55:57.378704+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold2/adaln_reg/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    },
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f2-xchrom_tf-s0-20261130",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-11-30",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T00:55:57.380920+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold2/xchrom_tf/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    },
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f3-main_reg-s0-20261130",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-11-30",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T00:55:57.383097+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold3/main_reg/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    },
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f3-adaln_reg-s0-20261130",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-11-30",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T00:55:57.385279+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold3/adaln_reg/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    },
+    {
+      "cpu": 2,
+      "gpu": "T4",
+      "job_id": "replication-infer-f3-xchrom_tf-s0-20261130",
+      "memory_gib": 8,
+      "overhead_usd": 0.1,
+      "price_verified_date": "2026-11-30",
+      "purpose": "inference",
+      "rate_usd_per_second": 0.00020796,
+      "reserved_at_utc": "2026-12-01T00:55:57.387465+00:00",
+      "reserved_usd": 0.3141988,
+      "run_key": "fold3/xchrom_tf/seed0",
+      "schema_version": 1,
+      "shutdown_seconds": 10,
+      "startup_timeout_seconds": 120,
+      "status": "reserved",
+      "timeout_seconds": 900
+    }
+  ],
+  "reused_predictions": {
+    "inference_performed": false,
+    "reused_runs": [
+      "fold1/adaln_reg/seed0",
+      "fold1/main_reg/seed0",
+      "fold1/xchrom_tf/seed0"
+    ],
+    "scoring_performed": false,
+    "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+    "source_selection_sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224",
+    "status": "complete"
+  },
+  "schema_version": 1,
+  "selection_path": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json",
+  "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
   "snapshot": "replication-2026-11-30",
-  "status": "waiting_for_queue",
+  "staged_inputs": {
+    "data/processed/pbmc/folds/fold2/cells.tsv.gz": "7c2853a62b78e9f3df40565ee88afed7c8180577bfef5a149bcf42ebc550fa9f",
+    "data/processed/pbmc/folds/fold2/fold.json": "d508a87eaf71cd574b79f97b219c2dbf4d106eb3ede69b443b95260403714380",
+    "data/processed/pbmc/folds/fold2/metacells.h5ad": "c62848ef40d2b8952b8b7bb616353f07e93c19722979668408dc58342e9d0bd7",
+    "data/processed/pbmc/folds/fold3/cells.tsv.gz": "2c956125521e177c73ee838b4ea19fadd6ca5a3ad8f3dc645f5a05c56842d8ba",
+    "data/processed/pbmc/folds/fold3/fold.json": "9cf08e531730ca797e80f9d3326a649a051629c766bd38039057f223436573ad",
+    "data/processed/pbmc/folds/fold3/metacells.h5ad": "a40946d644b6c3e0360dc1838b0072d7a45567f119b6b1f2ab42366cb0b3b7ac",
+    "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+    "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_adaln_reg_s0.pt": "4ac6c9277041f05eb66801b1ae393024cbcf82f70a48dc83365ee1ac7c2ccd1e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_main_reg_s0.pt": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_xchrom_tf_s0.pt": "53373d09f8dcac7578f480df00cedcfc836cb30ce14d6b72bb200fa7df67fac9",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_adaln_reg_s0.pt": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_main_reg_s0.pt": "2126e27ac210a20a4ded3a506f5c0bf7d4245e02cb95427b891c6589eafc61cc",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_xchrom_tf_s0.pt": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707"
+  },
   "started_at_utc": "2026-11-30T17:40:47.177009+00:00",
-  "inference_jobs": [],
-  "driver_sha256": {
-    "scripts/replication_finalize.py": "8e24ef6af5fbe9e3f3be529a1f9795ef07161cd6996c0f97669dbb167e337dcf",
-    "scripts/replication_queue.py": "59497faf74d4bb6d8f55fc92ccfcc5910cb521bc7eab646d919364bfc839c761",
-    "scripts/replication_dispatch.py": "2f0f2d6f2fb54552d684d462cfafa29876ff4c97f09f737217b04a113bba37fe",
-    "scripts/final_modal_infer.py": "1c2edef59a2a9f67618fe58039a5d7dcc76e1b7f8681bf8e6a3b4cc9f9dce828",
-    "scripts/reuse_final_predictions.py": "4a77dec86c1aeb3c9ff5ee1bc65b08e0166d67767acc27e391cf98952fa9261b",
-    "scripts/replication_summary.py": "876bc7d2cd7625ce945cc03252eac0b2a03ba22a8d705e2ac7551a4ddcc0eb71"
-  }
+  "status": "inference",
+  "volumes": [
+    {
+      "cleanup_status": "retained",
+      "name": "ml4fg-pbmc-replication",
+      "ownership_evidence": {
+        "queue_path": "data/recovery_reports/replication-f40cac3b5960ea99460b.queue.json",
+        "queue_sha256": "618b1ca6c411e5a06885f9138e1a9f29694cac4695ae7b825f81c9efaa85f39a"
+      }
+    },
+    {
+      "cleanup_status": "retained",
+      "created_at_utc": "2026-12-01T00:56:05.247108+00:00",
+      "name": "ml4fg-final-evaluation",
+      "ownership_evidence": "Fresh creation after verifying absence by Modal Volume listing"
+    }
+  ]
 }

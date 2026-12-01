@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "handler_disconnect_is_still_detected": true,
+    "no_protocol_is_disconnected": true,
+    "open_connection_is_reused": true,
+    "released_modal_reconnects_after_keepalive_close": true,
+    "unfixed_grpclib_reproduces_exact_exception": "'Connection' object has no attribute '_transport'"
+  },
+  "grpclib_version": "0.4.9",
+  "limitation": "Reproduces the exact error and verifies the released fix; the failed historical CLI did not preserve a full traceback, so its keepalive trigger remains inferred.",
+  "modal_version": "1.6.4",
+  "network_calls": 0,
+  "status": "pass"
+}

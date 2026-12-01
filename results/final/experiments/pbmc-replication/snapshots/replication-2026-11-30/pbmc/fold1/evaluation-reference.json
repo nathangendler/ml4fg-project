@@ -1,0 +1,10 @@
+{
+  "evaluation_path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/evaluation.json",
+  "evaluation_sha256": "497e71becd693f88185d66fb8b120f2398c4a4f4452610133a693001c8b40d65",
+  "method": "Original evaluation retained by reference; no model rescoring",
+  "schema_version": 1,
+  "scores_path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/scores.tsv",
+  "scores_sha256": "db24c68fdaf410be960c70994d8c0053ca81957256046e8222879f4be2b19f2e",
+  "source_selection_path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json",
+  "source_selection_sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224"
+}

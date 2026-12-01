@@ -1,0 +1,22 @@
+{
+  "status": "tests_client_and_read_only_admission_passed",
+  "tests": {
+    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -I -m pytest -q tests/test_replication_resume_finalization.py",
+    "passed": 25,
+    "seconds": 11.81,
+    "source_sha256": "3a22950daec44728c27c585c527fafa40167faf634e072b00b4a1c3b5d3ed90d",
+    "tests_sha256": "df8a4f064be78b9a54ec2adba8496c4cccfc85ad1d89a797e25df4bbaf4619c7"
+  },
+  "client_validation_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-validation.json",
+  "client_validation_sha256": "9ea5788fb427664f7fd3efd5939c23d647c3ea4e3571707e0eed52f2682771b7",
+  "source_review": "Root reviewed original finalizer/helper reuse, untouched reservations, six effective inference records, exclusive recovery journal/lock, complete failed-liability retention, preserved partial evidence, fixed selection and downstream full bootstrap replay.",
+  "plan_sha256": "8dd33831212f117c54ef48e80868a5b0c1f6ed4005cf9a06022ce74b90ffc0c5",
+  "admission": {
+    "status": "ready",
+    "retry_reserved_usd": 0.3141988,
+    "remaining_original_jobs": 5,
+    "protected_total_usd": 26.40526542,
+    "original_failed_liability_retained_in_full": true,
+    "original_model_inference_runs": 0
+  }
+}
