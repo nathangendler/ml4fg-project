@@ -143,7 +143,7 @@
     }
   ],
   "pending_reservation_note": "Cumulative prior evaluation allowance plus replication job reservations; credits and month changes do not replenish the $30 user budget.",
-  "pending_reservation_usd": 19.915190714999998,
+  "pending_reservation_usd": 20.217860757999997,
   "prediction_verification": {
     "method": "ml4fg.final_eval.load_predictions against frozen selection provenance; validate_data; no scoring/inference",
     "runs": [
@@ -196,9 +196,9 @@
   "pricing_source": "https://modal.com/pricing",
   "pricing_verified_date": "2026-11-29",
   "project_cost_observed_usd": 0.14098966,
-  "project_estimated_or_reserved_usd": 19.915190714999998,
+  "project_estimated_or_reserved_usd": 20.217860757999997,
   "project_spend_confirmed_usd": 0,
-  "remaining_unreserved_usd": 10.084809285000002,
+  "remaining_unreserved_usd": 9.782139242000003,
   "replication_budget": {
     "baseline_observation": {
       "billed_cost_usd": "0",
@@ -1093,6 +1093,31 @@
         "startup_timeout_seconds": 120,
         "status": "complete",
         "timeout_seconds": 900
+      },
+      {
+        "accounted_usd": 0.302670043,
+        "app_id": "ap-15Rv3FlgQYCkLXlBzd0Vpk",
+        "billing_observation": null,
+        "cost_status": "upper_bound_pending_final_billing",
+        "cpu": 2,
+        "dispatch_wall_seconds": 964.562621486999,
+        "finished_at_utc": "2026-12-01T09:25:13.908925+00:00",
+        "gpu": "T4",
+        "job_id": "interpret-pbmc-controlled-2026-11-30",
+        "memory_gib": 8,
+        "overhead_usd": 0.1,
+        "price_verified_date": "2026-12-01",
+        "purpose": "inference",
+        "rate_usd_per_second": 0.00020796,
+        "reserved_at_utc": "2026-12-01T09:09:09.330091+00:00",
+        "reserved_usd": 0.8756908,
+        "run_key": "pbmc-controlled-2026-11-30",
+        "schema_version": 1,
+        "shutdown_seconds": 10,
+        "started_at_utc": "2026-12-01T09:12:36.272154+00:00",
+        "startup_timeout_seconds": 120,
+        "status": "complete",
+        "timeout_seconds": 3600
       }
     ],
     "schema_version": 1

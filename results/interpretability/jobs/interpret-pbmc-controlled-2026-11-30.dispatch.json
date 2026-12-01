@@ -1,0 +1,30 @@
+{
+  "job_id": "interpret-pbmc-controlled-2026-11-30",
+  "job_sha256": "14f7415f7dce5795fbc88848831639dfc18ef4d20ac26bc8c4fb0d72a476f858",
+  "outcome_path": "results/interpretability/jobs/interpret-pbmc-controlled-2026-11-30.outcome.json",
+  "outcome_sha256": "ffff477dcac0b4f2644c0a539c751345841f163974ca5cede2602c134d804537",
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "interpret-pbmc-controlled-2026-11-30",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-12-01",
+    "purpose": "inference",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-12-01T09:09:09.330091+00:00",
+    "reserved_usd": 0.8756908,
+    "run_key": "pbmc-controlled-2026-11-30",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-12-01T09:12:36.272154+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 3600
+  },
+  "schema_version": 1,
+  "started_at_utc": "2026-12-01T09:09:09.330906+00:00",
+  "status": "complete",
+  "volume_created_by_this_job": true,
+  "volume_deleted": true
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-01T09:04:06.432753+00:00",
+  "source": "Modal CLI 1.6.4 read-only billing summary --for YYYY-MM --json",
+  "scope": "workspace aggregate; account and workspace identifiers omitted",
+  "observations": [
+    {
+      "billing_cycle": "2026-11",
+      "gross_metered_usd": 26.62608377,
+      "billed_after_adjustments_usd": 0.0,
+      "metered_cost_breakdown": {
+        "ephemeral_apps": "20.45195966",
+        "volumes": "6.13623607",
+        "network_egress": "0.03984769",
+        "llm_tokens": "0E-8"
+      }
+    },
+    {
+      "billing_cycle": "2026-12",
+      "gross_metered_usd": 1.26873477,
+      "billed_after_adjustments_usd": 0.0,
+      "metered_cost_breakdown": {
+        "ephemeral_apps": "1.02715938",
+        "llm_tokens": "0E-8",
+        "network_egress": "1.3E-7",
+        "volumes": "0.23873464"
+      }
+    }
+  ],
+  "baseline_gross_metered_usd": 12.86431824,
+  "observed_gross_increase_across_months_usd": 15.030500300000003,
+  "attribution_caveat": "Workspace aggregate includes unrelated activity and metering lag; this is not a finalized attributable invoice. Conservative project ledger and all failed-call liabilities remain in force. Credits and month boundary never replenish the cumulative $30 budget."
+}

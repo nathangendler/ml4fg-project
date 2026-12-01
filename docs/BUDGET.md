@@ -1,5 +1,9 @@
 # Budget
 
+## 2026-12-01 interpretation completion
+
+The final controlled interpretation completed one T4 job in 531.826 remote seconds, and all three folds were collected and independently verified. Its conservative accounted cost is **$0.302670043**, reconciled within the original $0.8756908 reservation. The owned interpretation volume is deleted; no paid worker or pending dispatch remains. The cumulative ledger now accounts for **$20.217860758**, retains **$3.187404662** in the inference/interpretation allocation and **$3** contingency, for the unchanged **$26.40526542** protected total under $30. Reporting and regeneration ran locally. These are conservative bounds pending final billing; the remaining money does not reopen deferred experiments. See [the inference audit](../results/interpretability/pbmc-controlled-2026-11-30/inference-verification.json).
+
 ## 2026-12-01 replication finalization
 
 The selected nine-run tier, six paired comparisons and full CPU replay completed at 08:03 UTC. Both task-owned replication/evaluation volumes were deleted after local artifacts were reverified. The [completion cost snapshot](../results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/cost_at_completion.json) retains **$19.915190715** accounted, **$3.490074705** protected for inference/interpretation and **$3** contingency: **$26.40526542** in total under the same cumulative $30 cap. The planned bounded interpretation job is the next paid step; no additional training or reference seeds are admitted. These remain conservative bounds pending billing.

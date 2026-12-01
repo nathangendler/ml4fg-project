@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** IMPLEMENTED AND VALIDATED; validation-only artifacts and verification are recorded. Final real-data interpretation awaits the completed Plan 002 selection and is **not DONE**. Synthetic tests and code are not final interpretation results.
+- **Status:** DONE for the frozen three-fold test analysis. All 25 eligible interventions are verified; PAX5 singleton/group in fold 1 are explicitly excluded. Each knockout/attention table contains 342 rows, with 316 estimates and defined 1,000-replicate intervals and 26 structural exclusions. Both real figures passed visual review; eight saved JSON/TSV/README/PNG artifacts regenerate byte for byte. See `results/interpretability/pbmc-controlled-2026-11-30/FINDINGS.md` and `verification.json`. Cumulative conservative cost is $20.217860758, all paid jobs are complete and the owned interpretation volume is deleted.
 - **Priority / effort / risk:** P2 / implementation/validation complete; final analysis remains / MED.
 - **Category:** direction / scientific interpretation.
 - **Budget:** shares the user's **$30 total Modal cap**; use local CPU for scanning/tests/bootstrap/figures, and only the remaining shared $5 inference/interpretation/export reservation for necessary remote inference.
@@ -102,19 +102,19 @@ Produce `eligibility.tsv`, `knockout.tsv`, `attention.tsv`, and `summary.json`. 
 
 Render controlled knockout effects by cell type/TF and attention-to-motif AUROC with coverage gaps visible. Regenerate from saved tables via `report --from-tables` / `make interpret-figures PY='.venv/bin/python -I'`; do not rerun training or pick attractive examples while plotting. Inspect the figures for labels, intervals, and missing-case handling.
 
-**Verify:** run the focused interpretation tests, including workflow/report fixtures, for table counts/status rules/provenance and regeneration. The final validation outcome is recorded in the verification receipt; no full-repository-suite or final test-analysis success is claimed here. `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; leave `ML4FG_WRITE_RESULTS` unset when testing.
+**Verify:** run the focused interpretation tests, including workflow/report fixtures, for table counts/status rules/provenance and regeneration. The final validation outcome is recorded in the verification receipt; no full-repository-suite pass is claimed; final test-analysis coverage and verification are now recorded separately. `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; leave `ML4FG_WRITE_RESULTS` unset when testing.
 
 ## Done criteria
 
 - [x] Exact motif/family inputs, scanner dependency, control-selection evidence and prospective scope are implemented and hash-verified.
 - [x] Nested interpretation modules, isolated CLI, table-based figure command and focused tests are implemented.
 - [x] Recorded the validation-sanity run, 91 focused checks and both slow planted-motif gates in `results/interpretability/validation-sanity-v4-2026-11-30/verification.json`; eight saved artifacts regenerate byte for byte.
-- [ ] After Plan 002 completes, freeze the final three-fold analysis spec against the exact new selection.
+- [x] After Plan 002 completed, froze and validated the final three-fold specification against the exact new selection; `freeze-verification.json` records its SHA-256 and the pre-effect checks.
 - [x] The shared planted-motif knockout gate and real-analysis synthetic tests pass (91 focused checks plus two planted cases).
-- [ ] Every required eligible focal-TF/fold/seed has a result; structural exclusions such as PAX5/fold1 are explicit. Missing matrices/checkpoints, unavailable controls and execution failures keep affected eligible cases incomplete unless the scope is prospectively amended; a table of failures alone is not completion.
-- [ ] Controlled knockout and attention tables/figures regenerate from recorded inputs and retain null/negative findings.
-- [ ] Captions distinguish model intervention from biological causality and attention association from direct binding.
-- [ ] Mark the plan DONE only after real analysis and visual review; code/spec complete alone is an intermediate milestone.
+- [x] Every required eligible focal-TF/fold/seed has a result; structural exclusions such as PAX5/fold1 are explicit. Missing matrices/checkpoints, unavailable controls and execution failures keep affected eligible cases incomplete unless the scope is prospectively amended; a table of failures alone is not completion.
+- [x] Controlled knockout and attention tables/figures regenerate from recorded inputs and retain null/negative findings.
+- [x] Captions distinguish model intervention from biological causality and attention association from direct binding.
+- [x] Mark the plan DONE only after real analysis and visual review; code/spec complete alone is an intermediate milestone.
 
 ## STOP conditions and maintenance
 

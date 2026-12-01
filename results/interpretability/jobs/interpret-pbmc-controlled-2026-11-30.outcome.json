@@ -1,0 +1,178 @@
+{
+  "error": null,
+  "job_id": "interpret-pbmc-controlled-2026-11-30",
+  "job_sha256": "14f7415f7dce5795fbc88848831639dfc18ef4d20ac26bc8c4fb0d72a476f858",
+  "receipts": [
+    {
+      "artifact": {
+        "arrays": {
+          "baseline_attention": {
+            "dtype": "float32",
+            "sha256": "869caaa3e9fef0125757740fc266bf15549a054d1f41a786c6608b06b50033af",
+            "shape": [
+              7,
+              56,
+              256,
+              28
+            ]
+          },
+          "baseline_logits": {
+            "dtype": "float32",
+            "sha256": "6aec28de621cf8e199de7204c7148cd3f21096d3cc91791c0034326962da57f6",
+            "shape": [
+              56,
+              256
+            ]
+          },
+          "control_logits": {
+            "dtype": "float32",
+            "sha256": "17cc891d8adebdf18f86c8f8dd9f2f010d1ad5360de0b1141c2082f487b9bb84",
+            "shape": [
+              7,
+              32,
+              56,
+              256
+            ]
+          },
+          "intervention_logits": {
+            "dtype": "float32",
+            "sha256": "9eea2192128e6d87033da46761324e92fffab03237ca471644ddd8d8344be5aa",
+            "shape": [
+              7,
+              56,
+              256
+            ]
+          }
+        },
+        "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.npz",
+        "sha256": "6e8f7ea9674ed0148cd39e354fad96f1b7e40bcec2cabba1efefd8da74a3463e"
+      },
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.json",
+      "sha256": "86ec5ef904d101c31eb9d67daad23a6d4778f426ca583bfe4a30a400c95aa9dd"
+    },
+    {
+      "artifact": {
+        "arrays": {
+          "baseline_attention": {
+            "dtype": "float32",
+            "sha256": "56e2a1f5cea814a864b9605e619a1a8241d326187bf493e983b199f2db210913",
+            "shape": [
+              9,
+              131,
+              256,
+              28
+            ]
+          },
+          "baseline_logits": {
+            "dtype": "float32",
+            "sha256": "5674a3b21bc925ffd58be011f248e59bfcede3c6a0d5866f7bbcb6101a5b53c3",
+            "shape": [
+              131,
+              256
+            ]
+          },
+          "control_logits": {
+            "dtype": "float32",
+            "sha256": "be97e0f86b1f98212806b04c676e5d39afbd2324888669c112455c295619ebfe",
+            "shape": [
+              9,
+              32,
+              131,
+              256
+            ]
+          },
+          "intervention_logits": {
+            "dtype": "float32",
+            "sha256": "411a4194be7b2d98ab01638482187371eca58b156c1dea2cd6a4ed32ed6c0891",
+            "shape": [
+              9,
+              131,
+              256
+            ]
+          }
+        },
+        "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.npz",
+        "sha256": "863a998f4ab57c19401e84dfd264335cbb479cfb1a054b7b4cf1f4434d8e9571"
+      },
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.json",
+      "sha256": "c239538cfe028b20bb3d9875d6add38101df01eafcf81617c9763614468c1a2e"
+    },
+    {
+      "artifact": {
+        "arrays": {
+          "baseline_attention": {
+            "dtype": "float32",
+            "sha256": "81228142878dd2ee4d4c6da1c779295883edfe00386126216f7eda670f5c65dd",
+            "shape": [
+              9,
+              46,
+              256,
+              28
+            ]
+          },
+          "baseline_logits": {
+            "dtype": "float32",
+            "sha256": "57e8975914ffade6cf41b0e132d9d2609b956a1842e59626e1386cc843abf957",
+            "shape": [
+              46,
+              256
+            ]
+          },
+          "control_logits": {
+            "dtype": "float32",
+            "sha256": "dc99b0f4efdab6ab298682399041a3da7db57b8dc2b3b8ee1dac3f9f91c7d2b1",
+            "shape": [
+              9,
+              32,
+              46,
+              256
+            ]
+          },
+          "intervention_logits": {
+            "dtype": "float32",
+            "sha256": "4493d85ccf0d789e80be0ec355ff9d176549ec2d9ff64311dfa3c27e7ad81b77",
+            "shape": [
+              9,
+              46,
+              256
+            ]
+          }
+        },
+        "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.npz",
+        "sha256": "0718dd5fc2819e6c80b82c326318e744aeefbd6efc526b273c88c8f78425f9b2"
+      },
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.json",
+      "sha256": "9f3d247cee05a9453f31e83cb7112edf0ba0a894aa9d2a1f92178010e8a01991"
+    }
+  ],
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "interpret-pbmc-controlled-2026-11-30",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-12-01",
+    "purpose": "inference",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-12-01T09:09:09.330091+00:00",
+    "reserved_usd": 0.8756908,
+    "run_key": "pbmc-controlled-2026-11-30",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-12-01T09:12:36.272154+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 3600
+  },
+  "runtime": {
+    "cpu": 2,
+    "elapsed_seconds": 531.8257228140001,
+    "gpu": "Tesla T4",
+    "memory_gib": 8,
+    "timeout_seconds": 3600,
+    "torch": "2.9.1+cu126"
+  },
+  "schema_version": 1,
+  "spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af",
+  "status": "complete"
+}

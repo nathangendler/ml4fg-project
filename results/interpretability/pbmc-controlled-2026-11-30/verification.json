@@ -1,0 +1,98 @@
+{
+  "all_eligible_rows_have_1000_valid_bootstrap_replicates": true,
+  "checked_at_utc": "2026-12-01T11:03:30.941176+00:00",
+  "coverage": {
+    "attention": {
+      "defined_intervals": 316,
+      "estimated": 316,
+      "total": 342,
+      "unavailable": 26
+    },
+    "knockout": {
+      "defined_intervals": 316,
+      "estimated": 316,
+      "total": 342,
+      "unavailable": 26
+    }
+  },
+  "declared_interventions": 27,
+  "eligible_interventions": 25,
+  "inference_verification": {
+    "path": "results/interpretability/pbmc-controlled-2026-11-30/inference-verification.json",
+    "sha256": "18f8f52942925e10ce712477db86d24bb3a02289441e493b9d3c0a4aeba52ac8"
+  },
+  "not_claimed": [
+    "Causal regulation or physical binding",
+    "Training-seed robustness",
+    "External-dataset/donor generalization",
+    "Multiplicity-adjusted significance",
+    "Full27-run study"
+  ],
+  "regeneration": {
+    "bootstrap_repeated": false,
+    "byte_identical_artifacts": 8,
+    "command": [
+      "make",
+      "interpret-figures",
+      "PY=.venv/bin/python -I",
+      "INTERPRET_SPEC=results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json"
+    ],
+    "hashes_after": {
+      "figures/interpretability/pbmc-controlled-2026-11-30/attention.png": "ab6483d6402ef49b7a2e8d8724e72e7e2a28a9f444a590bd7f498197d6fc84e3",
+      "figures/interpretability/pbmc-controlled-2026-11-30/knockout.png": "9ab83b69bcb19827907f92615373259da0eeda05e2aa916b716c16b6143d02b2",
+      "results/interpretability/pbmc-controlled-2026-11-30/README.md": "315f9b0a3b129711766d7f607d8d2d35c63524a585bc74381ecff233719165a3",
+      "results/interpretability/pbmc-controlled-2026-11-30/attention.tsv": "59c5f7a41279ab24727c58e8f0314525c69fd2532cb1c568fb366d7d630574c8",
+      "results/interpretability/pbmc-controlled-2026-11-30/eligibility.tsv": "74a9efc32c398508eb5d56b56d8a6ce3d843165ebf652d7bfced12bcfa1382a5",
+      "results/interpretability/pbmc-controlled-2026-11-30/knockout.tsv": "7b743a1f0a81812626cea918a2e1f8715b793b49e90b38f62c771206f971cb8f",
+      "results/interpretability/pbmc-controlled-2026-11-30/statistics.json": "37cc19d1b47c167e645555754d401be8217a0f7e24b7a26cc92510fe0de7b4e1",
+      "results/interpretability/pbmc-controlled-2026-11-30/summary.json": "2a8ebf666888fc7da7810daad0790d85194837f7171487fa2501a6b9914f4d8b"
+    },
+    "hashes_before": {
+      "figures/interpretability/pbmc-controlled-2026-11-30/attention.png": "ab6483d6402ef49b7a2e8d8724e72e7e2a28a9f444a590bd7f498197d6fc84e3",
+      "figures/interpretability/pbmc-controlled-2026-11-30/knockout.png": "9ab83b69bcb19827907f92615373259da0eeda05e2aa916b716c16b6143d02b2",
+      "results/interpretability/pbmc-controlled-2026-11-30/README.md": "315f9b0a3b129711766d7f607d8d2d35c63524a585bc74381ecff233719165a3",
+      "results/interpretability/pbmc-controlled-2026-11-30/attention.tsv": "59c5f7a41279ab24727c58e8f0314525c69fd2532cb1c568fb366d7d630574c8",
+      "results/interpretability/pbmc-controlled-2026-11-30/eligibility.tsv": "74a9efc32c398508eb5d56b56d8a6ce3d843165ebf652d7bfced12bcfa1382a5",
+      "results/interpretability/pbmc-controlled-2026-11-30/knockout.tsv": "7b743a1f0a81812626cea918a2e1f8715b793b49e90b38f62c771206f971cb8f",
+      "results/interpretability/pbmc-controlled-2026-11-30/statistics.json": "37cc19d1b47c167e645555754d401be8217a0f7e24b7a26cc92510fe0de7b4e1",
+      "results/interpretability/pbmc-controlled-2026-11-30/summary.json": "2a8ebf666888fc7da7810daad0790d85194837f7171487fa2501a6b9914f4d8b"
+    },
+    "inference_repeated": false,
+    "status": "pass",
+    "svg_note": "Both SVGs regenerated and passed XML validation; visual review used PNG renders of the same figures. Matplotlib dates/IDs are excluded from byte identity."
+  },
+  "schema_version": 1,
+  "spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af",
+  "status": "pass",
+  "structural_exclusions": [
+    {
+      "fold": 1,
+      "intervention": "singleton",
+      "reason": "focal_untrained",
+      "tf": "PAX5"
+    },
+    {
+      "fold": 1,
+      "intervention": "group",
+      "reason": "focal_untrained",
+      "tf": "PAX5"
+    }
+  ],
+  "test_scope": "Reused the recorded 91 focused and two planted tests; no scientific source changes for this final run and no full-suite pass claim.",
+  "validation_test_evidence": "results/interpretability/validation-sanity-v4-2026-11-30/verification.json",
+  "visual_review": {
+    "checks": [
+      "Readable three-fold panels, cell and TF labels, scales and legends without clipping",
+      "Actual final sample sizes and seed0 scope visible",
+      "PAX5/fold1 exclusion marked unavailable",
+      "Missing cell types in an individual fold shown unavailable in union-row layout",
+      "REST identified as singleton negative control",
+      "Interval markers distinguished from null or unavailable estimates; all contrasts exploratory and unadjusted in companion summary"
+    ],
+    "figures": [
+      "figures/interpretability/pbmc-controlled-2026-11-30/knockout.png",
+      "figures/interpretability/pbmc-controlled-2026-11-30/attention.png"
+    ],
+    "status": "pass"
+  }
+}

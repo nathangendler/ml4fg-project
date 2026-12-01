@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "checked_at_utc": "2026-12-01T09:07:43.260786+00:00",
+  "analysis_spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af",
+  "prepared_from_git_revision": "3d736401a76704ae2678b574564fdcefb5c20ec3",
+  "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+  "validation_command": ".venv/bin/python -I scripts/interpretability.py validate --spec results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json",
+  "validation_exit_code": 0,
+  "metacells_by_fold": {
+    "1": 56,
+    "2": 131,
+    "3": 46
+  },
+  "regions_per_fold": 256,
+  "unit_selection": "all split metacells",
+  "region_selection": "SHA-256 of peak ID, lexicographic ascending; retain source order; no model outcomes",
+  "negative_control": "REST",
+  "random_controls": 32,
+  "bootstrap_replicates": 1000,
+  "final_intervention_inference_started": false,
+  "validation_inference_repeated": false,
+  "spec_frozen_before_effects": true,
+  "completion_gate_receipt": "results/final/replication-completion-verification.json",
+  "next_step": "Complete motif scan, then one bounded interpretation dispatch with its full budget reservation."
+}

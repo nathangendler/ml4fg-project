@@ -1,0 +1,484 @@
+{
+  "artifact": {
+    "arrays": {
+      "edge_class": {
+        "dtype": "int64",
+        "sha256": "4874beee8411da17e238fde8a0725c3f5a43c16ad8d6457e7c35dc3bc2150547",
+        "shape": [
+          28
+        ]
+      },
+      "region_CEBPA": {
+        "dtype": "bool",
+        "sha256": "7948d8b10b035fcc82829767acd9e947af42e445de1248110b983cd46795658c",
+        "shape": [
+          256
+        ]
+      },
+      "region_CEBPB": {
+        "dtype": "bool",
+        "sha256": "e04ac29cb99f1a0c2f48c4e07c6eec944ee3858a8470cba91039534d5907f3e7",
+        "shape": [
+          256
+        ]
+      },
+      "region_CEBPD": {
+        "dtype": "bool",
+        "sha256": "0770a041b110218d87e2b10fe4d114d1a45bb6010f0cf6f307fc19bf7bd777b0",
+        "shape": [
+          256
+        ]
+      },
+      "region_CEBPG": {
+        "dtype": "bool",
+        "sha256": "f2aa853f0569501598780f2e5d181112184025771182297b698e2c2dfdc08f28",
+        "shape": [
+          256
+        ]
+      },
+      "region_CTCF": {
+        "dtype": "bool",
+        "sha256": "f46cc092dc6309a300a0b9f0b31835cf797d78abcc5248bc5677f7f87c043b26",
+        "shape": [
+          256
+        ]
+      },
+      "region_EOMES": {
+        "dtype": "bool",
+        "sha256": "61c6804c48f2d2cec9761eefac06158b811c874933bf5e52fe386749486782b6",
+        "shape": [
+          256
+        ]
+      },
+      "region_NRF1": {
+        "dtype": "bool",
+        "sha256": "49c8883d8ee1938180715ccc88696a3e24a4f4d28fc02f4380e3cc4bbd645de9",
+        "shape": [
+          256
+        ]
+      },
+      "region_PAX5": {
+        "dtype": "bool",
+        "sha256": "9fc2d299f97a88baf280322c9e56c420b498b980108e2c4daaf78f8994b96fcc",
+        "shape": [
+          256
+        ]
+      },
+      "region_PAX8": {
+        "dtype": "bool",
+        "sha256": "17909de40605f0a17bdaa70c6180f4905e27a828d8da3effe4733340841efae3",
+        "shape": [
+          256
+        ]
+      },
+      "region_REST": {
+        "dtype": "bool",
+        "sha256": "952b8e65dea71fd23fb064fd201c6d43b6c8e852d14b1bfdc665e6f5b74e9900",
+        "shape": [
+          256
+        ]
+      },
+      "region_SPI1": {
+        "dtype": "bool",
+        "sha256": "24d82ff7736971ff5fb883155d133454c870bc49647c24443c6409a45580d6b4",
+        "shape": [
+          256
+        ]
+      },
+      "region_SPIB": {
+        "dtype": "bool",
+        "sha256": "a532822cc83f50aa4140f7336ba880eedbb0e4a197cbf8c7b4ab80751f943977",
+        "shape": [
+          256
+        ]
+      },
+      "region_TBX21": {
+        "dtype": "bool",
+        "sha256": "de4f388248b88ea59ad3a2e6789b467ca95b7c06cec4b9fa5e200c09c77284d3",
+        "shape": [
+          256
+        ]
+      },
+      "region_YY1": {
+        "dtype": "bool",
+        "sha256": "5cc3bae4b76bf68fa24b875ef98a945510f641cc43b363bc74ca72e322000870",
+        "shape": [
+          256
+        ]
+      },
+      "region_gc": {
+        "dtype": "float64",
+        "sha256": "1d02137035c19db1e951a08f9827cd85af38c70cb67c31f96336fc16a9960935",
+        "shape": [
+          256
+        ]
+      },
+      "token_CEBPA": {
+        "dtype": "bool",
+        "sha256": "8c162a556caf95542c7c68697003b49debd782ad95a3054df58d038d9aec518a",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_CEBPB": {
+        "dtype": "bool",
+        "sha256": "7675277414363c264711d46691dd958515f7edde46fdaf892a8b7337a2b2d2f4",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_CEBPD": {
+        "dtype": "bool",
+        "sha256": "c657c78d39614e8dbd9058e3000b1142800e81cf7a7ad05b58a7bc3d6fd54c53",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_CEBPG": {
+        "dtype": "bool",
+        "sha256": "a0832366c4781fa0357f42f351c61057827db78a029d4eb7b8cc73e4f9aee49d",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_CTCF": {
+        "dtype": "bool",
+        "sha256": "370a0070b4ab62f1003e6151be25fafb3c151e849954b4dd192bf54d8129a615",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_EOMES": {
+        "dtype": "bool",
+        "sha256": "32804ceec0cda52a8afcb5df0fe1a651fc0ef742b5c987fe8ee7bcce509ee407",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_NRF1": {
+        "dtype": "bool",
+        "sha256": "61e9d2da670389072baa80c7486a50f1a638ddda8462f6ca8b9fe37d03f7699a",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_PAX5": {
+        "dtype": "bool",
+        "sha256": "bae2f2501f7ff93b3d000c25a97ad186f4dd96d5ac4c8ec0fb3a85549828806a",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_PAX8": {
+        "dtype": "bool",
+        "sha256": "ab012689171125fa07496a7e92f4cdeb80bdab75464dde1aabde3c4b9c79f214",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_REST": {
+        "dtype": "bool",
+        "sha256": "c611e7702ebc7b7bf6c3a41f8ff6c52bca65274b556355b3769b73ce381d2a2d",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_SPI1": {
+        "dtype": "bool",
+        "sha256": "f7359cd6ec934520a1bb49b68b928ac28397bfb92b8aab977eefabdf20ff465b",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_SPIB": {
+        "dtype": "bool",
+        "sha256": "ed6e1cfe3a0ca2b55c461dd1d9841b8b1e26edd76638f12ea088a6b6df7f0bd7",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_TBX21": {
+        "dtype": "bool",
+        "sha256": "7b2af6e203ae076eb6b72a702174ea68d042176b52f571a21bd5aff7c2b49e4f",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_YY1": {
+        "dtype": "bool",
+        "sha256": "a6b8980fb76293dbb0a2693b53f5c75125a97d6e0f8d71c601b4374fc1c3d549",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_gc": {
+        "dtype": "float64",
+        "sha256": "71cc25fdc9b7adf5c77942e96e4e92371566c89e6812c99e37dc4fb90f2de8b6",
+        "shape": [
+          256,
+          28
+        ]
+      },
+      "token_intervals": {
+        "dtype": "int64",
+        "sha256": "9d0b21464f73525e65a1030809a3a20eca68e8f6fb7afda4251b61d326bb5ce6",
+        "shape": [
+          28,
+          2
+        ]
+      },
+      "token_lengths": {
+        "dtype": "int64",
+        "sha256": "08b3071b16c100c37a5da2b10163db8cc773952f2c264d2341b3dbaca3ecb36f",
+        "shape": [
+          28
+        ]
+      }
+    },
+    "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/scan.npz",
+    "sha256": "062752d59770cf4566e7c354234f20c2cce7a2288305ea105a9a36671b52d5e0"
+  },
+  "background": [
+    0.2574959407589361,
+    0.24232808463001146,
+    0.24265379226237319,
+    0.25752218234867924
+  ],
+  "scanner": {
+    "background_acgt": [
+      0.2574959407589361,
+      0.24232808463001146,
+      0.24265379226237319,
+      0.25752218234867924
+    ],
+    "log_base": "natural",
+    "package": "MOODS-python",
+    "pseudocount_per_column": 0.01,
+    "pvalue_per_profile_per_strand": 0.0001,
+    "threshold_precision": 2000,
+    "thresholds": [
+      {
+        "matrix_id": "MA0102.5",
+        "strand": "+",
+        "tf": "CEBPA",
+        "threshold": 7.203
+      },
+      {
+        "matrix_id": "MA0102.5",
+        "strand": "-",
+        "tf": "CEBPA",
+        "threshold": 7.203
+      },
+      {
+        "matrix_id": "MA0466.4",
+        "strand": "+",
+        "tf": "CEBPB",
+        "threshold": 4.99
+      },
+      {
+        "matrix_id": "MA0466.4",
+        "strand": "-",
+        "tf": "CEBPB",
+        "threshold": 4.985
+      },
+      {
+        "matrix_id": "MA0836.3",
+        "strand": "+",
+        "tf": "CEBPD",
+        "threshold": 7.5035
+      },
+      {
+        "matrix_id": "MA0836.3",
+        "strand": "-",
+        "tf": "CEBPD",
+        "threshold": 7.5025
+      },
+      {
+        "matrix_id": "MA0838.1",
+        "strand": "+",
+        "tf": "CEBPG",
+        "threshold": 6.5615
+      },
+      {
+        "matrix_id": "MA0838.1",
+        "strand": "-",
+        "tf": "CEBPG",
+        "threshold": 6.5615
+      },
+      {
+        "matrix_id": "MA1636.2",
+        "strand": "+",
+        "tf": "CEBPG",
+        "threshold": 6.9795
+      },
+      {
+        "matrix_id": "MA1636.2",
+        "strand": "-",
+        "tf": "CEBPG",
+        "threshold": 6.9805
+      },
+      {
+        "matrix_id": "MA0139.2",
+        "strand": "+",
+        "tf": "CTCF",
+        "threshold": 5.9745
+      },
+      {
+        "matrix_id": "MA0139.2",
+        "strand": "-",
+        "tf": "CTCF",
+        "threshold": 5.972
+      },
+      {
+        "matrix_id": "MA1929.2",
+        "strand": "+",
+        "tf": "CTCF",
+        "threshold": 5.8265
+      },
+      {
+        "matrix_id": "MA1929.2",
+        "strand": "-",
+        "tf": "CTCF",
+        "threshold": 5.825
+      },
+      {
+        "matrix_id": "MA1930.2",
+        "strand": "+",
+        "tf": "CTCF",
+        "threshold": 4.699
+      },
+      {
+        "matrix_id": "MA1930.2",
+        "strand": "-",
+        "tf": "CTCF",
+        "threshold": 4.6995
+      },
+      {
+        "matrix_id": "MA0800.2",
+        "strand": "+",
+        "tf": "EOMES",
+        "threshold": 7.1825
+      },
+      {
+        "matrix_id": "MA0800.2",
+        "strand": "-",
+        "tf": "EOMES",
+        "threshold": 7.188
+      },
+      {
+        "matrix_id": "MA0506.1",
+        "strand": "+",
+        "tf": "NRF1",
+        "threshold": 6.643
+      },
+      {
+        "matrix_id": "MA0506.1",
+        "strand": "-",
+        "tf": "NRF1",
+        "threshold": 6.6445
+      },
+      {
+        "matrix_id": "MA0014.4",
+        "strand": "+",
+        "tf": "PAX5",
+        "threshold": 7.39
+      },
+      {
+        "matrix_id": "MA0014.4",
+        "strand": "-",
+        "tf": "PAX5",
+        "threshold": 7.392
+      },
+      {
+        "matrix_id": "MA2094.1",
+        "strand": "+",
+        "tf": "PAX8",
+        "threshold": 5.8895
+      },
+      {
+        "matrix_id": "MA2094.1",
+        "strand": "-",
+        "tf": "PAX8",
+        "threshold": 5.8905
+      },
+      {
+        "matrix_id": "MA0138.3",
+        "strand": "+",
+        "tf": "REST",
+        "threshold": 3.143
+      },
+      {
+        "matrix_id": "MA0138.3",
+        "strand": "-",
+        "tf": "REST",
+        "threshold": 3.144
+      },
+      {
+        "matrix_id": "MA0080.5",
+        "strand": "+",
+        "tf": "SPI1",
+        "threshold": 6.627
+      },
+      {
+        "matrix_id": "MA0080.5",
+        "strand": "-",
+        "tf": "SPI1",
+        "threshold": 6.626
+      },
+      {
+        "matrix_id": "MA0081.3",
+        "strand": "+",
+        "tf": "SPIB",
+        "threshold": 6.6945
+      },
+      {
+        "matrix_id": "MA0081.3",
+        "strand": "-",
+        "tf": "SPIB",
+        "threshold": 6.6955
+      },
+      {
+        "matrix_id": "MA0690.3",
+        "strand": "+",
+        "tf": "TBX21",
+        "threshold": 7.011
+      },
+      {
+        "matrix_id": "MA0690.3",
+        "strand": "-",
+        "tf": "TBX21",
+        "threshold": 7.0125
+      },
+      {
+        "matrix_id": "MA0095.2",
+        "strand": "+",
+        "tf": "YY1",
+        "threshold": 6.745
+      },
+      {
+        "matrix_id": "MA0095.2",
+        "strand": "-",
+        "tf": "YY1",
+        "threshold": 6.7455
+      }
+    ],
+    "version": "1.9.4.1"
+  },
+  "schema_version": 1,
+  "seconds": 70.29455740500998,
+  "spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af"
+}
