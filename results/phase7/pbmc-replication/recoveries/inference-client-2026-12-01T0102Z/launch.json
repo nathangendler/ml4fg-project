@@ -1,0 +1,21 @@
+{
+  "started_at_utc": "2026-12-01T02:04:05.525689+00:00",
+  "pid": 530366,
+  "command": [
+    "systemd-inhibit",
+    "--what=idle:sleep",
+    "--mode=block",
+    "--why=Complete bounded PBMC final evaluation",
+    "timeout",
+    "6h",
+    "/home/davidx/Downloads/ml4fg-project/.venv/bin/python",
+    "-I",
+    "scripts/replication_resume_finalization.py",
+    "--recovery-plan",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json"
+  ],
+  "log_path": "data/recovery_reports/replication-finalization-recovery-20261201.log",
+  "client_executable": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/bin/modal",
+  "outer_limit_hours": 6,
+  "automatic_retries": 0
+}

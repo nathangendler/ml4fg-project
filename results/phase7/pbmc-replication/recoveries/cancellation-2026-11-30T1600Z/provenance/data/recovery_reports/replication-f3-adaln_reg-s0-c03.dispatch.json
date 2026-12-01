@@ -1,0 +1,11 @@
+{
+  "job_id": "replication-f3-adaln_reg-s0-c03",
+  "job_path": "results/phase7/pbmc-replication/jobs/replication-f3-adaln_reg-s0-c03.json",
+  "job_sha256": "c9bc3af21db5a015b43b4451bcdc176a3831d37ca3553f8f8e2becf9c9d4b2bf",
+  "log_path": "data/recovery_reports/replication-f3-adaln_reg-s0-c03.dispatch.log",
+  "returncode": 1,
+  "schema_version": 1,
+  "started_at_utc": "2026-11-30T15:35:50.682053+00:00",
+  "status": "cli_failed",
+  "wall_seconds": 1393.358523876006
+}

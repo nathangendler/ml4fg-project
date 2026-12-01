@@ -1,0 +1,235 @@
+{
+  "best": {
+    "step": 94536
+  },
+  "checkpoint_path": "data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000019.pt",
+  "checkpoint_sha256": "ab857a4f9116244eb5469a59864cb301571ea468c662d163598664641e49e5cb",
+  "config": {
+    "amp": true,
+    "augment": true,
+    "batch": {
+      "regions": 16,
+      "units": 64
+    },
+    "data_seed": 0,
+    "dropout": 0.2,
+    "eval_every": "one pass over the training (metacell, region) pairs",
+    "lr": 0.001,
+    "max_hours": 3.4,
+    "max_pairs": 806717150,
+    "max_passes": 50,
+    "min_lr": 1e-05,
+    "model": "main_reg",
+    "n_chr16_regions": 3635,
+    "n_train_chroms_regions": 84473,
+    "pairs_per_pass": 16134343,
+    "patience": 10,
+    "plateau_evals": 3,
+    "seed": 0,
+    "smoke_steps": null,
+    "tripwire": null,
+    "warmup_steps": 1000
+  },
+  "experiment_id": "pbmc-replication",
+  "fold": 2,
+  "history": [
+    {
+      "eval_seconds": 3.0226891040802,
+      "lr": 0.001,
+      "pairs": 16134144,
+      "step": 15756,
+      "train_bce": 0.23029694769377332,
+      "train_pairs_per_s": 12238.633571767432,
+      "train_seconds": 1318.2961893081665,
+      "val_bce": 0.25262442231178284
+    },
+    {
+      "eval_seconds": 2.440507411956787,
+      "lr": 0.001,
+      "pairs": 32268288,
+      "step": 31512,
+      "train_bce": 0.22299050334221548,
+      "train_pairs_per_s": 12224.890538601856,
+      "train_seconds": 1319.7781975269318,
+      "val_bce": 0.246159166097641
+    },
+    {
+      "eval_seconds": 2.5070643424987793,
+      "lr": 0.001,
+      "pairs": 48402432,
+      "step": 47268,
+      "train_bce": 0.21895592597529093,
+      "train_pairs_per_s": 12017.134106586464,
+      "train_seconds": 1342.5949862003326,
+      "val_bce": 0.24400602281093597
+    },
+    {
+      "eval_seconds": 2.4815216064453125,
+      "lr": 0.001,
+      "pairs": 64536576,
+      "step": 63024,
+      "train_bce": 0.21589125988720773,
+      "train_pairs_per_s": 11890.238304017015,
+      "train_seconds": 1356.923518896103,
+      "val_bce": 0.24337545037269592
+    },
+    {
+      "eval_seconds": 3.003828525543213,
+      "lr": 0.001,
+      "pairs": 80670720,
+      "step": 78780,
+      "train_bce": 0.2133845623959008,
+      "train_pairs_per_s": 11565.03308457763,
+      "train_seconds": 1395.0797963142395,
+      "val_bce": 0.24315203726291656
+    },
+    {
+      "eval_seconds": 2.702016592025757,
+      "lr": 0.001,
+      "pairs": 96804864,
+      "step": 94536,
+      "train_bce": 0.21061693929943465,
+      "train_pairs_per_s": 11249.976411778787,
+      "train_seconds": 1434.1491403579712,
+      "val_bce": 0.2409769594669342
+    },
+    {
+      "eval_seconds": 2.3351566791534424,
+      "lr": 0.001,
+      "pairs": 112939008,
+      "step": 110292,
+      "train_bce": 0.20839165890408246,
+      "train_pairs_per_s": 11564.54285445533,
+      "train_seconds": 1395.1389348506927,
+      "val_bce": 0.24169695377349854
+    },
+    {
+      "eval_seconds": 2.387054443359375,
+      "lr": 0.001,
+      "pairs": 129073152,
+      "step": 126048,
+      "train_bce": 0.2061873555375397,
+      "train_pairs_per_s": 12210.636049881961,
+      "train_seconds": 1321.3188841342926,
+      "val_bce": 0.2446608990430832
+    }
+  ],
+  "identity": {
+    "architecture": {
+      "augment": true,
+      "cell_input": "tf",
+      "depth": false,
+      "dropout": 0.2,
+      "implementation": "ml4fg.model.CrossAttnModel",
+      "model": "main_reg"
+    },
+    "data_files": {
+      "data/processed/pbmc/atac.h5ad": "c526550c01b4aeae69f89b273709700a308af74a79c1f8c23a28905c367d5f5f",
+      "data/processed/pbmc/folds/fold2/cells.tsv.gz": "7c2853a62b78e9f3df40565ee88afed7c8180577bfef5a149bcf42ebc550fa9f",
+      "data/processed/pbmc/folds/fold2/fold.json": "d508a87eaf71cd574b79f97b219c2dbf4d106eb3ede69b443b95260403714380",
+      "data/processed/pbmc/folds/fold2/metacells.h5ad": "c62848ef40d2b8952b8b7bb616353f07e93c19722979668408dc58342e9d0bd7",
+      "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+      "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c"
+    },
+    "data_identity": {
+      "fold": 2,
+      "heldout_lineage": "Monocytes",
+      "n_tfs": 406,
+      "n_train_regions": 84473,
+      "n_train_units": 191,
+      "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+      "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+      "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+    },
+    "dataset": "pbmc",
+    "experiment_id": "pbmc-replication",
+    "fold": 2,
+    "mode": "production",
+    "model": "main_reg",
+    "protocol_sha256": "ce855de5888afdd2e877d0a211cc1f757d2bb47d31914d36b7703487bd5ba902",
+    "schema_version": 1,
+    "seed": 0,
+    "source_sha256": {
+      "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+      "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+      "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+      "src/ml4fg/final_budget.py": "835113f65dddaa0ed54a9a6169b3b6a14e155624d0db0f7e5ac39495a1bcb2cc",
+      "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+      "src/ml4fg/final_eval.py": "2abc75f39a3906b492f695fdea31c15fe0c072d17bceb4389c5e45154d8f7922",
+      "src/ml4fg/final_inference.py": "7f560cf469b0d8339a186c54a195a5703f488699f92daff7ef1c71b8f3e79c9e",
+      "src/ml4fg/final_runs.py": "ecf07449420a42a0a33599040f5d99a67a375240c5c1227758b0140976cd9394",
+      "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+      "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+      "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+      "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+      "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+      "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+      "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+      "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+      "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+      "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+      "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+      "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+      "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+    }
+  },
+  "identity_sha256": "08f1ad1cf0abc96d83e4579f02217b5d47cc9d6f24aa375c9081e504a18daa3a",
+  "model_of_record": "minimum validation-metacells x chr16 BCE",
+  "persistence": [
+    {
+      "event": "checkpoint",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000015.pt",
+      "persistence": "callback_completed",
+      "seconds": 4.29890796899997,
+      "sha256": "c78df250e3783980de7e0e12dbdbf7c1f8903bda4fed70e7a7878b291251b638"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000016.pt",
+      "persistence": "callback_completed",
+      "seconds": 4.273772245000146,
+      "sha256": "542d08d769653be2cea14e86092489e8f7f7616925c0fa3c92743f38f4d8b5cd"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000017.pt",
+      "persistence": "callback_completed",
+      "seconds": 4.818500067000059,
+      "sha256": "2accc53301dacb207e9e8220dab4f94feeb6c3d1a0abac79a85855de03363e33"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000018.pt",
+      "persistence": "callback_completed",
+      "seconds": 3.8641765309998846,
+      "sha256": "5e83820c0db7240d06ddf48abee24689071bf8820856d45592ca58218268686f"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/workspace/ml4fg-project/data/processed/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0/ckpt-000019.pt",
+      "persistence": "callback_completed",
+      "seconds": 3.8751725160000206,
+      "sha256": "ab857a4f9116244eb5469a59864cb301571ea468c662d163598664641e49e5cb"
+    }
+  ],
+  "runtime": {
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "machine": "x86_64",
+    "torch": "2.9.1+cu126"
+  },
+  "scope": "validation metacells x chr16 only; no test scoring",
+  "status": "budget_stopped",
+  "stopped_by": "budget",
+  "timing": {
+    "checkpoint_seconds": 21.13052932800008,
+    "prepare_seconds": 9.927482779999998,
+    "total_seconds": 3073.857735627,
+    "training_scope": "completed evaluations in cumulative history",
+    "training_seconds": 10883.27964758873,
+    "validation_scope": "cumulative history including BN recomputation",
+    "validation_seconds": 20.879838705062866
+  },
+  "training_loop_hours": 3.400008067542416,
+  "validation_baseline_bce": 0.21574176576536092
+}

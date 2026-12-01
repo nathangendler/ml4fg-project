@@ -1,0 +1,14 @@
+{
+  "bases": [
+    "str"
+  ],
+  "class_name": "torch.torch_version.TorchVersion",
+  "conclusion": "Remote pinned torch 2.9.1 defines the same importable str subclass without customized pickle state or construction.",
+  "method_names": [
+    "_convert_to_version",
+    "_cmp_wrapper"
+  ],
+  "pickle_customization_methods": [],
+  "sha256": "321797843af8af43b49833bf11ac73eef60b9741d15abf219d07223e0c7842e2",
+  "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.9.1/torch/torch_version.py"
+}

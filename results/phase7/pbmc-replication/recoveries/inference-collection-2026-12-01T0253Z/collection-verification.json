@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "checked_at_utc": "2026-12-01T03:07:42.062788+00:00",
+  "archive_files_verified": 38,
+  "canonical_artifact_hashes": {
+    "metadata": "34f539aa3cc121d9436fbd2eec63dacb8039560c4b4e0dea9652e0e27294db71",
+    "predictions": "1dafaca2ae8bbafccd418ebdd049a0833b3ef089ce737eef8e7e7e701b9e5946",
+    "validation_replay": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df"
+  },
+  "collected_job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+  "cli_returncode_preserved": 1,
+  "collected_reservation_accounted_usd": 0.3141988,
+  "earlier_failed_reservation_accounted_usd": 0.3141988,
+  "failed_attempts_preserved": 2,
+  "new_reservations": 0,
+  "inference_repeated": false,
+  "current_job": "replication-infer-f2-adaln_reg-s0-20261130",
+  "max_active_workers": 1,
+  "prior_recovery_link_verified": true,
+  "continuation_source_verified": true
+}

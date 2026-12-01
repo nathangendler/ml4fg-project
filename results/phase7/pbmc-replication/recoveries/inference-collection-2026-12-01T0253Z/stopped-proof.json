@@ -1,0 +1,17 @@
+{
+  "checked_at_utc": "2026-12-01T02:58:14.579677+00:00",
+  "app_id": "ap-Rc9XY7KvLPbfK3dZxFcnbI",
+  "state": "stopped",
+  "active_project_apps": [],
+  "remote_files": {
+    "predictions": true,
+    "metadata": true,
+    "validation_replay": true
+  },
+  "evidence_paths": [
+    "provenance/apps.json",
+    "provenance/remote-files.json",
+    "provenance/remote-predictions.json",
+    "provenance/collected-output-verification.json"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "accounting": {
+    "accounted_usd": 19.577695156999997,
+    "by_purpose_usd": {
+      "inference": 0.0,
+      "pilot": 0.44189314,
+      "training": 18.635802016999996
+    },
+    "future_inference_reserve_usd": 5.0,
+    "remaining_usd": 10.422304843000003,
+    "running_workers": 1
+  },
+  "checked_at_utc": "2026-11-30T16:59:38.946984+00:00",
+  "checkpoint_payload_and_continuity_passed": true,
+  "frozen_sources_and_drivers_unchanged": true,
+  "independent_recovery_review": "No blocking flaws; optimizer/scaler/RNG and checkpoint identity/hours checked",
+  "independent_worker_audit": "One detached app/task matches recovery dispatch; original app stopped with zero tasks",
+  "launch": {
+    "command": [
+      "systemd-inhibit",
+      "--what=idle:sleep",
+      "--mode=block",
+      "--why=Recover bounded PBMC training and collection",
+      "/home/davidx/Downloads/ml4fg-project/.venv/bin/python",
+      "-I",
+      "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/cancellation-2026-11-30/continue.py"
+    ],
+    "log": "data/recovery_reports/cancellation-2026-11-30/continuation.log",
+    "pid": 300074,
+    "started_at_utc": "2026-11-30T16:57:25.564815+00:00"
+  },
+  "note": "No completed-recovery, final-test or full-suite claim; previous successful test receipts retained.",
+  "original_archived_files_verified": 12,
+  "schema_version": 1,
+  "status": "recovery_launched_not_completed",
+  "wrapper_checks": [
+    "sh -n",
+    "real Modal run --help",
+    "exact argument preservation with run and volume paths containing spaces"
+  ]
+}

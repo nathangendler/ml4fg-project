@@ -1,0 +1,168 @@
+{
+  "accounting": {
+    "accounted_usd": 20.217860757999997,
+    "by_purpose_usd": {
+      "inference": 1.8125953380000002,
+      "pilot": 0.44189314,
+      "training": 17.463372279999998
+    },
+    "future_inference_reserve_usd": 3.1874046619999996,
+    "remaining_usd": 9.782139242000003,
+    "running_workers": 0
+  },
+  "archived_receipts": [
+    {
+      "archived_path": "results/interpretability/pbmc-controlled-2026-11-30/provenance/fold1.json",
+      "original_path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.json",
+      "sha256": "86ec5ef904d101c31eb9d67daad23a6d4778f426ca583bfe4a30a400c95aa9dd"
+    },
+    {
+      "archived_path": "results/interpretability/pbmc-controlled-2026-11-30/provenance/fold2.json",
+      "original_path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.json",
+      "sha256": "c239538cfe028b20bb3d9875d6add38101df01eafcf81617c9763614468c1a2e"
+    },
+    {
+      "archived_path": "results/interpretability/pbmc-controlled-2026-11-30/provenance/fold3.json",
+      "original_path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.json",
+      "sha256": "9f3d247cee05a9453f31e83cb7112edf0ba0a894aa9d2a1f92178010e8a01991"
+    }
+  ],
+  "array_checks": "Exact FP32 shapes and per-array hashes; finite baseline/intervention/attention, available controls finite, unavailable controls NaN, no-op interventions/controls byte-equal to baseline; control identities independently rebuilt from training eligibility and RNA expression; parity <=1e-4.",
+  "checked_at_utc": "2026-12-01T10:01:12.532696+00:00",
+  "folds": [
+    {
+      "active_intervention_ids": [
+        "SPI1_singleton",
+        "SPI1_group",
+        "CEBPA_singleton",
+        "CEBPA_group",
+        "TBX21_singleton",
+        "TBX21_group",
+        "REST_singleton"
+      ],
+      "control_status_counts": {
+        "no_op": 122,
+        "ok": 270
+      },
+      "eligible_interventions": 7,
+      "fold": 1,
+      "interventions_declared": 9,
+      "regions": 256,
+      "runtime": {
+        "attention_reduction": "sum intervention TF keys; uniform mean over heads and layers",
+        "changed_unit_conditions": 8910,
+        "condition_batch": 32,
+        "device": "cuda",
+        "elapsed_seconds": 102.115183255,
+        "explicit_attention_logit_max_abs_difference": 1.430511474609375e-06,
+        "explicit_attention_logit_parity_status": "pass",
+        "explicit_attention_logit_tolerance": 0.0001,
+        "inference_precision": "float32, no autocast",
+        "region_batch": 16,
+        "reused_no_op_conditions": 4026,
+        "stem_batches": 16,
+        "torch": "2.9.1+cu126"
+      },
+      "units": 56
+    },
+    {
+      "active_intervention_ids": [
+        "SPI1_singleton",
+        "SPI1_group",
+        "CEBPA_singleton",
+        "CEBPA_group",
+        "PAX5_singleton",
+        "PAX5_group",
+        "TBX21_singleton",
+        "TBX21_group",
+        "REST_singleton"
+      ],
+      "control_status_counts": {
+        "no_op": 447,
+        "ok": 732
+      },
+      "eligible_interventions": 9,
+      "fold": 2,
+      "interventions_declared": 9,
+      "regions": 256,
+      "runtime": {
+        "attention_reduction": "sum intervention TF keys; uniform mean over heads and layers",
+        "changed_unit_conditions": 24156,
+        "condition_batch": 32,
+        "device": "cuda",
+        "elapsed_seconds": 274.40144175800003,
+        "explicit_attention_logit_max_abs_difference": 1.1444091796875e-05,
+        "explicit_attention_logit_parity_status": "pass",
+        "explicit_attention_logit_tolerance": 0.0001,
+        "inference_precision": "float32, no autocast",
+        "region_batch": 16,
+        "reused_no_op_conditions": 14751,
+        "stem_batches": 16,
+        "torch": "2.9.1+cu126"
+      },
+      "units": 131
+    },
+    {
+      "active_intervention_ids": [
+        "SPI1_singleton",
+        "SPI1_group",
+        "CEBPA_singleton",
+        "CEBPA_group",
+        "PAX5_singleton",
+        "PAX5_group",
+        "TBX21_singleton",
+        "TBX21_group",
+        "REST_singleton"
+      ],
+      "control_status_counts": {
+        "no_op": 142,
+        "ok": 272
+      },
+      "eligible_interventions": 9,
+      "fold": 3,
+      "interventions_declared": 9,
+      "regions": 256,
+      "runtime": {
+        "attention_reduction": "sum intervention TF keys; uniform mean over heads and layers",
+        "changed_unit_conditions": 8976,
+        "condition_batch": 32,
+        "device": "cuda",
+        "elapsed_seconds": 101.92502025599998,
+        "explicit_attention_logit_max_abs_difference": 1.430511474609375e-06,
+        "explicit_attention_logit_parity_status": "pass",
+        "explicit_attention_logit_tolerance": 0.0001,
+        "inference_precision": "float32, no autocast",
+        "region_batch": 16,
+        "reused_no_op_conditions": 4686,
+        "stem_batches": 16,
+        "torch": "2.9.1+cu126"
+      },
+      "units": 46
+    }
+  ],
+  "no_inference_repeated": true,
+  "owned_volume_deleted_and_absent": true,
+  "pending": "Local paired statistics, plots, visual review and reporting regeneration; this receipt alone does not complete Plan003.",
+  "runtime": {
+    "cpu": 2,
+    "elapsed_seconds": 531.8257228140001,
+    "gpu": "Tesla T4",
+    "memory_gib": 8,
+    "timeout_seconds": 3600,
+    "torch": "2.9.1+cu126"
+  },
+  "schema_version": 1,
+  "spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af",
+  "status": "pass",
+  "verified_artifacts": {
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.json": "86ec5ef904d101c31eb9d67daad23a6d4778f426ca583bfe4a30a400c95aa9dd",
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.npz": "6e8f7ea9674ed0148cd39e354fad96f1b7e40bcec2cabba1efefd8da74a3463e",
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.json": "c239538cfe028b20bb3d9875d6add38101df01eafcf81617c9763614468c1a2e",
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.npz": "863a998f4ab57c19401e84dfd264335cbb479cfb1a054b7b4cf1f4434d8e9571",
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.json": "9f3d247cee05a9453f31e83cb7112edf0ba0a894aa9d2a1f92178010e8a01991",
+    "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.npz": "0718dd5fc2819e6c80b82c326318e744aeefbd6efc526b273c88c8f78425f9b2",
+    "results/interpretability/jobs/interpret-pbmc-controlled-2026-11-30.job.json": "14f7415f7dce5795fbc88848831639dfc18ef4d20ac26bc8c4fb0d72a476f858",
+    "results/interpretability/jobs/interpret-pbmc-controlled-2026-11-30.outcome.json": "ffff477dcac0b4f2644c0a539c751345841f163974ca5cede2602c134d804537",
+    "results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "results/phase7/pbmc-replication/finalization.json": {
+    "archive_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/failed-finalization.json",
+    "sha256": "7b1016acda30938232b6507eb9378d6ca1b224be8c85fe969d8b8da388e8847e"
+  },
+  "results/phase7/modal_usage.json": {
+    "archive_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/ledger-before.json",
+    "sha256": "902c1569e38694352ad2467742561bbbaee69d813479de65342b7934edffbddf"
+  },
+  "data/recovery_reports/replication-infer-f2-main_reg-s0-20261130.finalize.log": {
+    "archive_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/failed-cli.log",
+    "sha256": "c2c4c14fffe6b114cfb60c7311827295e9aed3d04918c2381fbb04545e18d772"
+  },
+  "data/recovery_reports/failed-inference-f2-main-validation.json": {
+    "archive_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/partial-validation-replay.json",
+    "sha256": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df"
+  },
+  "data/recovery_reports/inference-failure-apps-20261201.json": {
+    "archive_path": "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/apps.json",
+    "sha256": "39dbdedf81f22eb3a915def611ab23e3b84955c3b2b48ef71a741d64874b2d8a"
+  }
+}

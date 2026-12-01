@@ -1,0 +1,17 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "anndata": "0.13.4",
+    "h5py": "3.16.0",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "scanpy": "1.12.6",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0"
+  },
+  "purpose": "Local preflight, scoring and CPU tests; Modal inference runtime is recorded per prediction metadata."
+}

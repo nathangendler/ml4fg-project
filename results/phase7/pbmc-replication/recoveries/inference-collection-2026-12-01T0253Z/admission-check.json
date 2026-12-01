@@ -1,0 +1,24 @@
+{
+  "status": "ready",
+  "plan_sha256": "43152d287ff8a68799b715cd63752de9e0d5e55c48c380a85f199b6a099d1170",
+  "collected_job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+  "inference_repeated": false,
+  "new_reservations": 0,
+  "remaining_original_jobs": 5,
+  "artifact_hashes": {
+    "metadata": "34f539aa3cc121d9436fbd2eec63dacb8039560c4b4e0dea9652e0e27294db71",
+    "predictions": "1dafaca2ae8bbafccd418ebdd049a0833b3ef089ce737eef8e7e7e701b9e5946",
+    "validation_replay": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df"
+  },
+  "accounting": {
+    "accounted_usd": 20.604657019999998,
+    "by_purpose_usd": {
+      "pilot": 0.44189314,
+      "training": 17.463372279999998,
+      "inference": 2.1993916000000002
+    },
+    "future_inference_reserve_usd": 2.8006083999999998,
+    "remaining_usd": 9.395342980000002,
+    "running_workers": 0
+  }
+}

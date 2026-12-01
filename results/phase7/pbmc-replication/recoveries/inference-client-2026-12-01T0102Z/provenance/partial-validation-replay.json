@@ -1,0 +1,33 @@
+{
+  "device": "cuda",
+  "float32_absolute_difference": 1.7285346984863281e-06,
+  "float32_bce": 0.24097523093223572,
+  "grid": "val_metacells_x_chr16",
+  "historical_absolute_difference": 0.0,
+  "historical_amp": true,
+  "historical_precision_bce": 0.2409769594669342,
+  "n_regions": 3635,
+  "n_units": 23,
+  "provenance": {
+    "checkpoint_sha256": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+    "data_identity": {
+      "fold": 2,
+      "heldout_lineage": "Monocytes",
+      "n_tfs": 406,
+      "n_train_regions": 84473,
+      "n_train_units": 191,
+      "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+      "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+      "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+    },
+    "fold": 2,
+    "model": "main_reg",
+    "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+    "seed": 0,
+    "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707"
+  },
+  "reported_bce": 0.2409769594669342,
+  "source_sha256": "1efed2c613d05bb53f96bf775ce1167fb79d9d19d57dda22ec0f2db5ce6eb69e",
+  "status": "pass",
+  "tolerance": 0.001
+}

@@ -1,0 +1,10 @@
+analysis_id	experiment_id	fold	grid	included	intervention	missing	reason	seed	snapshot	status	tf	untrained
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""SPI1""]"	singleton	[]		0	evaluation-2026-11-29	ok	SPI1	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""SPI1"", ""SPIB""]"	group	"[""SPIC""]"		0	evaluation-2026-11-29	ok	SPI1	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""CEBPA""]"	singleton	[]		0	evaluation-2026-11-29	ok	CEBPA	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""CEBPA"", ""CEBPB"", ""CEBPD"", ""CEBPG""]"	group	"[""CEBPE"", ""DDIT3""]"		0	evaluation-2026-11-29	ok	CEBPA	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	[]	singleton	[]	focal_untrained	0	evaluation-2026-11-29	unavailable	PAX5	"[""PAX5""]"
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""PAX8""]"	group	"[""PAX2""]"	focal_untrained	0	evaluation-2026-11-29	unavailable	PAX5	"[""PAX5""]"
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""TBX21""]"	singleton	[]		0	evaluation-2026-11-29	ok	TBX21	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""EOMES"", ""TBX21""]"	group	"[""TBR1""]"		0	evaluation-2026-11-29	ok	TBX21	[]
+validation-sanity-v4-2026-11-30	pbmc-final	1	val	"[""REST""]"	singleton	[]		0	evaluation-2026-11-29	ok	REST	[]

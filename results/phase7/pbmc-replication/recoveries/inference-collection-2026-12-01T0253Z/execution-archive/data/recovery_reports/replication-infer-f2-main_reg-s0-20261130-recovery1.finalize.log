@@ -1,0 +1,153 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/davidxionghl/main/ap-Rc9XY7KvLPbfK3dZxFcnbI
+✓ Created objects.
+├── ✓ Uploaded /home/davidx/Downloads/ml4fg-project/scripts/final_modal_infer.py
+├── ✓ Uploaded /home/davidx/Downloads/ml4fg-project/src
+├── ✓ Uploaded /home/davidx/Downloads/ml4fg-project/pyproject.toml
+└── ✓ Created Function infer_one.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_serialization.py:117 in            │
+│ deserialize                                                                  │
+│                                                                              │
+│   116 │   try:                                                               │
+│ ❱ 117 │   │   return Unpickler(client, io.BytesIO(s)).load()                 │
+│   118 │   except AttributeError as exc:                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ModuleNotFoundError: No module named 'torch'
+
+The above exception was the direct cause of the following exception:
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/cli/run.py:389 in f                 │
+│                                                                              │
+│   388 │   │   │   │   else:                                                  │
+│ ❱ 389 │   │   │   │   │   res = func(*args, **kwargs)                        │
+│   390 │   │   │   except Exception as exc:                                   │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/scripts/final_modal_infer.py:214 in     │
+│ main                                                                         │
+│                                                                              │
+│   213 │   │   path = relative_path(selection)                                │
+│ ❱ 214 │   │   result = infer_one.remote(str(path), fold, model, seed, file_h │
+│   215 │   │   print(json.dumps(result, indent=2, allow_nan=False))           │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_object.py:49 in wrapped            │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_functions.py:2115 in remote        │
+│                                                                              │
+│   2114 │   │                                                                 │
+│ ❱ 2115 │   │   return await self._call_function(args, kwargs)                │
+│   2116                                                                       │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_functions.py:2050 in               │
+│ _call_function                                                               │
+│                                                                              │
+│   2049 │   │                                                                 │
+│ ❱ 2050 │   │   return await invocation.run_function()                        │
+│   2051                                                                       │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_functions.py:508 in run_function   │
+│                                                                              │
+│    507 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  508 │   │   │   │   return await _process_result(                         │
+│    509 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_utils/function_utils.py:577 in     │
+│ _process_result                                                              │
+│                                                                              │
+│   576 │   try:                                                               │
+│ ❱ 577 │   │   return deserialize_data_format(data, data_format, client)      │
+│   578 │   except ModuleNotFoundError as deser_exc:                           │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_serialization.py:397 in            │
+│ deserialize_data_format                                                      │
+│                                                                              │
+│   396 │   if data_format == api_pb2.DATA_FORMAT_PICKLE:                      │
+│ ❱ 397 │   │   return deserialize(s, client)                                  │
+│   398 │   elif data_format == api_pb2.DATA_FORMAT_ASGI:                      │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/_serialization.py:134 in            │
+│ deserialize                                                                  │
+│                                                                              │
+│   133 │   except ModuleNotFoundError as exc:                                 │
+│ ❱ 134 │   │   raise DeserializationError(                                    │
+│   135 │   │   │   f"Deserialization failed because the '{exc.name}' module i │
+╰──────────────────────────────────────────────────────────────────────────────╯
+DeserializationError: Deserialization failed because the 'torch' module is not 
+available in the local environment.
+
+The above exception was the direct cause of the following exception:
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/bin/modal:8 in <module>                                                │
+│                                                                              │
+│   7 │   sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])     │
+│ ❱ 8 │   sys.exit(main())                                                     │
+│   9                                                                          │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/__main__.py:21 in main              │
+│                                                                              │
+│   20 │   │   try:                                                            │
+│ ❱ 21 │   │   │   entrypoint_cli()                                            │
+│   22                                                                         │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:1653 in __call__            │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:1560 in main                │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/cli/_help.py:420 in invoke          │
+│                                                                              │
+│   419 │   │   try:                                                           │
+│ ❱ 420 │   │   │   return super().invoke(ctx)                                 │
+│   421 │   │   finally:                                                       │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:2054 in invoke              │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/cli/_help.py:420 in invoke          │
+│                                                                              │
+│   419 │   │   try:                                                           │
+│ ❱ 420 │   │   │   return super().invoke(ctx)                                 │
+│   421 │   │   finally:                                                       │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:2054 in invoke              │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:1414 in invoke              │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/core.py:911 in invoke               │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/click/decorators.py:34 in new_func        │
+│                                                                              │
+│ /home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recover │
+│ y-env/lib/python3.12/site-packages/modal/cli/run.py:394 in f                 │
+│                                                                              │
+│   393 │   │   │   │   │   raise exc                                          │
+│ ❱ 394 │   │   │   │   raise _CliUserExecutionError(user_source) from exc     │
+│   395                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+_CliUserExecutionError: 
+/home/davidx/Downloads/ml4fg-project/scripts/final_modal_infer.py

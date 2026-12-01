@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "admitted",
+  "created_at_utc": "2026-12-01T03:05:35.476608+00:00",
+  "recovery_id": "inference-collection-2026-12-01T0253Z",
+  "finalization_path": "results/phase7/pbmc-replication/finalization.json",
+  "job_plan_path": "results/phase7/pbmc-replication/job_plan.json",
+  "ledger_path": "results/phase7/modal_usage.json",
+  "selection_path": "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json",
+  "modal_wrapper_path": "scripts/modal_detached.sh",
+  "stopped_proof_path": "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/stopped-proof.json",
+  "pricing_path": "results/interpretability/pricing-2026-12-01.json",
+  "client_manifest_path": "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-validation.json",
+  "collected_job_id": "replication-infer-f2-main_reg-s0-20261130-recovery1",
+  "client_executable": "/home/davidx/Downloads/ml4fg-project/data/recovery_reports/modal-cli-recovery-env/bin/modal",
+  "client_executable_sha256": "803cfae35befd43876d6a1e79329a4974862a5220efe37aed7e21f7a164162dd",
+  "staged_artifacts": {
+    "metadata": {
+      "path": "data/recovery_reports/inference-collection-20261201/main_reg_s0.metadata.json",
+      "sha256": "34f539aa3cc121d9436fbd2eec63dacb8039560c4b4e0dea9652e0e27294db71"
+    },
+    "predictions": {
+      "path": "data/recovery_reports/inference-collection-20261201/main_reg_s0.npz",
+      "sha256": "1dafaca2ae8bbafccd418ebdd049a0833b3ef089ce737eef8e7e7e701b9e5946"
+    },
+    "validation_replay": {
+      "path": "data/recovery_reports/inference-collection-20261201/main_reg_s0.validation-replay.json",
+      "sha256": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df"
+    }
+  },
+  "reason": "Remote computation saved all outputs; local return deserialization alone failed. Collect the verified outputs without re-inference, retain both previous liabilities, and finish exactly five unstarted original reservations.",
+  "paid_scope": {
+    "new_reservations": 0,
+    "collected_run_repeated": false,
+    "remaining_original_calls": 5,
+    "max_active_workers": 1,
+    "timeout_seconds_each": 900,
+    "automatic_retries": 0,
+    "retained_collected_reservation_usd": 0.3141988
+  },
+  "files": {
+    "data/recovery_reports/inference-collection-20261201/main_reg_s0.metadata.json": "34f539aa3cc121d9436fbd2eec63dacb8039560c4b4e0dea9652e0e27294db71",
+    "data/recovery_reports/inference-collection-20261201/main_reg_s0.npz": "1dafaca2ae8bbafccd418ebdd049a0833b3ef089ce737eef8e7e7e701b9e5946",
+    "data/recovery_reports/inference-collection-20261201/main_reg_s0.validation-replay.json": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df",
+    "data/recovery_reports/replication-infer-f2-main_reg-s0-20261130-recovery1.finalize.log": "19c28c32a2ce3bbc280462fef179afbd5d3e146ea287d195f2d134a14a053928",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+    "results/interpretability/pricing-2026-12-01.json": "4938e3fadddfd523bfd1babe54a2f555fb6ddf2e4acac1ca5fbab187c9ab293f",
+    "results/phase7/modal_usage.json": "35b9eb91aa5e0e2910935898143bb91ca8e9ca9ec1fd83ebb0d3e97b755956fd",
+    "results/phase7/pbmc-replication/finalization.json": "738610ab74296d98d89835a5d77a4e3349d7d514ce08d7cc77158b09f1749d5f",
+    "results/phase7/pbmc-replication/job_plan.json": "f40cac3b5960ea99460b0a0799e0631c9ec451c9ce77dda22042c47d5f2f98b8",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-admission.json": "8a3eefcde6de241512f59f8fa7c0bdf12358232b1707f93d87e6a4d33a5ba2c5",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/plan.json": "8dd33831212f117c54ef48e80868a5b0c1f6ed4005cf9a06022ce74b90ffc0c5",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/status.json": "3a65d4a631597317ce4c1ee7008e7ef45c516a7a804a05c8e230fedc0c4102da",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/apps.json": "7d8454e702d773a7b27e90e517b958217222b1acb0f5a4a3e074c8bf702d00e2",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-before.json": "17381925c30fcd36268f717126927f76c5275520773e191fd4568fdb959c53b6",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-install-command.json": "9a940e3d53fac4716ec49e9aee525eea5cbba6e27247bf527387d1a525e18071",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-install-report.json": "5ebf9938a21ab73a02bd7ca25c267ebaf33ba1540b41686d641604825ef39bec",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-regression-after.json": "f3a998bad5de22dec71cd0ac704701421fb8b0a79e74fa0d9a1cba4bc057339c",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-regression-before.json": "ac37965445e4ca9c99e37e0f0ae6c650a22856a100983f8eac47cd0b1c428751",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-regression.py": "703428ca61fc94cf0a410b74a487a595883acf0dfcf5842487c43ddaa234ae47",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-remote-type.json": "d121b680bbcfef2f07f5d2dc19241b7e3850a429177e691f9cf2f38798f60523",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-requirements-before.txt": "ba16a3c1ebd29ec98119a7e9c9d9c2c417b5d92aeaf00cfaf490a11e8c18c900",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-requirements.txt": "2bb98fda99dd7b60159c4554c781419956b231263a083e17fd7d2a08d3888084",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-return.fixture.json": "2d8b9b73851f428f9da6899fc65c6518aed77a71b9cafbcf3899bed613d96df8",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-return.fixture.pickle": "6e932f0140f8fc493dcd2657bb20cbe2796341946bdaea8b130861f850d82987",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-validation.json": "dbcbb52642a4abcdce0fbd2048048f37213fcfb09d69e0fe8f6f124d50b290a2",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2-wheel.json": "33dea157b10d4aab497228729b7d83bb8a57eea3eac3e5ec6ef661899209d566",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/client-v2.md": "faf1277007e7878c539e10ece90aa47c5a17e18a2e08cbb52109fad773be212a",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/collected-output-verification.json": "9531e8c7d226b609bd27ee12f0592946485d8a1a0b9ea8a4ff71b4ea9bdbb2da",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/failed-cli.log": "19c28c32a2ce3bbc280462fef179afbd5d3e146ea287d195f2d134a14a053928",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/remote-files.json": "c387f1e689c468d8452687260c99ae869216f128dfe600692a0f5356c84ff905",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/remote-predictions.json": "0678ce68b9790932ff58dec2957bf725e38505d377eaf59fbae17b535d213790",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/provenance/verification.json": "fbca354c2d2908216cbf5025e8b275cee3c6e30ffc89d554bad647c671fd60e1",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/stopped-proof.json": "0bd8525f72b9b71023d01f159324a757862be78d57991b695fccc265dc289d75",
+    "scripts/modal_detached.sh": "5f1456a00f4ded2f912977ceda0d2132ea5d23d56ad45fae264d2b010ed8a9e4",
+    "scripts/replication_collect_finalization.py": "1a5fbf50d32672b8a6e2cb814a47cdbc4d2a0b578fd248ef8695539567458fda",
+    "scripts/replication_resume_finalization.py": "3a22950daec44728c27c585c527fafa40167faf634e072b00b4a1c3b5d3ed90d",
+    "tests/test_replication_collect_finalization.py": "d4a23768839ce06f2404697e8a30fdd53491f86ffdf1ebcf346b430b4d59e675"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "accounting": {
+    "accounted_usd": 20.27399634,
+    "by_purpose_usd": {
+      "inference": 0.0,
+      "pilot": 0.44189314,
+      "training": 19.3321032
+    },
+    "future_inference_reserve_usd": 5.0,
+    "remaining_usd": 9.72600366,
+    "running_workers": 0
+  },
+  "all_including_inference_and_contingency_usd": 28.27399634,
+  "contingency_usd": 3.0,
+  "estimate_limitations": "Pilot extrapolation is a cost/coverage estimate, not a prediction of validation performance or convergence. Full timeouts and startup/shutdown/overhead are reserved; actual costs reconciled after each job.",
+  "job_plan_sha256": "f40cac3b5960ea99460b0a0799e0631c9ec451c9ce77dda22042c47d5f2f98b8",
+  "pilot_report": "results/phase7/modal_jobs/replication-pilot-t4-2.json",
+  "price_source": "https://modal.com/pricing",
+  "price_verified_date": "2026-11-29",
+  "protocol_sha256": "ce855de5888afdd2e877d0a211cc1f757d2bb47d31914d36b7703487bd5ba902",
+  "rates_usd_per_second": {
+    "T4": 0.000164,
+    "cpu_core": 1.31e-05,
+    "ram_gib": 2.22e-06
+  },
+  "resources": {
+    "cpu": 2,
+    "memory_gib": 8
+  },
+  "run_caps_hours": {
+    "fold2/adaln_reg/seed0": 2.55,
+    "fold2/main_reg/seed0": 4.5,
+    "fold2/xchrom_tf/seed0": 0.6,
+    "fold3/adaln_reg/seed0": 3.65,
+    "fold3/main_reg/seed0": 6.25,
+    "fold3/xchrom_tf/seed0": 0.6
+  },
+  "schema_version": 1,
+  "status": "reserved_before_training",
+  "training_jobs": 24,
+  "training_loop_hours": 18.15
+}

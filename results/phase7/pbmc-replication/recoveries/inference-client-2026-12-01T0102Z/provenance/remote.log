@@ -1,0 +1,34 @@
+2026-11-30 19:56:53-05:00 Building image im-JfmysQCapX82h9IoM9m9Jn
+2026-11-30 19:56:54-05:00 
+2026-11-30 19:56:54-05:00 => Step 0: FROM base
+2026-11-30 19:56:54-05:00 
+2026-11-30 19:56:54-05:00 => Step 1: RUN python -m pip install --no-deps -e /workspace/ml4fg-project
+2026-11-30 19:56:55-05:00 Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+2026-11-30 19:56:55-05:00 Obtaining file:///workspace/ml4fg-project
+2026-11-30 19:56:55-05:00   Installing build dependencies: started
+2026-11-30 19:56:56-05:00   Installing build dependencies: finished with status 'done'
+2026-11-30 19:56:56-05:00   Checking if build backend supports build_editable: started
+2026-11-30 19:56:56-05:00   Checking if build backend supports build_editable: finished with status 'done'
+2026-11-30 19:56:56-05:00   Getting requirements to build editable: started
+2026-11-30 19:56:56-05:00   Getting requirements to build editable: finished with status 'done'
+2026-11-30 19:56:56-05:00   Preparing editable metadata (pyproject.toml): started
+2026-11-30 19:56:56-05:00   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-11-30 19:56:56-05:00 Building wheels for collected packages: ml4fg
+2026-11-30 19:56:56-05:00   Building editable for ml4fg (pyproject.toml): started
+2026-11-30 19:56:56-05:00   Building editable for ml4fg (pyproject.toml): finished with status 'done'
+2026-11-30 19:56:56-05:00   Created wheel for ml4fg: filename=ml4fg-0.0.1-0.editable-py3-none-any.whl size=1147 sha256=4f419e3729c2508462f1672f24569efe4a9b7cd31d9e907e7685b798c2cfb0e7
+2026-11-30 19:56:56-05:00   Stored in directory: /tmp/pip-ephem-wheel-cache-kaqe3t1x/wheels/09/a2/fd/cab91aa34bd5ac7077b518c2012607d65552ec90f2d965d3cb
+2026-11-30 19:56:56-05:00 Successfully built ml4fg
+2026-11-30 19:56:56-05:00 Installing collected packages: ml4fg
+2026-11-30 19:56:56-05:00 Successfully installed ml4fg-0.0.1
+2026-11-30 19:56:57-05:00 
+2026-11-30 19:56:57-05:00 [notice] A new release of pip is available: 25.1.1 -> 26.3
+2026-11-30 19:56:57-05:00 [notice] To update, run: pip install --upgrade pip
+2026-11-30 19:56:57-05:00 Saving image...
+2026-11-30 19:56:58-05:00 Image saved, took 527.99ms
+2026-11-30 19:56:58-05:00 
+2026-11-30 19:56:58-05:00 Built image im-JfmysQCapX82h9IoM9m9Jn in 4.30s
+2026-11-30 19:56:58-05:00 
+2026-11-30 19:56:58-05:00 
+2026-11-30 20:03:54-05:00 fc-01M8QHNS5BMKFQRGFZHBYB3WM5 [modal-client] 2026-12-01T01:03:54+0000 Received a cancellation signal while processing input ('in-01M8QHNS5EW10B0MTHHRJMGPQ5:1796086621359-0',)
+2026-11-30 20:03:54-05:00 fc-01M8QHNS5BMKFQRGFZHBYB3WM5 [modal-client] 2026-12-01T01:03:54+0000 Successfully canceled input ('in-01M8QHNS5EW10B0MTHHRJMGPQ5:1796086621359-0',)

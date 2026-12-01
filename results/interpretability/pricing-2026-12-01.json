@@ -1,0 +1,11 @@
+{
+  "verified_date": "2026-12-01",
+  "source": "https://modal.com/pricing",
+  "t4_rate": 0.000164,
+  "cpu_rate": 1.31e-05,
+  "memory_rate": 2.22e-06,
+  "volume_gib_month": 0.09,
+  "egress_gib": 0.04,
+  "note": "Per-second rates; $30 cumulative gross cap, credits excluded. One hour T4 + 2 CPU + 8 GiB with 120s startup, 10s shutdown and $0.10 overhead reserves $0.8756908, inside the existing inference allocation. No interpretation GPU job has been dispatched by this price record.",
+  "verified_at_utc": "2026-12-01T00:55:31.640423+00:00"
+}

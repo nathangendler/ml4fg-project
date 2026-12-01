@@ -1,0 +1,35 @@
+{
+  "figure_sha256": {
+    "pbmc_three_fold_test.png": "3aa237dc1596f24293e7ef220d3d3056dddb7839dd9f02e99c62f483492454e9",
+    "pbmc_three_fold_test.svg": "b70e97f1175c877fe8f19e07c4a7c07349edf45dbe55d9548731fab60094b9b8"
+  },
+  "heldout_lineages": {
+    "1": "B cells",
+    "2": "Monocytes",
+    "3": "ILC"
+  },
+  "inference_performed": false,
+  "input_sha256": {
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224",
+    "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/evaluation.json": "497e71becd693f88185d66fb8b120f2398c4a4f4452610133a693001c8b40d65",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/finalization-index.json": "518c34b24535094178e4acc6d2cc8749a0a5879ad1b12c4cf4308b5bdb993c4b",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/model_selection.json": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/evaluation-reference.json": "e3d85a6c3c41c843bf6b5534af3d066ac06ad0c3ade60a192e10f6614f24a025",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/evaluation.json": "5008cb78dd4b83f3a414c3def62d219335d3b9eafce739f25222baeecf40fd8a",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/evaluation.json": "d5c27828e5773a6242f6daa7ff4943cdf6c7c6f41c524141f6be1b3e44db376d",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.json": "0e3027b6ab25e06bdf83b3be059e1040cf7b7db7621089b2688191e7d1e9b8a1"
+  },
+  "interval_scope": "Descriptive paired 95% percentile intervals conditional on fitted seed-0 models; no seed robustness or multiplicity-adjusted claim.",
+  "renderer_source_sha256": "81a6b0f82e8ffb54d0f51f49e397ded12524f1c913d3b6ef2e330be65a12ffca",
+  "runtime": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "python": "3.12.14"
+  },
+  "schema_version": 1,
+  "snapshot": "replication-2026-11-30",
+  "statistics_recomputed": false,
+  "training_seeds": [
+    0
+  ]
+}

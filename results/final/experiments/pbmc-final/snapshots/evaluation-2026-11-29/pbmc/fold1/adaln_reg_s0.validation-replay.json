@@ -1,0 +1,33 @@
+{
+  "device": "cuda",
+  "float32_absolute_difference": 4.202127456665039e-06,
+  "float32_bce": 0.25231924653053284,
+  "grid": "val_metacells_x_chr16",
+  "historical_absolute_difference": 0.0,
+  "historical_amp": true,
+  "historical_precision_bce": 0.25231504440307617,
+  "n_regions": 3635,
+  "n_units": 31,
+  "provenance": {
+    "checkpoint_sha256": "c2b5bc340b296bf023bb58fec3a4d1c2b1b41ab795c3fe721d0285695fb1c864",
+    "data_identity": {
+      "fold": 1,
+      "heldout_lineage": "B cells",
+      "n_tfs": 406,
+      "n_train_regions": 84473,
+      "n_train_units": 260,
+      "region_ids_sha256": "e1c97abf7cccd6c4f9b601470878f9256a660297e81b262faee3992c26233b1b",
+      "tf_order_sha256": "9b22749491cfa4599b37d8c318ff213d75a13e065c2449552feb56a88764beb9",
+      "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+    },
+    "fold": 1,
+    "model": "adaln_reg",
+    "protocol_sha256": "f061e57a2ca065bb84af8cecf7dfa88e2588f86d60b17cbf3e33bcd2f5dc8fa4",
+    "seed": 0,
+    "selection_sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224"
+  },
+  "reported_bce": 0.25231504440307617,
+  "source_sha256": "4bca692315447c7f6cdd0ffeb4379101da18b39848174358acb53ffe51b5b246",
+  "status": "pass",
+  "tolerance": 0.001
+}

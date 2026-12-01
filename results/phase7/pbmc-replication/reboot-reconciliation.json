@@ -1,0 +1,66 @@
+{
+  "accounting": {
+    "accounted_usd": 20.147986369999998,
+    "by_purpose_usd": {
+      "inference": 0.0,
+      "pilot": 0.44189314,
+      "training": 19.206093229999997
+    },
+    "future_inference_reserve_usd": 5.0,
+    "remaining_usd": 9.852013630000002,
+    "running_workers": 0
+  },
+  "action": "Restore original unspent reservation and ready queue index 1; archive exclusive pre-dispatch files and empty finalizer. No trained chunk is repeated.",
+  "at_utc": "2026-11-30T05:25:22.574061+00:00",
+  "cause": "Host reboot terminated the local queue and finalizer during pre-dispatch upload.",
+  "evidence": {
+    "active_modal_apps": [],
+    "first_chunk_receipt_sha256": "e270c55a99a224f8884e3fcfa8e6238bf21e5495617be7f74fff1bca93b7bc9f",
+    "local_dispatch_record_exists": false,
+    "remote_job_files": [
+      {
+        "created_modified": "2026-11-29 18:46 EST",
+        "filename": "results/phase7/pbmc-replication/jobs/replication-f2-main_reg-s0-c01.json",
+        "size": "1.8 KiB",
+        "type": "file"
+      },
+      {
+        "created_modified": "2026-11-29 18:12 EST",
+        "filename": "results/phase7/pbmc-replication/jobs/replication-pilot-l4.json",
+        "size": "2.1 KiB",
+        "type": "file"
+      },
+      {
+        "created_modified": "2026-11-29 18:09 EST",
+        "filename": "results/phase7/pbmc-replication/jobs/replication-pilot-t4-2.json",
+        "size": "2.1 KiB",
+        "type": "file"
+      },
+      {
+        "created_modified": "2026-11-29 18:07 EST",
+        "filename": "results/phase7/pbmc-replication/jobs/replication-pilot-t4.json",
+        "size": "2.1 KiB",
+        "type": "file"
+      }
+    ],
+    "remote_outcomes": [
+      {
+        "created_modified": "2026-11-29 19:38 EST",
+        "filename": "results/phase7/modal_jobs/replication-f2-main_reg-s0-c01.json",
+        "size": "11.8 KiB",
+        "type": "file"
+      },
+      {
+        "created_modified": "2026-11-29 18:11 EST",
+        "filename": "results/phase7/modal_jobs/replication-pilot-t4-2.json",
+        "size": "24.9 KiB",
+        "type": "file"
+      }
+    ]
+  },
+  "job_id": "replication-f2-adaln_reg-s0-c01",
+  "previous_finalization_sha256": "7d3651f8260ba4fa91fa30c66d07ce2553f6c46fea2cf66abf8b473ed01cdcad",
+  "previous_ledger_sha256": "3b919faa82cc86fffeb92c5f00f0b290a59653db9a4ee442a69f8efcd5068b37",
+  "previous_queue_sha256": "3e31ebb5d115a13b113f1d2d73f7ee8d88a7edf09cce55c02779a3f339f092f5",
+  "schema_version": 1
+}

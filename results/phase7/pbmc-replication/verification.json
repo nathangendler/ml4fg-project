@@ -1,0 +1,54 @@
+{
+  "existing_training_checks": {
+    "elapsed_seconds": 131.64,
+    "passed": 3,
+    "tests": [
+      "test_resume_equals_uninterrupted",
+      "test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged[False-True]",
+      "test_a_run_stops_at_the_budget_with_a_checkpoint_and_a_resume_adds_to_the_hours_spent"
+    ]
+  },
+  "finite_finalizer": {
+    "automatic_retries": 0,
+    "inference_runs": 6,
+    "journal": "results/phase7/pbmc-replication/finalization.json",
+    "old_model_inference_runs": 0,
+    "report_generator_tests": 9,
+    "status_at_verification": "waiting_for_queue",
+    "tests": 16
+  },
+  "focused_test_command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_final_budget.py tests/test_final_runs.py tests/test_final_compare.py tests/test_modal_final.py tests/test_replication_dispatch.py tests/test_replication_queue.py tests/test_reuse_final_predictions.py tests/test_replication_finalize.py tests/test_replication_summary.py",
+  "focused_tests": {
+    "elapsed_seconds": 30.28,
+    "failed": 0,
+    "passed": 113
+  },
+  "job_plan_sha256": "f40cac3b5960ea99460b0a0799e0631c9ec451c9ce77dda22042c47d5f2f98b8",
+  "limitations": [
+    "Full suite was not rerun; original evaluation verification records broader checks and exclusions.",
+    "113 focused tests emitted dependency deprecation warnings only.",
+    "Real production resume and six-run collection remain pending; the queue and dispatcher have mocked failure/resume tests and the original trainers have deterministic resume coverage.",
+    "Only the original fold-1 saved predictions have final bootstrap results; no new fold-2/3 test result is available."
+  ],
+  "paired_bootstrap_replay": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/uncertainty/replay_verification.json",
+  "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+  "recorded_at_utc": "2026-11-29T23:59:48.160824+00:00",
+  "remote_verification": {
+    "checkpoints_downloaded_and_payload_identity_verified": 3,
+    "first_production_app": "ap-doXbnCMmLffcLGc57z2Zo0",
+    "full_chr16_validation": true,
+    "models": 3,
+    "production_complete": false,
+    "steps_per_model": 10,
+    "successful_pilot": "results/phase7/modal_jobs/replication-pilot-t4-2.json"
+  },
+  "schema_version": 1,
+  "status": "implementation_verified_training_in_progress",
+  "interruption_recovery": {
+    "record": "results/phase7/pbmc-replication/reboot-reconciliation.json",
+    "first_chunk_verified": true,
+    "second_job_pre_dispatch_interruption": true,
+    "resumed_at_utc": "2026-11-30T05:25:32+00:00",
+    "full_replication_complete": false
+  }
+}

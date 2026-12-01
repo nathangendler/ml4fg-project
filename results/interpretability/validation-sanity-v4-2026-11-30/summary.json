@@ -1,0 +1,63 @@
+{
+  "analysis_id": "validation-sanity-v4-2026-11-30",
+  "bootstrap_replicates": 1000,
+  "coverage": {
+    "attention": {
+      "estimated": 21,
+      "total": 27,
+      "unavailable": 6
+    },
+    "knockout": {
+      "estimated": 21,
+      "total": 27,
+      "unavailable": 6
+    }
+  },
+  "figures": [
+    "figures/interpretability/validation-sanity-v4-2026-11-30/knockout.png",
+    "figures/interpretability/validation-sanity-v4-2026-11-30/knockout.svg",
+    "figures/interpretability/validation-sanity-v4-2026-11-30/attention.png",
+    "figures/interpretability/validation-sanity-v4-2026-11-30/attention.svg"
+  ],
+  "folds": [
+    1
+  ],
+  "grid": "val",
+  "inference_receipts": [
+    {
+      "path": "data/processed/interpretability/validation-sanity-v4-2026-11-30/fold1.json",
+      "sha256": "e9e3a281178774379f7fc1d41eb7ab3bfd70c497384618350c8ac5fe22cf1482"
+    }
+  ],
+  "limitations": [
+    "Descriptive sensitivity of fitted models; no causal regulation or physical-binding inference.",
+    "One fitted training seed; intervals condition on this model and the selected PBMC dataset.",
+    "Identifier-selected region subset and metacells do not establish external-dataset or donor generalization.",
+    "Random controls match expressed key count, not expression mass or every TF property.",
+    "DNA self-attention precedes cross-attention; nominal stem footprints are positional associations.",
+    "Untrained focal TFs and their anchored groups are unavailable; missing estimates are not zero effects.",
+    "Exploratory intervals are not corrected for the many TF/cell-type contrasts."
+  ],
+  "metacells_by_fold": {
+    "1": 4
+  },
+  "regions": 32,
+  "schema_version": 1,
+  "selection_sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224",
+  "spec_sha256": "f25704731df9a46231d3e1bb53046fea8a7becc99dbfccf650de5455aa0e7b46",
+  "statistics_sha256": "3c2c1c74a52c4817bbc13773207c70871c283c8ab30e11cc7c50d66ddad12cb4",
+  "tables": {
+    "attention": {
+      "path": "results/interpretability/validation-sanity-v4-2026-11-30/attention.tsv",
+      "sha256": "84aef4e2dec8669e518622c16da2fa6a9fad8160b2755d2ce176c2904b01cb0e"
+    },
+    "eligibility": {
+      "path": "results/interpretability/validation-sanity-v4-2026-11-30/eligibility.tsv",
+      "sha256": "1b09b942be45647dcec38664737a0701e5795bc0f51a6b7dc051ca71591eef7d"
+    },
+    "knockout": {
+      "path": "results/interpretability/validation-sanity-v4-2026-11-30/knockout.tsv",
+      "sha256": "b4cfd9b74c85f16744abdffdb57cdd890ae1d3ac9f4d31e932c61f24f5f4d04d"
+    }
+  }
+}

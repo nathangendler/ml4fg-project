@@ -1,0 +1,39 @@
+{
+  "captured_at_utc": "2026-12-01T02:55:12.790952+00:00",
+  "client_requirements_sha256": "ba16a3c1ebd29ec98119a7e9c9d9c2c417b5d92aeaf00cfaf490a11e8c18c900",
+  "existing_client_artifacts_sha256": {
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-apps.json": "39dbdedf81f22eb3a915def611ab23e3b84955c3b2b48ef71a741d64874b2d8a",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-install-report.json": "1c1bd593ecf80a7196b00c1c7c408c7376072766864a3c838c8c2419d4d51352",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.json": "2a427a0fb7859e952e6fc8979d8e844697375cab27bb6fed0748f75da99db718",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-regression.py": "ac74e8bc754edd592a9fb68f1cd21f917f873baac9efad220fc22e46c4af9315",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-requirements.txt": "ba16a3c1ebd29ec98119a7e9c9d9c2c417b5d92aeaf00cfaf490a11e8c18c900",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-validation.json": "9ea5788fb427664f7fd3efd5939c23d647c3ea4e3571707e0eed52f2682771b7",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/provenance/client-volumes.json": "532aa78a5695bad83ae3878f66676cbb1f43c358a55ef96cc141ee864b21bd74"
+  },
+  "protected_scientific_sha256": {
+    "pyproject.toml": "adc7fa4d4c658a28eca2a162513937cbb7dd7ee59d32138f430bf6b33e849bcd",
+    "scripts/final_modal_infer.py": "1c2edef59a2a9f67618fe58039a5d7dcc76e1b7f8681bf8e6a3b4cc9f9dce828",
+    "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+    "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+    "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+    "src/ml4fg/final_budget.py": "835113f65dddaa0ed54a9a6169b3b6a14e155624d0db0f7e5ac39495a1bcb2cc",
+    "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+    "src/ml4fg/final_eval.py": "2abc75f39a3906b492f695fdea31c15fe0c072d17bceb4389c5e45154d8f7922",
+    "src/ml4fg/final_inference.py": "7f560cf469b0d8339a186c54a195a5703f488699f92daff7ef1c71b8f3e79c9e",
+    "src/ml4fg/final_runs.py": "ecf07449420a42a0a33599040f5d99a67a375240c5c1227758b0140976cd9394",
+    "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+    "src/ml4fg/folds.py": "c2dc1a9d16bdca6f2ae5ded25a68aed11f38359b989f666a9069080f109fff52",
+    "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+    "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+    "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+    "src/ml4fg/model.py": "7591aca871a8e7d460b7b668c93610718011bd6234a4fe251691bf4025898d85",
+    "src/ml4fg/paths.py": "bdf663f517421a465cadfee22272af1ba946a3d38084f5903ff4deebf6aeb038",
+    "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+    "src/ml4fg/seqs.py": "47500fa817b2f6d20688acc2813955dcdda101e5c2a4089c12eb7dc5bea0b78e",
+    "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+    "src/ml4fg/train.py": "ece4a0a96f6a9ce6a2184d7c904aefc66cba1c0da55df74a6176008d0801ff4e",
+    "src/ml4fg/train_xchrom.py": "141c77e7b330356892c3ab1451dce9d2358d2e27213ef9d653a1b5ce27fca134",
+    "src/ml4fg/xchrom.py": "c1d0b53d62956ad069cf4b1f1406fa38e7ec2da65d2f0253796fecdb41567d3d"
+  },
+  "schema_version": 1
+}

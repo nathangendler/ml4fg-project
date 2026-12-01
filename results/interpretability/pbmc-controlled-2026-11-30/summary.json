@@ -1,0 +1,75 @@
+{
+  "analysis_id": "pbmc-controlled-2026-11-30",
+  "bootstrap_replicates": 1000,
+  "coverage": {
+    "attention": {
+      "estimated": 316,
+      "total": 342,
+      "unavailable": 26
+    },
+    "knockout": {
+      "estimated": 316,
+      "total": 342,
+      "unavailable": 26
+    }
+  },
+  "figures": [
+    "figures/interpretability/pbmc-controlled-2026-11-30/knockout.png",
+    "figures/interpretability/pbmc-controlled-2026-11-30/knockout.svg",
+    "figures/interpretability/pbmc-controlled-2026-11-30/attention.png",
+    "figures/interpretability/pbmc-controlled-2026-11-30/attention.svg"
+  ],
+  "folds": [
+    1,
+    2,
+    3
+  ],
+  "grid": "test",
+  "inference_receipts": [
+    {
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold1.json",
+      "sha256": "86ec5ef904d101c31eb9d67daad23a6d4778f426ca583bfe4a30a400c95aa9dd"
+    },
+    {
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold2.json",
+      "sha256": "c239538cfe028b20bb3d9875d6add38101df01eafcf81617c9763614468c1a2e"
+    },
+    {
+      "path": "data/processed/interpretability/pbmc-controlled-2026-11-30/fold3.json",
+      "sha256": "9f3d247cee05a9453f31e83cb7112edf0ba0a894aa9d2a1f92178010e8a01991"
+    }
+  ],
+  "limitations": [
+    "Descriptive sensitivity of fitted models; no causal regulation or physical-binding inference.",
+    "One fitted training seed; intervals condition on this model and the selected PBMC dataset.",
+    "Identifier-selected region subset and metacells do not establish external-dataset or donor generalization.",
+    "Random controls match expressed key count, not expression mass or every TF property.",
+    "DNA self-attention precedes cross-attention; nominal stem footprints are positional associations.",
+    "Untrained focal TFs and their anchored groups are unavailable; missing estimates are not zero effects.",
+    "Exploratory intervals are not corrected for the many TF/cell-type contrasts."
+  ],
+  "metacells_by_fold": {
+    "1": 56,
+    "2": 131,
+    "3": 46
+  },
+  "regions": 256,
+  "schema_version": 1,
+  "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+  "spec_sha256": "89d97f84d4c5e3f12fe4a46b2c4c0c54cf048a95cc5ae2f310d76f2a5ec367af",
+  "statistics_sha256": "37cc19d1b47c167e645555754d401be8217a0f7e24b7a26cc92510fe0de7b4e1",
+  "tables": {
+    "attention": {
+      "path": "results/interpretability/pbmc-controlled-2026-11-30/attention.tsv",
+      "sha256": "59c5f7a41279ab24727c58e8f0314525c69fd2532cb1c568fb366d7d630574c8"
+    },
+    "eligibility": {
+      "path": "results/interpretability/pbmc-controlled-2026-11-30/eligibility.tsv",
+      "sha256": "74a9efc32c398508eb5d56b56d8a6ce3d843165ebf652d7bfced12bcfa1382a5"
+    },
+    "knockout": {
+      "path": "results/interpretability/pbmc-controlled-2026-11-30/knockout.tsv",
+      "sha256": "7b743a1f0a81812626cea918a2e1f8715b793b49e90b38f62c771206f971cb8f"
+    }
+  }
+}

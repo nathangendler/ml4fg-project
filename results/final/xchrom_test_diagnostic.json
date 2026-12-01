@@ -1,0 +1,282 @@
+{
+  "artifacts": {
+    "checkpoint": {
+      "path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/checkpoints/fold1_xchrom_tf_s0.pt",
+      "sha256": "1adc44dd89a56143f5a4e12d032f42a7f73e626964adb612aa03ea663f599867"
+    },
+    "metadata": {
+      "path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/xchrom_tf_s0.metadata.json",
+      "sha256": "dba903cf0a30b6ed7ce0e4b75450e26ddedc92a3e49fc0b0d079b82ae742165b"
+    },
+    "predictions": {
+      "path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/preds/xchrom_tf_s0.npz",
+      "sha256": "2bd8068fb84269e3126e93d8b8eb52e4a4c778139f8e73dfd40466bc8ffb9b74"
+    },
+    "selection": {
+      "path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json",
+      "sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224"
+    }
+  },
+  "concentration": {
+    "grid": "all 92,261 saved train/test regions, 56 test metacells",
+    "largest_two_units_fraction_of_total_loss": 0.5983673558042664,
+    "mean_bce": 0.5482472557683247,
+    "per_unit_bce_quantiles": {
+      "max": 13.07392535156902,
+      "median": 0.23632659602693593,
+      "min": 0.1733743109088919,
+      "p90": 0.2619725449115655,
+      "p95": 0.2874243501467515
+    },
+    "probability_clipping_epsilon": 1e-07,
+    "worst_units": [
+      {
+        "bce": 13.07392535156902,
+        "cell_type": "Memory B cells",
+        "heldout": true,
+        "mean_logit": 16.375701904296875,
+        "mean_observed_fraction_open": 0.07136999020893624,
+        "mean_predicted_probability": 0.987374884907365,
+        "unit_id": "mc21"
+      },
+      {
+        "bce": 5.297057251049095,
+        "cell_type": "Tcm/Naive helper T cells",
+        "heldout": false,
+        "mean_logit": 5.344476699829102,
+        "mean_observed_fraction_open": 0.028766217578391737,
+        "mean_predicted_probability": 0.9627130496315325,
+        "unit_id": "mc43"
+      },
+      {
+        "bce": 0.31714055643547984,
+        "cell_type": "DC2",
+        "heldout": false,
+        "mean_logit": -2.6167614459991455,
+        "mean_observed_fraction_open": 0.1269333737982463,
+        "mean_predicted_probability": 0.10045404870970719,
+        "unit_id": "mc13"
+      },
+      {
+        "bce": 0.2775189480505087,
+        "cell_type": "Naive B cells",
+        "heldout": true,
+        "mean_logit": -1.985530138015747,
+        "mean_observed_fraction_open": 0.08724124262379863,
+        "mean_predicted_probability": 0.1516569705383887,
+        "unit_id": "mc26"
+      },
+      {
+        "bce": 0.2668222121730474,
+        "cell_type": "Classical monocytes",
+        "heldout": false,
+        "mean_logit": -2.6167614459991455,
+        "mean_observed_fraction_open": 0.10173012870286814,
+        "mean_predicted_probability": 0.10045404870970719,
+        "unit_id": "mc10"
+      },
+      {
+        "bce": 0.26598349588062026,
+        "cell_type": "Memory B cells",
+        "heldout": true,
+        "mean_logit": -3.7090413570404053,
+        "mean_observed_fraction_open": 0.094993950229298,
+        "mean_predicted_probability": 0.06053805876308001,
+        "unit_id": "mc19"
+      }
+    ]
+  },
+  "conclusion": "No specific inference defect found. The original predictor reproduces saved outputs, hashes and ID order match, and selected validation BCE is reproduced exactly. Two test metacells produce unusually large learned cell embeddings and almost universally open predictions, dominating aggregate BCE. This supports an observed generalization/calibration failure for this one fitted model.",
+  "created_utc": "2026-11-29T22:46:22.979533+00:00",
+  "fold": 1,
+  "group_norm_precision": "RNA/TF/embedding range summaries rounded to 4 decimal places; logits and stored-prediction summaries retain computed precision.",
+  "groups": {
+    "test_heldout": {
+      "cell_embedding_norm_min_median_max": [
+        1.7344,
+        2.1493,
+        20.9228
+      ],
+      "logit_quantile_levels": [
+        0,
+        0.01,
+        0.5,
+        0.99,
+        1
+      ],
+      "logit_quantiles": [
+        -8.50450611114502,
+        -5.209491119384766,
+        -2.942549228668213,
+        20.868293991088862,
+        32.06504440307617
+      ],
+      "mean_observed_fraction_open": 0.08904721593708703,
+      "mean_predicted_probability": 0.12942181270861478,
+      "n_units": 25,
+      "rna_total_per_cell_min_median_max": [
+        917.6667,
+        3095.0455,
+        5461.1373
+      ],
+      "tf_input_norm_min_median_max": [
+        11.4509,
+        12.6321,
+        14.1103
+      ],
+      "unit_mean_logit_min_median_max": [
+        -3.7809231281280518,
+        -2.790635824203491,
+        16.375701904296875
+      ]
+    },
+    "test_seen": {
+      "cell_embedding_norm_min_median_max": [
+        2.233,
+        2.2796,
+        9.953
+      ],
+      "logit_quantile_levels": [
+        0,
+        0.01,
+        0.5,
+        0.99,
+        1
+      ],
+      "logit_quantiles": [
+        -7.386153697967529,
+        -5.95622763633728,
+        -3.1278038024902344,
+        6.558602952957172,
+        11.67365837097168
+      ],
+      "mean_observed_fraction_open": 0.0824900087493005,
+      "mean_predicted_probability": 0.115725753461446,
+      "n_units": 31,
+      "rna_total_per_cell_min_median_max": [
+        2081.1429,
+        3841.4167,
+        8514.9444
+      ],
+      "tf_input_norm_min_median_max": [
+        11.1542,
+        12.1844,
+        15.1079
+      ],
+      "unit_mean_logit_min_median_max": [
+        -3.5747475624084473,
+        -3.2884440422058105,
+        5.344476699829102
+      ]
+    },
+    "train": {
+      "cell_embedding_norm_min_median_max": [
+        1.8213,
+        2.2796,
+        4.6037
+      ],
+      "n_units": 260,
+      "rna_total_per_cell_min_median_max": [
+        617.5,
+        3744.4722,
+        10293.4444
+      ],
+      "tf_input_norm_min_median_max": [
+        8.234,
+        12.2186,
+        15.6056
+      ]
+    },
+    "validation": {
+      "cell_embedding_norm_min_median_max": [
+        2.1921,
+        2.2796,
+        2.9104
+      ],
+      "n_units": 31,
+      "rna_total_per_cell_min_median_max": [
+        2382.0417,
+        3757.5833,
+        9034.1111
+      ],
+      "tf_input_norm_min_median_max": [
+        11.0274,
+        12.0542,
+        15.2803
+      ]
+    }
+  },
+  "limitations": [
+    "Post-evaluation diagnostic; not preregistered confirmatory analysis.",
+    "Embedding and logit outliers describe the failure but do not establish its biological or causal explanation.",
+    "The same learned cell-MLP behavior can affect both seen and held-out lineages; do not attribute the entire failure solely to held-out B cells.",
+    "Eight-region CPU check is a targeted integration check, not full independent recomputation.",
+    "No units, regions, or models were excluded or retuned; original frozen metrics and predictions remain unchanged.",
+    "One fold and one seed; no architecture-level or statistical significance claim."
+  ],
+  "method": {
+    "batch_sizes_compared": [
+      2,
+      5
+    ],
+    "checkpoint_weights": "checkpoint[loop][best_state], strict XChrom(406) state load; selected epoch 30; current weights not used and differ from selected weights",
+    "further_analysis": "Read-only cell MLP embeddings for all metacells and summaries of existing saved predictions/targets; no new full-grid inference or ceiling/ranking computation.",
+    "n_checked_logits": 448,
+    "predictor": "ml4fg.train_xchrom.predict_logits, model.eval(), float32 CPU, no depth term, unchanged log1p(TF CP10k) cell inputs",
+    "purpose": "Check whether surprising test predictions arise from an inference integration defect, without refitting, selecting a new checkpoint, or rerunning full scoring.",
+    "runtime": {
+      "device": "cpu",
+      "mkl_threads": 1,
+      "omp_threads": 1,
+      "python": "3.12.14",
+      "torch": "2.15.0+cpu"
+    },
+    "sample_rule": "Eight evenly spaced positions across saved train/test region columns; all 56 ordered test metacells. Samples selected for implementation audit, not metric selection.",
+    "source_regions": "One-hot sequences read directly from original HDF5 at sampled source rows."
+  },
+  "model": "xchrom_tf",
+  "sample_check": {
+    "max_abs_difference_batch2_vs_batch5": 2.86102294921875e-06,
+    "max_abs_difference_original_cpu_predictor_vs_saved_gpu": 5.340576171875e-05,
+    "n_test_units": 56,
+    "ordered_region_ids_match_source": true,
+    "ordered_unit_ids_match_source": true,
+    "region_ids": [
+      "chr1:9790-10675",
+      "chr10:102114566-102115435",
+      "chr13:109417704-109418743",
+      "chr18:45983329-45984211",
+      "chr2:240626560-240627471",
+      "chr4:23291850-23292758",
+      "chr6:151390027-151390953",
+      "chr9:138213499-138214381"
+    ],
+    "saved_region_positions_zero_based": [
+      0,
+      13180,
+      26360,
+      39540,
+      52720,
+      65900,
+      79080,
+      92260
+    ]
+  },
+  "schema_version": 1,
+  "seed": 0,
+  "status": "post_evaluation_diagnostic",
+  "validation_replay": {
+    "device": "cuda",
+    "float32_absolute_difference": 0.0,
+    "float32_bce": 0.25040408968925476,
+    "grid": "val_metacells_x_chr16",
+    "historical_absolute_difference": 0.0,
+    "historical_amp": false,
+    "historical_precision_bce": 0.25040408968925476,
+    "n_regions": 3635,
+    "n_units": 31,
+    "reported_bce": 0.25040408968925476,
+    "status": "pass",
+    "tolerance": 0.001
+  }
+}

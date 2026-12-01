@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-11-30T05:44:09.467007+00:00",
+  "source": "Modal CLI 1.5.3, read-only billing summary --for 2026-11 --json",
+  "scope": "workspace aggregate; account and workspace identifiers omitted",
+  "billing_cycle": "2026-11",
+  "gross_metered_usd": 13.89481575,
+  "billed_after_adjustments_usd": 0.0,
+  "baseline_captured_at_utc": "2026-11-29T22:24:50.341255+00:00",
+  "baseline_gross_metered_usd": 12.86431824,
+  "gross_metered_increase_since_baseline_usd": 1.03049751,
+  "attribution_caveat": "The workspace baseline includes older and unrelated activity. The subsequent increase is an aggregate observation, not a finalized attributable project invoice.",
+  "pending_caveat": "Compute, storage and transfer metering may lag. Existing conservative project reservations remain in force until reconciliation.",
+  "budget_policy": "The user-authorized $30 cap applies to cumulative gross project usage across billing months; credits, adjustments and a displayed zero bill do not replenish it.",
+  "ledger_unchanged": true
+}

@@ -1,0 +1,48 @@
+{
+  "gpu": "T4",
+  "inputs": {
+    "data/processed/pbmc/folds/fold3/cells.tsv.gz": "2c956125521e177c73ee838b4ea19fadd6ca5a3ad8f3dc645f5a05c56842d8ba",
+    "data/processed/pbmc/folds/fold3/fold.json": "9cf08e531730ca797e80f9d3326a649a051629c766bd38039057f223436573ad",
+    "data/processed/pbmc/folds/fold3/metacells.h5ad": "a40946d644b6c3e0360dc1838b0072d7a45567f119b6b1f2ab42366cb0b3b7ac",
+    "data/processed/pbmc/regions.tsv.gz": "d2a3b710639aa6243445f299f584bfce1caebb4c7c5438fea31a6a90e6192129",
+    "data/processed/pbmc/sequences.h5": "321b6f6c257da5406b43d055f4f6724fd709023241cd75b24ce5cb19b0c6318c",
+    "results/final/protocol-replication.json": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6"
+  },
+  "job_id": "replication-f3-main_reg-s0-c01",
+  "mode": "train",
+  "protocol_path": "results/final/protocol-replication.json",
+  "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+  "reservation": {
+    "cpu": 2,
+    "gpu": "T4",
+    "job_id": "replication-f3-main_reg-s0-c01",
+    "memory_gib": 8,
+    "overhead_usd": 0.1,
+    "price_verified_date": "2026-11-29",
+    "purpose": "training",
+    "rate_usd_per_second": 0.00020796,
+    "reserved_at_utc": "2026-11-29T23:46:34.403376+00:00",
+    "reserved_usd": 0.8756908,
+    "run_key": "fold3/main_reg/seed0",
+    "schema_version": 1,
+    "shutdown_seconds": 10,
+    "started_at_utc": "2026-11-30T06:57:47.261921+00:00",
+    "startup_timeout_seconds": 120,
+    "status": "running",
+    "timeout_seconds": 3600
+  },
+  "runs": [
+    {
+      "fold": 3,
+      "model": "main_reg",
+      "resources": {
+        "max_hours": 0.85
+      },
+      "resume": false,
+      "seed": 0
+    }
+  ],
+  "schema_version": 1,
+  "source_sha256": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9",
+  "timeout_seconds": 3600
+}

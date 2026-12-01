@@ -1,6 +1,10 @@
 # Plan: TF-conditioned single-cell accessibility model
 
+> **Evidence completion, 2026-12-01:** The adopted $30 PBMC tier is complete: nine seed-0 runs, six paired comparisons with exact replay, and controlled TF interpretation with reviewed reproducible figures. [FINAL_SCOPE.md](FINAL_SCOPE.md) records the actual evidence, bone-marrow/scBasset/extra-seed deferrals and remaining paper/PDF work. The plan below retains its original broader ambitions; it is not evidence that deferred experiments ran or that the current rubric is confirmed.
+
 Written 2026-11-08. Revised after review rounds 1 to 5 (`docs/reviews/`). Covers the whole project; the midcourse report is the first checkpoint. The owner chose not to plan against due dates, so work is ordered by dependency and sized in working days.
+
+**Current scope amendment:** Section 8 records the adopted 2026-11-30 PBMC submission scope and $30 cumulative Modal constraint. It supersedes the historical GCP, extra-seed, bone-marrow and standalone-scBasset execution commitments below without erasing them. [FINAL_SCOPE.md](FINAL_SCOPE.md) is the current evidence and claims inventory.
 
 ## 1. Goal
 
@@ -148,3 +152,17 @@ At the same pairs cap, a bone marrow run covers about 2 passes over its (region,
 ## 7. Open decisions for the owner
 
 None. All decisions are in section 2 and go into `docs/DECISIONS.md` in step 0.3.
+
+## 8. Final-scope amendment — 2026-11-30
+
+The adopted final study compares regularized cross-attention (`main_reg`), regularized adaLN (`adaln_reg`) and TF-input XChrom (`xchrom_tf`) on the three PBMC lineage folds at training seed 0. Reuse the verified original fold-1 checkpoints and predictions; train the six fold-2/3 models under the frozen prospective time caps in `results/final/protocol-replication.json`. This selected tier is nine runs within the 27-run reference. The other 18 seed entries, bone marrow (GSE194122), standalone scBasset, alternative metacell construction, single-cell training and the chromVAR oracle are deferred from submission. This is a budget-based scope amendment, not evidence of instructor approval or completed comparisons.
+
+The cumulative limit is **$30 gross Modal usage across billing months**, including CPU, RAM, storage, transfer, failed calls and pending costs. Historical GCP credits and the $80 review threshold are inactive for this work. At 05:43 UTC on 30 November, conservative costs/reservations were $20.14798637; retaining $5 inference/interpretation and $3 contingency gives $28.14798637. The separate gross billing observation and its attribution limits are in [BUDGET.md](BUDGET.md). No released reservation automatically authorizes an extension.
+
+All three original PBMC folds and historical selected weights are recovered and verified. The fold-1 frozen test evaluation and paired-bootstrap replay are complete. The queue has completed one of 24 chunks at this timestamp, with `replication-f2-adaln_reg-s0-c01` active and the finite finalizer waiting. Consequently, new-fold training, prediction, scoring and three-fold comparison coverage remain pending. An intermediate checkpoint or a completed runner is not a completed run. Report actual stopping reasons, and describe time-limited training as censored rather than converged.
+
+Controlled interpretation is implemented with trained-TF eligibility, cloned expression deletions, cardinality-matched random controls, fixed motif inputs, positional attention association, paired region/metacell uncertainty and immutable artifacts. The final scope is all test-split metacells and 256 identifier-selected chr8/chr9 regions for the three selected cross-attention models. SPI1, CEBPA, PAX5 and TBX21 receive eligible singleton/group analyses; REST is the sequence-screened singleton control. The separate `validation-sanity-v4-2026-11-30` check precedes final analysis. Validation and synthetic checks establish implementation behavior, not final biological findings; final interpretation awaits the completed replication selection.
+
+Bone marrow needs a separate source/alignment/QC, donor/batch, lineage and metacell pipeline with measured compute; no such completed benchmark exists. Standalone scBasset needs an actual fit, compatible fractional-target handling and a split/checkpoint audit on known cells/new chromosomes; reusing its stem does not satisfy that comparison. Both are explicitly future work. XChrom's passed logit parity and the outstanding published-AUROC reproduction remain separate facts. Claims cannot extend to external-dataset transfer, superiority to scBasset, training-seed robustness or independently predicted single-cell profiles.
+
+The user's assignment excerpt specifies a PDF upload due December 11 at 11:59 pm and a December 2 opportunity for feedback by December 9. A December 9 evidence freeze remains a planning recommendation. The linked Google rubric returned HTTP 410/deleted on 30 November. The repository's section 7.4 report checklist is provisional while a replacement is unavailable; the optional clarification does not block independent scientific work. Confirm exact formatting and ancillary deliverables before claiming compliance. Final-paper production, layout verification and submission follow the remaining evidence collection; this scope amendment creates no final paper and performs no submission.

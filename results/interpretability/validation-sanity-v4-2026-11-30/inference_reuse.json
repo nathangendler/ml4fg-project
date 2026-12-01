@@ -1,0 +1,30 @@
+{
+  "analysis_id": "validation-sanity-v4-2026-11-30",
+  "bootstrap_repeated": false,
+  "changed_source_files": [
+    "src/ml4fg/interpretation/report.py"
+  ],
+  "model_inference_repeated": false,
+  "reason": "Fix README coverage row ordering across sorted-JSON roundtrip. Only reporting code changed. Reused predictions and statistics unchanged except analysis/spec/receipt identities.",
+  "reused": [
+    {
+      "array_sha256": "099cd985a33a34550b82b3267df5f4d1b2e3771426e5d981f90a6962923b4e44",
+      "kind": "scan",
+      "original_receipt_sha256": "bd724233dee61d0083208ffde39033a25dfccbe8f1e105956f6a58f44252a4bd",
+      "reused_receipt_sha256": "1e0a8621c01149432f5cbc906fe4d8fd0cf71ec44cf2f7b9c3d69a5178722274"
+    },
+    {
+      "array_sha256": "0137493bd0bcae15bbef0b357d87d27b9bfa996488f5bba46fab36ab43b53dca",
+      "kind": "fold1",
+      "original_receipt_sha256": "bd8421e67be790e324599197966f7665d9899112cdd665fefc261f354041b066",
+      "reused_receipt_sha256": "e9e3a281178774379f7fc1d41eb7ab3bfd70c497384618350c8ac5fe22cf1482"
+    }
+  ],
+  "schema_version": 1,
+  "scientific_inputs_and_analysis_sources_unchanged": true,
+  "source_analysis_id": "validation-sanity-v3-2026-11-30",
+  "source_spec_sha256": "aa31e76df63fdd7d3d669c29ef9f9cb5626a5c10c001c932dd15ebf285d835f7",
+  "source_statistics_sha256": "a9e84cf1b1455c554d1fb9c90ab0265fee1a7c33989dbbb9689457cb2065480f",
+  "spec_sha256": "f25704731df9a46231d3e1bb53046fea8a7becc99dbfccf650de5455aa0e7b46",
+  "statistics_sha256": "3c2c1c74a52c4817bbc13773207c70871c283c8ab30e11cc7c50d66ddad12cb4"
+}

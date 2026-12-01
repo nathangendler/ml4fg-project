@@ -1,0 +1,235 @@
+{
+  "experiment_id": "pbmc-replication",
+  "jobs": [
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c01",
+      "max_hours": 0.85,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-adaln_reg-s0-c01",
+      "max_hours": 0.85,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-xchrom_tf-s0-c01",
+      "max_hours": 0.6,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "timeout_seconds": 2700
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c01",
+      "max_hours": 0.85,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-adaln_reg-s0-c01",
+      "max_hours": 0.85,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-xchrom_tf-s0-c01",
+      "max_hours": 0.6,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "timeout_seconds": 2700
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c02",
+      "max_hours": 1.7,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-adaln_reg-s0-c02",
+      "max_hours": 1.7,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c02",
+      "max_hours": 1.7,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-adaln_reg-s0-c02",
+      "max_hours": 1.7,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c03",
+      "max_hours": 2.55,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-adaln_reg-s0-c03",
+      "max_hours": 2.55,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c03",
+      "max_hours": 2.55,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-adaln_reg-s0-c03",
+      "max_hours": 2.55,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c04",
+      "max_hours": 3.4,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c04",
+      "max_hours": 3.4,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-adaln_reg-s0-c04",
+      "max_hours": 3.4,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c05",
+      "max_hours": 4.25,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c05",
+      "max_hours": 4.25,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-adaln_reg-s0-c05",
+      "max_hours": 3.65,
+      "model": "adaln_reg",
+      "seed": 0,
+      "timeout_seconds": 1440
+    },
+    {
+      "fold": 2,
+      "gpu": "T4",
+      "job_id": "replication-f2-main_reg-s0-c06",
+      "max_hours": 4.5,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 1440
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c06",
+      "max_hours": 5.1,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c07",
+      "max_hours": 5.95,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 3600
+    },
+    {
+      "fold": 3,
+      "gpu": "T4",
+      "job_id": "replication-f3-main_reg-s0-c08",
+      "max_hours": 6.25,
+      "model": "main_reg",
+      "seed": 0,
+      "timeout_seconds": 1620
+    }
+  ],
+  "manifest_path": "results/phase7/pbmc-replication/run_manifest.json",
+  "manifest_sha256": "6074c2e041e23f24a79aae820d9c9be4b650079f30e18558da95563c2a86b8fd",
+  "protocol_path": "results/final/protocol-replication.json",
+  "protocol_sha256": "c15fdea3052b294c51b187c6b742846cbd141cc30713167d8f3ed0328aae97a6",
+  "run_caps_hours": {
+    "fold2/adaln_reg/seed0": 2.55,
+    "fold2/main_reg/seed0": 4.5,
+    "fold2/xchrom_tf/seed0": 0.6,
+    "fold3/adaln_reg/seed0": 3.65,
+    "fold3/main_reg/seed0": 6.25,
+    "fold3/xchrom_tf/seed0": 0.6
+  },
+  "schema_version": 1,
+  "source_sha256": "dedbca030814af1b08230651a738ceb12eebb05d401a802641299e36f33da1b9"
+}

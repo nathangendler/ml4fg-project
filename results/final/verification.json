@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-11-29T22:52:56.751748+00:00",
+  "status": "selected_snapshot_verified_with_documented_test_exclusions",
+  "coverage": {
+    "selected_complete": true,
+    "reference_complete": false,
+    "descriptive_only": true
+  },
+  "selection": {
+    "path": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/model_selection.json",
+    "sha256": "f18efe633a2285f3e8dd183096067e2b750a7936b1f81e75d48d026148ef7224"
+  },
+  "tests": {
+    "new_final_evaluation_tests": {
+      "passed": 46,
+      "files": [
+        "tests/test_final_eval.py",
+        "tests/test_final_artifacts.py",
+        "tests/test_final_inference.py",
+        "tests/test_final_modal_infer.py"
+      ]
+    },
+    "completed_checks": {
+      "passed": 227,
+      "skipped": 13,
+      "failed": 0,
+      "note": "Two nonoverlapping segments of the available non-slow suite; includes all 46 new tests."
+    },
+    "first_segment": {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -m 'not slow' tests/ --ignore=tests/test_imports.py --ignore=tests/test_figures.py -k 'not test_stem_matches_scvi_scbasset_tower and not test_every_row_matches_atac_peak_and_hg38'",
+      "passed": 200,
+      "skipped": 12,
+      "deselected": 8,
+      "exit_code": 2,
+      "elapsed_seconds": 850.96,
+      "interruption": "KeyboardInterrupt during the CPU float16 resume test; no assertion result for that case."
+    },
+    "continuation": {
+      "method": "pytest.main with the 28 collected node IDs after the interrupted test; no earlier cases repeated",
+      "passed": 27,
+      "skipped": 1,
+      "exit_code": 0,
+      "elapsed_seconds": 379.11
+    },
+    "unverified_runtime_case": "tests/test_train.py::test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged[True-False]",
+    "full_suite_pass_claim": false,
+    "environment_exclusions": [
+      {
+        "path": "tests/test_imports.py",
+        "reason": "The full preprocessing environment and a working Linux CUDA device are not installed; CPU evaluation dependencies are recorded separately."
+      },
+      {
+        "path": "tests/test_figures.py",
+        "reason": "Existing make-figures subprocess expects the legacy bare-python plotting environment; failed in the initial broader attempt."
+      },
+      {
+        "path": "tests/test_model.py::test_stem_matches_scvi_scbasset_tower",
+        "reason": "scvi is not installed; failed in the initial broader attempt."
+      },
+      {
+        "path": "tests/test_sequences.py::test_every_row_matches_atac_peak_and_hg38",
+        "reason": "Raw hg38.fa is absent; failed in the initial broader attempt."
+      }
+    ],
+    "skip_reasons": [
+      "11 raw-input checksum checks: original raw files absent",
+      "1 MPS memory check: MPS unavailable",
+      "1 external XChrom TensorFlow-weight parity check: original external weights absent"
+    ],
+    "slow_tests": "Six tests marked slow were deselected.",
+    "reproduce_completed_checks_command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -m 'not slow' tests/ --ignore=tests/test_imports.py --ignore=tests/test_figures.py -k 'not test_stem_matches_scvi_scbasset_tower and not test_every_row_matches_atac_peak_and_hg38' --deselect='tests/test_train.py::test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged[True-False]'",
+    "warnings": "Existing pandas/anndata deprecations and a disabled older TBB layer were reported."
+  },
+  "scientific_checks": {
+    "all_three_historical_validation_bce_replays_exact": true,
+    "validation_audits": {
+      "adaln_reg_s0.validation-replay.json": "95ab85f84ecf9356bbbf0e1aba77f67128df22ef55db302d380fea9912431c72",
+      "main_reg_s0.validation-replay.json": "e4c8a458baf1954647aa4a9e4415b4b2c658732dcc050286c3388ba2e008a370",
+      "xchrom_tf_s0.validation-replay.json": "e0570a9effb82e20059a781fb310b50b4ba89b017de2a0620994ae754b2595da"
+    },
+    "predictions": "All three float32 (56, 92261) NPZ arrays verified against exact source IDs, frozen provenance and recorded SHA-256.",
+    "tables_regenerated_from_saved_predictions": {
+      "from_saved_predictions": true,
+      "byte_identical": true,
+      "hashes": {
+        "evaluation.json": "497e71becd693f88185d66fb8b120f2398c4a4f4452610133a693001c8b40d65",
+        "scores.tsv": "db24c68fdaf410be960c70994d8c0053ca81957256046e8222879f4be2b19f2e"
+      }
+    },
+    "frozen_source_hashes_unchanged": true,
+    "historical_results_and_scientific_definitions_unchanged": [
+      "results/phase1",
+      "results/phase2",
+      "results/phase3",
+      "results/phase4",
+      "results/trackM",
+      "src/ml4fg/grid.py",
+      "src/ml4fg/folds.py",
+      "src/ml4fg/train.py",
+      "src/ml4fg/train_xchrom.py",
+      "src/ml4fg/metrics.py",
+      "src/ml4fg/baselines.py",
+      "src/ml4fg/checkpoint.py"
+    ],
+    "json_and_tsv_independently_reviewed": true,
+    "xchrom_post_evaluation_diagnostic": "results/final/xchrom_test_diagnostic.json"
+  },
+  "figure": {
+    "script": "scripts/plot_final_evaluation.py",
+    "input": "results/final/experiments/pbmc-final/snapshots/evaluation-2026-11-29/pbmc/fold1/evaluation.json",
+    "outputs": {
+      "figures/final/pbmc_fold1_test.png": "da08e915534f6b3abec224ac9dbde345d7e4b898427401f25f9d58fe60671bc3",
+      "figures/final/pbmc_fold1_test.svg": "3d2a9031de086c2b3da92934271cfc5b211c2ca3ca88264e3d01d2c0ea133436"
+    },
+    "visual_review": "Labels and values inspected after rendering; corrected a negative-bar value overlap."
+  },
+  "git_checks": {
+    "raw_data_predictions_and_checkpoints_ignored": true,
+    "staged_source_matches_frozen_fingerprints": true,
+    "whitespace": "git diff --cached --check passes; .gitattributes permits empty final TSV fields."
+  },
+  "modal": "All three apps stopped; only the temporary evaluation volume deleted. See results/phase7/modal_usage.json for pending billing/reservation."
+}

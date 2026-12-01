@@ -1,0 +1,9 @@
+# Python 3.12; driver SDK: modal==1.5.3. CUDA image matches final_modal_infer.py.
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.9.1
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+anndata==0.13.4
+h5py==3.16.0
+scikit-learn==1.9.1
