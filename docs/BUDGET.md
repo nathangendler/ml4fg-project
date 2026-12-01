@@ -1,5 +1,9 @@
 # Budget
 
+## 2026-12-01 replication finalization
+
+The selected nine-run tier, six paired comparisons and full CPU replay completed at 08:03 UTC. Both task-owned replication/evaluation volumes were deleted after local artifacts were reverified. The [completion cost snapshot](../results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/cost_at_completion.json) retains **$19.915190715** accounted, **$3.490074705** protected for inference/interpretation and **$3** contingency: **$26.40526542** in total under the same cumulative $30 cap. The planned bounded interpretation job is the next paid step; no additional training or reference seeds are admitted. These remain conservative bounds pending billing.
+
 ## 2026-12-01 inference completion update
 
 All six new inference jobs were collected by 03:36 UTC. At 04:19 UTC, the [verified ledger snapshot](../results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/inference-completion-verification.json) accounted for **$19.915190715**: earlier evaluation allowance $0.50, pilots $0.44189314, training $17.46337228 and inference $1.509925295. This includes the separate failed inference attempt and collected retry at their full $0.3141988 bounds each. No paid worker is active; CPU comparisons and replay run locally.

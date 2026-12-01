@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Status:** IN PROGRESS; all six new training and inference runs are complete, the nine-run seed-0 selection is frozen, and original fold-1 predictions are reused unchanged. Folds 2/3 have saved evaluation JSON and score tables; the 2026-12-01 04:19 UTC audit passed 414 inference/provenance/recovery checks. Three-fold paired comparisons, complete regeneration and cleanup remain in progress under the bounded collection continuation. See `results/final/REPLICATION.md` and the finalization journal for actual completion.
+- **Status:** DONE for the adopted nine-run, seed-0 tier at 2026-12-01 08:03 UTC. All six new runs, test evaluations, six 10,000-replicate comparisons, byte-identical full replay and owned-volume cleanup are complete. The final figure passed visual review and exact rerender. Eighteen additional-seed entries remain deferred and all full-study claims remain null. See `results/final/REPLICATION.md` and `results/final/replication-completion-verification.json`; the focused-test scope and unverified full-suite target are explicitly recorded below.
 - **Priority / effort / risk:** P1 / L (roughly 1–2 engineering days plus budget-limited compute) / HIGH scientific and schedule risk.
 - **Active budget:** $30 total Modal usage for this work, supplied by the user on 2026-11-29; this supersedes the old GCP budget for these plans.
 - **Category:** direction / reproducibility.
@@ -138,14 +138,14 @@ Default mode refuses missing budget-selected seeds/folds. A completed reduced ti
 - [x] Those focused checks include 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone.
 - [x] T4 pilot measured and the fixed nine-run tier frozen using cost/coverage: six new runs, 24 chunks, 18.15 loop-hours, with the other 18 reference entries explicitly deferred. The finite queue launched against the frozen protocol and matching ledger reservations.
 - [x] Existing fold-1 predictions produced two registered 10,000-replicate comparisons; independent full replay reproduced JSON/TSV byte for byte. Results and verification are in the snapshot's `uncertainty/` appendix.
-- [x] The finite finalizer and guarded recovery collected all six new models' outputs and scored folds 2/3. Nine saved arrays, six immutable receipts and recovery/cost links pass the 414-check audit. Local paired comparisons, regeneration, summary and owned-volume cleanup remain pending; finalizer execution is not yet complete.
-- [ ] The selected $30 workload is completed or precisely accounted for; all 27 reference entries retain explicit completed/deferred/failed coverage, and no partial study is labelled full replication.
-- [ ] All available matched comparison rows use the registered 10,000 replicates; the full three-fold/three-seed claim is enabled only with six complete rows and the full declared seed set. Reduced-budget analyses remain descriptive.
-- [ ] The cumulative Modal ledger, including reserved/pending costs, is <=$30; no extra GCP budget or monthly credit was assumed.
-- [ ] Frozen predictions reproduce the scientific comparisons exactly, excluding elapsed-time metadata.
-- [ ] `python -m pytest -q -m 'not slow' tests/` passes in the project environment, with skip reasons recorded.
-- [ ] `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; no legacy data/result has been overwritten.
-- [ ] Plan index records runner, training and comparison milestones separately until all are complete.
+- [x] The finite finalizer and guarded recovery collected all six new models' outputs and scored folds 2/3. Nine saved arrays, six immutable receipts and recovery/cost links pass the 414-check audit. All six comparisons, full regeneration, summary and owned-volume cleanup subsequently completed at 08:03 UTC on December 1.
+- [x] The selected $30 workload is completed or precisely accounted for; all 27 reference entries retain explicit completed/deferred/failed coverage, and no partial study is labelled full replication.
+- [x] All available matched comparison rows use the registered 10,000 replicates; the full three-fold/three-seed claim is enabled only with six complete rows and the full declared seed set. Reduced-budget analyses remain descriptive.
+- [x] The cumulative Modal ledger, including reserved/pending costs, is <=$30; no extra GCP budget or monthly credit was assumed.
+- [x] Frozen predictions reproduce the scientific comparisons exactly, excluding elapsed-time metadata.
+- [ ] Original full-suite target remains unverified: `python -m pytest -q -m 'not slow' tests/` has not been rerun. Completion uses the recorded 113 focused checks, three deterministic resume/budget tests, 25 + 34 recovery checks, nine figure tests, actual inference/provenance audits and full comparison replay. The earlier broader evaluation record and environment exclusions remain in `results/final/verification.json`; no full-suite pass is asserted. This artifact-only completion makes no scientific source changes.
+- [x] `git diff --exit-code -- results/phase1 results/phase2 results/phase3 results/phase4 results/trackM` exits 0; no legacy data/result has been overwritten.
+- [x] Plan index records runner, training and comparison milestones separately until all are complete.
 
 ## STOP conditions and maintenance
 

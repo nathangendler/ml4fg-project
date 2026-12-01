@@ -1,0 +1,137 @@
+{
+  "accounting": {
+    "accounted_usd": 19.915190714999998,
+    "by_purpose_usd": {
+      "inference": 1.5099252950000002,
+      "pilot": 0.44189314,
+      "training": 17.463372279999998
+    },
+    "future_inference_reserve_usd": 3.4900747049999996,
+    "remaining_usd": 10.084809285000002,
+    "running_workers": 0
+  },
+  "bootstrap_replicates_per_comparison": 10000,
+  "checked_at_utc": "2026-12-01T09:00:43.917489+00:00",
+  "complete_comparisons": 6,
+  "deferred_runs": 18,
+  "finalization_index_sha256": "518c34b24535094178e4acc6d2cc8749a0a5879ad1b12c4cf4308b5bdb993c4b",
+  "fold1_predictions_byte_identical": true,
+  "inference_repeated": false,
+  "legacy_results_unchanged_from": "62f7326",
+  "owned_volumes_absent": true,
+  "prior_detailed_inference_audit": {
+    "path": "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/inference-completion-verification.json",
+    "sha256": "14e04955f5c749eab7a43ef12bc76db1a7c5cfa605fbc3580d9f90f29f7c3eb5"
+  },
+  "reference_runs": 27,
+  "replay": {
+    "hashes_after": {
+      "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.json": "0e3027b6ab25e06bdf83b3be059e1040cf7b7db7621089b2688191e7d1e9b8a1",
+      "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.tsv": "572f2fd7966bea00a0e5845c5c53dc8af714a9bccc80eb57121138712e3ff3ce"
+    },
+    "hashes_before": {
+      "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.json": "0e3027b6ab25e06bdf83b3be059e1040cf7b7db7621089b2688191e7d1e9b8a1",
+      "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.tsv": "572f2fd7966bea00a0e5845c5c53dc8af714a9bccc80eb57121138712e3ff3ce"
+    },
+    "inference_performed": false,
+    "method": "Second complete 10000-replicate CPU comparison from saved predictions",
+    "status": "pass",
+    "timings": [
+      {
+        "fold": 1,
+        "model_a": "main_reg",
+        "model_b": "xchrom_tf",
+        "seconds": 1000.0340356879897
+      },
+      {
+        "fold": 1,
+        "model_a": "main_reg",
+        "model_b": "adaln_reg",
+        "seconds": 1135.5274105690041
+      },
+      {
+        "fold": 2,
+        "model_a": "main_reg",
+        "model_b": "xchrom_tf",
+        "seconds": 1043.0295345619961
+      },
+      {
+        "fold": 2,
+        "model_a": "main_reg",
+        "model_b": "adaln_reg",
+        "seconds": 964.3306655119959
+      },
+      {
+        "fold": 3,
+        "model_a": "main_reg",
+        "model_b": "xchrom_tf",
+        "seconds": 691.3342711529986
+      },
+      {
+        "fold": 3,
+        "model_a": "main_reg",
+        "model_b": "adaln_reg",
+        "seconds": 849.8105899939983
+      }
+    ]
+  },
+  "schema_version": 1,
+  "selected_runs": 9,
+  "selection_sha256": "1dd80946ff8544bc37cd90695c48dae7feb8970fcc3369e40ea94412efde3707",
+  "status": "pass",
+  "undefined_replicates": 0,
+  "verification_scope": "Final immutable artifact/receipt hashes, six-row bootstrap and replay evidence, all nine checkpoint/report hashes, byte-identical fold1 predictions, live owned-volume absence and ledger; earlier 414-check audit supplies detailed input/array/cancellation checks. No model inference or third bootstrap pass.",
+  "verified_artifact_count": 50,
+  "verified_artifact_hashes": {
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/SUMMARY.md": "7c98adbd76d0340dc0df459696076098a852028eb2f1382c2258886102562dd0",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold1_adaln_reg_s0.pt": "c2b5bc340b296bf023bb58fec3a4d1c2b1b41ab795c3fe721d0285695fb1c864",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold1_main_reg_s0.pt": "77e8bede3a430fffd4e5cfe41d4c0414c885009601c034c70a0bde1c77e1812e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold1_xchrom_tf_s0.pt": "1adc44dd89a56143f5a4e12d032f42a7f73e626964adb612aa03ea663f599867",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_adaln_reg_s0.pt": "4ac6c9277041f05eb66801b1ae393024cbcf82f70a48dc83365ee1ac7c2ccd1e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_main_reg_s0.pt": "073da27d9c0f01d712454e591870076aad63677bb832fd6d0fd432883394bd9e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold2_xchrom_tf_s0.pt": "53373d09f8dcac7578f480df00cedcfc836cb30ce14d6b72bb200fa7df67fac9",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_adaln_reg_s0.pt": "0d0e49bd37d98a6fa34430041a8414ae69739e128639057568a49d08e9182b05",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_main_reg_s0.pt": "2126e27ac210a20a4ded3a506f5c0bf7d4245e02cb95427b891c6589eafc61cc",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/checkpoints/fold3_xchrom_tf_s0.pt": "a0f2a80a4d094eb747a60a87e692f53e3efc4ac9ae308e4a47fac96dbec85420",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/cost_at_completion.json": "b89f0c3416f895a0f06cc2fa51438ceffc5e6ab980baa3900de441bda2e8f1e3",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/evaluation-reference.json": "e3d85a6c3c41c843bf6b5534af3d066ac06ad0c3ade60a192e10f6614f24a025",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/preds/adaln_reg_s0.npz": "889aee97dfa2505f3ed30cf3a4bd1bac2fbc8e7c5c7ee9d5cb2dab5d945e37a7",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/preds/main_reg_s0.npz": "0dba6a84f38ab883b1644eda25474638b22ecf19cbea3b35542633a8e463ae88",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold1/preds/xchrom_tf_s0.npz": "2bd8068fb84269e3126e93d8b8eb52e4a4c778139f8e73dfd40466bc8ffb9b74",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/adaln_reg_s0.metadata.json": "245ae2b1d3c186c769c4cd7294463eaf9899b8c8549fc47be30f8ae6a00cfe77",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/adaln_reg_s0.validation-replay.json": "cf5c0d3894236dc9ee728464d3a39b0d5216ff2c2992b400c4e332d30ed1162e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/evaluation.json": "5008cb78dd4b83f3a414c3def62d219335d3b9eafce739f25222baeecf40fd8a",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/main_reg_s0.metadata.json": "34f539aa3cc121d9436fbd2eec63dacb8039560c4b4e0dea9652e0e27294db71",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/main_reg_s0.validation-replay.json": "0ecdc1896dd863bd4cdda69944a9cc70677fb314ff74cb8e6e14603a0ce8d3df",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/preds/adaln_reg_s0.npz": "d06d55b0c71bc55dced6e20fb66abaf28775a495b6cbef5799aff1fb5e3500ad",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/preds/main_reg_s0.npz": "1dafaca2ae8bbafccd418ebdd049a0833b3ef089ce737eef8e7e7e701b9e5946",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/preds/xchrom_tf_s0.npz": "9ab9e54ea4ae9e5a365bb97b0b3e2da9103dd86375922c670cc2c415d30a9432",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/xchrom_tf_s0.metadata.json": "2103e0908ce2e48356f342f3df8e6083532a175ccc5aa7e3ceb8003599f03bc6",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold2/xchrom_tf_s0.validation-replay.json": "0e8f4dbe5d5636dd18abfe6983aa897cf42db3db6af67c4acdfbd8f88ef5ecf2",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/adaln_reg_s0.metadata.json": "514a4c268e70758970709a665c831e46bf025c65ceca40615229656686ff32af",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/adaln_reg_s0.validation-replay.json": "efc9e56afcbbfe4461d35ef648e7e1a5f086c2ee9e43f7db79c7e02cbe039ecd",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/evaluation.json": "d5c27828e5773a6242f6daa7ff4943cdf6c7c6f41c524141f6be1b3e44db376d",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/main_reg_s0.metadata.json": "6f378831802e1a15c1154fe4c695213752ed8e28cb40d33e3097ffb9eae144a4",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/main_reg_s0.validation-replay.json": "70104d3339d57ce44803505d6cacbcd7f9b3bd72135807977305af178adad0ac",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/preds/adaln_reg_s0.npz": "9fe4116db8b913e01ebd5ed0fd8c89788166119ae7eaeba8d5b537d6015437f5",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/preds/main_reg_s0.npz": "404d6d32ba4f4990bbfae3db7e2efba50b0de0bf1c8412ea241a625183e9459e",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/preds/xchrom_tf_s0.npz": "935c44a3d06eb4769f7aeef779638d77f13fe403f5f74c4acc2746153c5db3eb",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/xchrom_tf_s0.metadata.json": "e68a770d4791537277e0e4bc1d235d7472bb4d8ff114f95ab376aed31f7556b5",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/pbmc/fold3/xchrom_tf_s0.validation-replay.json": "e96f20dbf969fe75e2a2bfba860d3199e8e36d1eb85cecf254353a8a4d4aaf94",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/summary_provenance.json": "093aa197cdd437fe51f735cf041b536801dbb8d590ae9abf42d30ef9034b9c11",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.json": "0e3027b6ab25e06bdf83b3be059e1040cf7b7db7621089b2688191e7d1e9b8a1",
+    "results/final/experiments/pbmc-replication/snapshots/replication-2026-11-30/uncertainty/primary_comparisons.tsv": "572f2fd7966bea00a0e5845c5c53dc8af714a9bccc80eb57121138712e3ff3ce",
+    "results/phase4/fold1/fold1_adaln_reg.json": "293d5ab82a9c641963c9470af8858496c383205ed1f7ec055c1dbcccefabd457",
+    "results/phase4/fold1/fold1_main_reg.json": "87eab023da1d3050b922c482e955f20022ce74ff1d96bcfb9f836a427b9a52a5",
+    "results/phase4/fold1/fold1_xchrom_tf.json": "7b0ce3fe182f9af3b2c0ad3db8be9589093ab2b5b7c447e584647c0813260b70",
+    "results/phase7/pbmc-replication/pbmc/fold2/adaln_reg/seed0.json": "361625e44cc02de024720e7f7157b1cc0127566fd4256b3280274f962c766e36",
+    "results/phase7/pbmc-replication/pbmc/fold2/main_reg/seed0.json": "e079dbbe1722d16c35e4407be7a1e78d89998f3d810715781036e3bd44b401bb",
+    "results/phase7/pbmc-replication/pbmc/fold2/xchrom_tf/seed0.json": "3f75caa9074e981d0ba63d3f12bf7fc945ef6b29500018611d65af443c13b3fe",
+    "results/phase7/pbmc-replication/pbmc/fold3/adaln_reg/seed0.json": "224249eff70f2f6e4ac151026fc8dae9ee912e14aa4b2e71997b2afd29b3ccbf",
+    "results/phase7/pbmc-replication/pbmc/fold3/main_reg/seed0.json": "9da82478dd7fc6aab4732ebee48dd06856967362d75f62d2617dbe0985a90ff6",
+    "results/phase7/pbmc-replication/pbmc/fold3/xchrom_tf/seed0.json": "f03c022e86b5ab581aca4e8d6074252fc5c6d782991b41c32a6cd1a66a530474",
+    "results/phase7/pbmc-replication/recoveries/inference-client-2026-12-01T0102Z/execution-archive/results/phase7/pbmc-replication/finalization.json": "7b1016acda30938232b6507eb9378d6ca1b224be8c85fe969d8b8da388e8847e",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/execution-admission.json": "2e43238ec6e1ab41edab625f52fd3ef968cbd09b0b80afcc0a88f5289b441cac",
+    "results/phase7/pbmc-replication/recoveries/inference-collection-2026-12-01T0253Z/execution-archive/results/phase7/pbmc-replication/finalization.json": "738610ab74296d98d89835a5d77a4e3349d7d514ce08d7cc77158b09f1749d5f"
+  }
+}
