@@ -1,0 +1,246 @@
+{
+ "atac_index": "column in the raw 10x peak matrix (data/raw/pbmc.h5), not in atac.h5ad",
+ "pca": "v1's stored per-fold PCA, reused: a refit on the same HVGs and training cells differs by pca_refit_max_abs_component_diff and moves borderline cells between k-means clusters",
+ "folds": {
+  "size30/fold1": {
+   "heldout_lineage": "B cells",
+   "regions": {
+    "train": 83104,
+    "val": 3569,
+    "test": 7589
+   },
+   "peaks_passing_filter": 94262,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 1649,
+   "peaks_lost_vs_v1": 3283,
+   "tfs": 402,
+   "tfs_gained_vs_v1": [
+    "FOXP3"
+   ],
+   "tfs_lost_vs_v1": [
+    "EBF1",
+    "KLF8",
+    "MYBL2",
+    "PAX5",
+    "ZXDB"
+   ],
+   "train_metacells": 260,
+   "train_metacell_size": {
+    "min": 2,
+    "median": 30.0,
+    "max": 64
+   },
+   "metacells": {
+    "train": 260,
+    "val": 31,
+    "test": 56
+   },
+   "untrained_tfs": [],
+   "pca_refit_max_abs_component_diff": 2.633035182952881e-05
+  },
+  "size10/fold1": {
+   "heldout_lineage": "B cells",
+   "regions": {
+    "train": 83104,
+    "val": 3569,
+    "test": 7589
+   },
+   "peaks_passing_filter": 94262,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 1649,
+   "peaks_lost_vs_v1": 3283,
+   "tfs": 402,
+   "tfs_gained_vs_v1": [
+    "FOXP3"
+   ],
+   "tfs_lost_vs_v1": [
+    "EBF1",
+    "KLF8",
+    "MYBL2",
+    "PAX5",
+    "ZXDB"
+   ],
+   "train_metacells": 776,
+   "train_metacell_size": {
+    "min": 1,
+    "median": 9.0,
+    "max": 33
+   },
+   "metacells": {
+    "train": 776,
+    "val": 94,
+    "test": 170
+   },
+   "untrained_tfs": [],
+   "pca_refit_max_abs_component_diff": 2.633035182952881e-05
+  },
+  "size30/fold2": {
+   "heldout_lineage": "Monocytes",
+   "regions": {
+    "train": 65110,
+    "val": 2977,
+    "test": 5840
+   },
+   "peaks_passing_filter": 73927,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 3323,
+   "peaks_lost_vs_v1": 25292,
+   "tfs": 398,
+   "tfs_gained_vs_v1": [
+    "CREB3L4",
+    "FOXP3",
+    "SOX13",
+    "ZNF582",
+    "ZNF726",
+    "ZNF853"
+   ],
+   "tfs_lost_vs_v1": [
+    "EGR2",
+    "EGR3",
+    "ETV7",
+    "FOXO4",
+    "HES1",
+    "HESX1",
+    "MITF",
+    "OLIG1",
+    "PPARG",
+    "VDR",
+    "VENTX",
+    "ZNF20",
+    "ZNF768",
+    "ZNF784"
+   ],
+   "train_metacells": 191,
+   "train_metacell_size": {
+    "min": 1,
+    "median": 31.0,
+    "max": 58
+   },
+   "metacells": {
+    "train": 191,
+    "val": 23,
+    "test": 131
+   },
+   "untrained_tfs": [
+    "FOSL1"
+   ],
+   "pca_refit_max_abs_component_diff": 5.892664194107056e-05
+  },
+  "size10/fold2": {
+   "heldout_lineage": "Monocytes",
+   "regions": {
+    "train": 65110,
+    "val": 2977,
+    "test": 5840
+   },
+   "peaks_passing_filter": 73927,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 3323,
+   "peaks_lost_vs_v1": 25292,
+   "tfs": 398,
+   "tfs_gained_vs_v1": [
+    "CREB3L4",
+    "FOXP3",
+    "SOX13",
+    "ZNF582",
+    "ZNF726",
+    "ZNF853"
+   ],
+   "tfs_lost_vs_v1": [
+    "EGR2",
+    "EGR3",
+    "ETV7",
+    "FOXO4",
+    "HES1",
+    "HESX1",
+    "MITF",
+    "OLIG1",
+    "PPARG",
+    "VDR",
+    "VENTX",
+    "ZNF20",
+    "ZNF768",
+    "ZNF784"
+   ],
+   "train_metacells": 574,
+   "train_metacell_size": {
+    "min": 1,
+    "median": 10.0,
+    "max": 32
+   },
+   "metacells": {
+    "train": 574,
+    "val": 69,
+    "test": 394
+   },
+   "untrained_tfs": [
+    "FOSL1"
+   ],
+   "pca_refit_max_abs_component_diff": 5.892664194107056e-05
+  },
+  "size30/fold3": {
+   "heldout_lineage": "ILC",
+   "regions": {
+    "train": 84535,
+    "val": 3630,
+    "test": 7812
+   },
+   "peaks_passing_filter": 95977,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 1394,
+   "peaks_lost_vs_v1": 1313,
+   "tfs": 406,
+   "tfs_gained_vs_v1": [
+    "FOXP3"
+   ],
+   "tfs_lost_vs_v1": [
+    "BNC2"
+   ],
+   "train_metacells": 265,
+   "train_metacell_size": {
+    "min": 1,
+    "median": 30.0,
+    "max": 65
+   },
+   "metacells": {
+    "train": 265,
+    "val": 32,
+    "test": 46
+   },
+   "untrained_tfs": [],
+   "pca_refit_max_abs_component_diff": 2.0384788513183594e-05
+  },
+  "size10/fold3": {
+   "heldout_lineage": "ILC",
+   "regions": {
+    "train": 84535,
+    "val": 3630,
+    "test": 7812
+   },
+   "peaks_passing_filter": 95977,
+   "regions_dropped_chrom_end": 0,
+   "peaks_gained_vs_v1": 1394,
+   "peaks_lost_vs_v1": 1313,
+   "tfs": 406,
+   "tfs_gained_vs_v1": [
+    "FOXP3"
+   ],
+   "tfs_lost_vs_v1": [
+    "BNC2"
+   ],
+   "train_metacells": 799,
+   "train_metacell_size": {
+    "min": 1,
+    "median": 10.0,
+    "max": 38
+   },
+   "metacells": {
+    "train": 799,
+    "val": 96,
+    "test": 136
+   },
+   "untrained_tfs": [],
+   "pca_refit_max_abs_component_diff": 2.0384788513183594e-05
+  }
+ }
+}

@@ -32,7 +32,7 @@ def decode(onehot: np.ndarray) -> str:
     return "".join("ACGTN"[i] for i in idx)
 
 
-def load_sequences() -> np.ndarray:
+def load_sequences(directory=PROCESSED) -> np.ndarray:
     """The whole one-hot array in memory, rows in `regions.tsv.gz` order."""
-    with h5py.File(PROCESSED / "sequences.h5", "r") as f:
+    with h5py.File(directory / "sequences.h5", "r") as f:
         return f["onehot"][:]

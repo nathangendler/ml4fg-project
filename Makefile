@@ -10,6 +10,7 @@ data:
 	$(PY) scripts/pbmc_tfs.py
 	$(PY) scripts/pbmc_sequences.py
 	$(PY) scripts/pbmc_folds.py
+	$(PY) scripts/pbmc_data_v2.py
 
 figures:
 	$(PY) scripts/make_figures.py
