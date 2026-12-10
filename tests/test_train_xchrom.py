@@ -76,6 +76,7 @@ def test_gate_data_takes_training_and_validation_metacells_and_regions_in_order(
 
 class Bias(torch.nn.Module):
     """One shared logit for every (metacell, region)."""
+    deviation = False
 
     def __init__(self):
         super().__init__()

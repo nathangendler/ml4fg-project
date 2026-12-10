@@ -15,7 +15,7 @@ import torch
 
 from ml4fg.checkpoint import EVERY_SECONDS, rng_state, set_rng_state
 from ml4fg.grid import grid_cell
-from ml4fg.model import CrossAttnModel, build_keys
+from ml4fg.model import CrossAttnModel, build_keys, region_offsets
 from ml4fg.model import loss as bce_loss
 from ml4fg.train_xchrom import cell_inputs
 from ml4fg.xchrom import augment as xchrom_augment
@@ -30,15 +30,21 @@ PAIRS_PER_FORWARD = 2048
 
 @dataclass
 class Pairs:
-    """Units x regions on one device: seqs (R, 1344, 4) uint8 one-hot, y (M, R) fraction open, expr (M, n_tf) log1p(CP10k)."""
+    """Units x regions on one device: seqs (R, 1344, 4) uint8 one-hot, y (M, R) fraction open, expr (M, n_tf) log1p(CP10k).
+    Where the regions have training ATAC, `mean` and `offset` (R,) are their training-metacell mean and offset
+    (`region_offsets`); a deviation model adds `offset`, or its mean head's logits where it is None."""
     seqs: torch.Tensor
     y: torch.Tensor
     expr: torch.Tensor
+    mean: torch.Tensor | None = None
+    offset: torch.Tensor | None = None
 
     @classmethod
-    def of(cls, seqs, y, expr, dev):
+    def of(cls, seqs, y, expr, dev, obs_train=None):
+        """With `obs_train` (training metacells, regions), the regions' mean and offset come from it."""
         t = lambda a, dtype: torch.as_tensor(np.asarray(a), dtype=dtype, device=dev)
-        return cls(t(seqs, torch.uint8), t(y, torch.float32), t(expr, torch.float32))
+        stats = (None, None) if obs_train is None else (t(a, torch.float32) for a in region_offsets(obs_train))
+        return cls(t(seqs, torch.uint8), t(y, torch.float32), t(expr, torch.float32), *stats)
 
 
 def small_run_data(fold, chrom: str, dev) -> dict:
@@ -64,7 +70,8 @@ def fold_data(fold, dev, n_regions=None, seed=0) -> dict:
     """Step 4.3 inputs: training metacells x the train-chromosome regions (train), validation metacells x chr16
     (checkpoint selection) and validation metacells x the same train-chromosome regions (val, scored at the end), each
     unit with its own log1p(CP10k) TF input. With `n_regions`, a smoke test keeps that many train-chromosome and that
-    many chr16 regions, drawn with `default_rng(seed)`."""
+    many chr16 regions, drawn with `default_rng(seed)`. `train` and `val` carry the train-chromosome regions'
+    training-metacell mean and offset; chr16 has no training ATAC, so `chr16` carries neither."""
     mc, seqs = fold["metacells"], fold["sequences"]
     cell = grid_cell(fold, "val_metacells_x_train_chroms")
     stop = grid_cell(fold, "val_metacells_x_chr16")
@@ -75,7 +82,8 @@ def fold_data(fold, dev, n_regions=None, seed=0) -> dict:
         return np.arange(n) if n_regions is None else np.sort(rng.choice(n, min(n_regions, n), replace=False))
 
     on, on16 = pick(cell.obs.shape[1]), pick(stop.obs.shape[1])
-    train = Pairs.of(seqs[np.where(cell.regions)[0][on]], cell.obs_train[:, on], expr[cell.train_units], dev)
+    train = Pairs.of(seqs[np.where(cell.regions)[0][on]], cell.obs_train[:, on], expr[cell.train_units], dev,
+                     cell.obs_train[:, on])
     val = Pairs.of(seqs[:0], cell.obs[:, on], expr[cell.units], dev)
     return {
         "cell": cell,
@@ -84,7 +92,7 @@ def fold_data(fold, dev, n_regions=None, seed=0) -> dict:
         "chr16_regions": on16,
         "train": train,
         "chr16": Pairs.of(seqs[np.where(stop.regions)[0][on16]], stop.obs[:, on16], expr[stop.units], dev),
-        "val": Pairs(train.seqs, val.y, val.expr),
+        "val": Pairs(train.seqs, val.y, val.expr, train.mean, train.offset),
     }
 
 
@@ -117,16 +125,20 @@ def batches(n_regions: int, n_units: int, seed: int):
         yield regions.take(REGIONS), units.take(UNITS)
 
 
-def forward(model, seqs, expr):
-    """Logits (units, regions) from one-hot seqs and log1p(CP10k) expr."""
+def forward(model, seqs, expr, offset=None):
+    """Logits (units, regions) from one-hot seqs and log1p(CP10k) expr. A deviation model returns (logits, mean
+    logits (regions,)), its logits adding `offset` (regions,) or, where that is None, its mean head's logits."""
     inputs = build_keys(expr) if isinstance(model, CrossAttnModel) else (expr,)
+    if model.deviation:
+        return model(seqs.float(), *inputs, offset=offset)
     return model(seqs.float(), *inputs)
 
 
 @torch.no_grad()
 def predict_logits(model, data: Pairs, amp=False) -> np.ndarray:
     """Logits (units, regions) in eval mode. All units go through each forward, so the stem runs once per region,
-    with regions chunked to keep about PAIRS_PER_FORWARD pairs per forward."""
+    with regions chunked to keep about PAIRS_PER_FORWARD pairs per forward. A deviation model adds `data.offset`, or its
+    mean head's logits where that is None."""
     model.eval()
     M, R = data.y.shape
     units = min(M, PAIRS_PER_FORWARD)
@@ -135,7 +147,11 @@ def predict_logits(model, data: Pairs, amp=False) -> np.ndarray:
     for i in range(0, R, regions):
         for j in range(0, M, units):
             with torch.autocast(data.seqs.device.type, torch.float16, enabled=amp):
-                out[j : j + units, i : i + regions] = forward(model, data.seqs[i : i + regions], data.expr[j : j + units]).float().cpu().numpy()
+                logits = forward(model, data.seqs[i : i + regions], data.expr[j : j + units],
+                                 None if data.offset is None else data.offset[i : i + regions])
+                if model.deviation:
+                    logits = logits[0]
+                out[j : j + units, i : i + regions] = logits.float().cpu().numpy()
     return out
 
 
@@ -182,12 +198,15 @@ class Trainer:
     resumes. With `augment`, each training batch's sequences go through XChrom's augmentation (one draw per batch from
     the global torch RNG, which checkpoints hold); evaluation and BatchNorm recomputation see unaugmented sequences.
     `stopped_by` names the rule that ended the run.
+    A deviation model trains on BCE of offset + deviation against `data.y` plus BCE of its mean head's logits against
+    `data.mean` (`train_bce` records the first); `data` must carry both.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
                  weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS,
                  max_hours=None, augment=False):
         self.model, self.data, self.val, self.monitor, self.augment = model, data, val, monitor or {}, augment
+        assert not model.deviation or (data.mean is not None and data.offset is not None), "a deviation model trains on offsets"
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
         self.steps, self.every = max_pairs // PER_BATCH, max(1, eval_every_pairs // PER_BATCH)
@@ -230,10 +249,14 @@ class Trainer:
         if self.augment:
             seqs = xchrom_augment(seqs)
         with torch.autocast(self.dev.type, torch.float16, enabled=self.amp):
-            logits = forward(self.model, seqs, self.data.expr[u])
-        value = bce_loss(logits, self.data.y[u[:, None], r[None]])
+            out = forward(self.model, seqs, self.data.expr[u], None if self.data.offset is None else self.data.offset[r])
+        if self.model.deviation:
+            value = bce_loss(out[0], self.data.y[u[:, None], r[None]])
+            total = value + bce_loss(out[1], self.data.mean[r])
+        else:
+            value = total = bce_loss(out, self.data.y[u[:, None], r[None]])
         self.opt.zero_grad(set_to_none=True)
-        self.scaler.scale(value).backward()
+        self.scaler.scale(total).backward()
         self.scaler.unscale_(self.opt)
         torch.nn.utils.clip_grad_norm_(self.model.parameters(), CLIP_NORM)
         self.lr_used = self.peak * min(1.0, (self.step + 1) / self.warmup_steps) * self.scale

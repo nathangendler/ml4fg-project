@@ -4,7 +4,7 @@ import torch
 import torch.nn as nn
 
 from ml4fg.manifest import sha256
-from ml4fg.model import GELU, SEQ_LEN, ConvBlock
+from ml4fg.model import GELU, SEQ_LEN, ConvBlock, deviation_output, mean_head
 from ml4fg.paths import RAW
 
 SHIFT_MAX = 3
@@ -58,10 +58,14 @@ class XChrom(nn.Module):
     forward(seq (R, SEQ_LEN, 4) one-hot, cells (M, n_in), depth (M,) if `depth`) -> logits (M, R).
     Train mode applies XChrom's sequence augmentation, dense dropout and cell-input noise, drawn per
     (region, metacell, feature) because Keras adds it after broadcasting the cells to every peak of the batch.
+    With `deviation` (not in XChrom), forward(..., offset (R,) or None) -> (logits (M, R), mean logits (R,)) as in
+    `model.Trunk`: the last cell-embedding layer starts at zero, so a fresh model predicts the offset, and a mean head
+    on the peak embedding supplies the offset for regions without one.
     """
 
-    def __init__(self, n_in, depth=False):
+    def __init__(self, n_in, depth=False, deviation=False):
         super().__init__()
+        self.deviation = deviation
         blocks, c = [keras_block(4, 288, 17, 3)], 288
         for nc in keras_tower_filters():
             blocks.append(keras_block(c, nc, 5, 2))
@@ -75,6 +79,10 @@ class XChrom(nn.Module):
         self.dropout = nn.Dropout(DROPOUT)
         self.cell = nn.Sequential(nn.LayerNorm(n_in, eps=1e-3), nn.Linear(n_in, 64), nn.ReLU(), nn.Linear(64, EMBED))
         self.depth = nn.Linear(1, 1) if depth else None
+        assert not (depth and deviation), "a deviation model has no depth term"
+        if deviation:
+            zero_cell_output(self)
+            self.mean_head = mean_head(EMBED)
 
     def peak_embedding(self, seq):
         if self.training:
@@ -82,7 +90,8 @@ class XChrom(nn.Module):
         h = self.act(self.tower(seq.transpose(1, 2))).transpose(1, 2).flatten(1)
         return self.act(self.dropout(self.dense_norm(self.dense(h))))
 
-    def forward(self, seq, cells, depth=None):
+    def forward(self, seq, cells, depth=None, offset=None):
+        assert offset is None or self.deviation, "only a deviation model takes an offset"
         peaks = self.peak_embedding(seq)
         if self.training:
             noisy = cells + NOISE * torch.randn(len(peaks), *cells.shape, device=cells.device)
@@ -91,7 +100,15 @@ class XChrom(nn.Module):
             logits = self.cell(cells) @ peaks.T
         if self.depth is not None:
             logits = logits + self.depth(depth[:, None])
-        return logits
+        if not self.deviation:
+            return logits
+        return deviation_output(logits, self.mean_head(peaks).squeeze(-1), offset)
+
+
+def zero_cell_output(model: XChrom) -> None:
+    """A deviation model's starting deviation is zero: the last cell-embedding layer starts at zero."""
+    nn.init.zeros_(model.cell[-1].weight)
+    nn.init.zeros_(model.cell[-1].bias)
 
 
 def load_keras_weights(model: XChrom, path) -> None:

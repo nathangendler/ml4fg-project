@@ -11,7 +11,8 @@ from ml4fg.checkpoint import rng_state, set_rng_state
 from ml4fg.folds import tf_cp10k
 from ml4fg.grid import grid_cell
 from ml4fg.model import loss as bce_loss
-from ml4fg.xchrom import XChrom
+from ml4fg.model import region_offsets
+from ml4fg.xchrom import XChrom, zero_cell_output
 
 LR, BETAS, ADAM_EPS, CLIPNORM = 0.01, (0.95, 0.9995), 1e-7, 1.0
 DECAY_STEPS, DECAY_RATE = 10000, 0.9
@@ -40,7 +41,8 @@ def cell_inputs(mc, kind: str, train: np.ndarray) -> np.ndarray:
 def gate_data(fold, kind: str, n_fit: int, seed: int) -> dict:
     """Inputs for the fold's XChrom gate, from the validation grid cells. `fit` holds the positions, within the
     train-chromosome columns of `cell`, of `n_fit` regions drawn with `default_rng(seed)`; the model trains on
-    training metacells x those regions and picks its checkpoint on validation metacells x chr16."""
+    training metacells x those regions and picks its checkpoint on validation metacells x chr16. `score_offset` is
+    each train-chromosome region's training-metacell offset, for a deviation model scored on `score_seqs`."""
     cell = grid_cell(fold, "val_metacells_x_train_chroms")
     stop = grid_cell(fold, "val_metacells_x_chr16")
     mc, seqs = fold["metacells"], fold["sequences"]
@@ -54,6 +56,7 @@ def gate_data(fold, kind: str, n_fit: int, seed: int) -> dict:
         "val": (seqs[stop.regions], stop.obs.astype(np.float32), cells[stop.units]),
         "score_seqs": seqs[cols],
         "score_cells": cells[cell.units],
+        "score_offset": region_offsets(cell.obs_train)[1],
     }
 
 
@@ -68,22 +71,31 @@ def keras_init(model: XChrom) -> None:
         if isinstance(m, torch.nn.Linear):
             torch.nn.init.xavier_uniform_(m.weight)
             torch.nn.init.zeros_(m.bias)
+    if model.deviation:
+        zero_cell_output(model)
 
 
-def predict_logits(model, seqs, cells, dev, batch=512) -> np.ndarray:
-    """Logits (metacells, regions); `seqs` is a uint8 one-hot array."""
+def predict_logits(model, seqs, cells, dev, batch=512, offset=None) -> np.ndarray:
+    """Logits (metacells, regions); `seqs` is a uint8 one-hot array. A deviation model adds `offset` (regions,), the
+    training-metacell offsets, or its mean head's logits where `offset` is None."""
     model.eval()
     c = torch.from_numpy(cells).to(dev)
+    o = None if offset is None else torch.from_numpy(offset).to(dev)
     out = []
     with torch.no_grad():
         for i in range(0, len(seqs), batch):
-            out.append(model(torch.from_numpy(seqs[i : i + batch]).to(dev).float(), c).cpu().numpy())
+            s = torch.from_numpy(seqs[i : i + batch]).to(dev).float()
+            if model.deviation:
+                logits = model(s, c, offset=None if o is None else o[i : i + batch])[0]
+            else:
+                logits = model(s, c)
+            out.append(logits.cpu().numpy())
     return np.concatenate(out, 1)
 
 
-def predict(model, seqs, cells, dev) -> np.ndarray:
+def predict(model, seqs, cells, dev, offset=None) -> np.ndarray:
     """Predicted fraction open (metacells, regions)."""
-    return M.sigmoid(predict_logits(model, seqs, cells, dev))
+    return M.sigmoid(predict_logits(model, seqs, cells, dev, offset=offset))
 
 
 def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print,
@@ -94,7 +106,10 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     brings the hours spent in this loop, counted across resumes, to that many. Given `Checkpoints`, saves the full
     state after every epoch and first resumes from the newest one that loads (step 4.2). Leaves `model` at its last
     epoch; returns the state dict with the lowest validation BCE (None if stopped by the budget before an evaluation),
-    the history, and what stopped the run: "patience", "backstop" (max_epochs) or "budget"."""
+    the history, and what stopped the run: "patience", "backstop" (max_epochs) or "budget".
+    A deviation model trains on `y`'s per-region mean and offset (`region_offsets`; `y` holds only training
+    metacells): BCE of offset + deviation against `y` plus BCE of its mean head against the mean, and is validated
+    with its mean head's offsets, since validation regions have no training ATAC."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
@@ -103,6 +118,8 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     c = torch.from_numpy(cells).to(dev)
     yt = torch.from_numpy(y).to(dev)
     st = torch.from_numpy(seqs).to(dev)
+    if model.deviation:
+        mean, offset = (torch.from_numpy(a).to(dev) for a in region_offsets(y))
     config = {"lr": lr, "batch": batch, "seed": seed, "y_shape": y.shape}
     s = {"epoch": 0, "best": math.inf, "best_state": None, "history": [], "stale": 0, "total": 0.0, "n": 0, "seconds": 0.0,
          "hours": 0.0}
@@ -135,7 +152,11 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
         total = torch.zeros((), device=dev)
         for i in range(0, len(order), batch):
             idx = order[i : i + batch].sort().values
-            l = bce_loss(model(st[idx].float(), c), yt[:, idx])
+            if model.deviation:
+                logits, mean_logits = model(st[idx].float(), c, offset=offset[idx])
+                l = bce_loss(logits, yt[:, idx]) + bce_loss(mean_logits, mean[idx])
+            else:
+                l = bce_loss(model(st[idx].float(), c), yt[:, idx])
             opt.zero_grad(set_to_none=True)
             l.backward()
             for p in model.parameters():
@@ -165,7 +186,7 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     return s["best_state"], s["history"], stopped_by()
 
 
-def build(n_in: int) -> XChrom:
-    model = XChrom(n_in)
+def build(n_in: int, deviation=False) -> XChrom:
+    model = XChrom(n_in, deviation=deviation)
     keras_init(model)
     return model
