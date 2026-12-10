@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ml4fg.folds import FOLDS, load_fold
-from ml4fg.paths import FIGURES, PROCESSED, RESULTS
+from ml4fg.paths import FIGURES, PROCESSED, RESULTS, ROOT, fold_root
 from ml4fg.pbmc import LABEL_MARKERS, lognorm
 from ml4fg.tfs import load_tf_list
 
@@ -129,6 +129,61 @@ def tf_keys(rna, folds):
     save(fig, "tf_keys_cell_vs_metacell.png")
 
 
+def data_overview(rna, atac):
+    """One-column report figure: cells by type, per-region openness, and metacell openness at both sizes."""
+    with plt.rc_context({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7}):
+        fig = plt.figure(figsize=(4.7, 4.9))
+        grid = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.75, wspace=0.5)
+        ax = fig.add_subplot(grid[0, :])
+        xy = rna.obsm["X_umap"]
+        coarse = rna.obs["coarse_type"].astype(str).values
+        for i, c in enumerate(rna.obs["coarse_type"].value_counts().index):
+            m = coarse == c
+            ax.scatter(xy[m, 0], xy[m, 1], s=1, color=SERIES[i], label=f"{c} ({m.sum():,})", rasterized=True, linewidths=0)
+        offsets = {"B cells": (-62, -4), "Monocytes": (55, -28), "ILC": (-58, 8)}
+        for k, lineage in FOLDS.items():
+            x, y = np.median(xy[coarse == lineage], axis=0)
+            ax.annotate(f"{lineage}, held out\nin fold {k}", (x, y), xytext=offsets[lineage], textcoords="offset points",
+                        ha="center", va="center", fontsize=7, fontweight="bold", arrowprops={"arrowstyle": "-", "color": INK2, "lw": 0.6})
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        ax.set_xlabel("UMAP 1")
+        ax.set_ylabel("UMAP 2")
+        ax.legend(markerscale=4, loc="center left", bbox_to_anchor=(1, 0.5), title="Cell type (cells)", title_fontsize=7, alignment="left")
+
+        ax_b = fig.add_subplot(grid[1, 0])
+        frac = atac.var["open_frac"].values
+        ax_b.hist(frac, bins=np.linspace(0, frac.max(), 50), color=SERIES[0], edgecolor=SURFACE, linewidth=0.3)
+        ax_b.set_yscale("log")
+        ax_b.set_xlabel("Fraction of cells with region open")
+        ax_b.set_ylabel(f"Regions (of {len(frac):,})")
+
+        ax_c = fig.add_subplot(grid[1, 1])
+        centers = np.round(np.arange(0, 1.01, 0.1), 1)
+        for i, size in enumerate([30, 10]):
+            mc = ad.read_h5ad(fold_root("v2", size, 1) / "metacells.h5ad")
+            mc = mc[mc.obs["split"] == "train"]
+            values = (mc.X.multiply(1.0 / mc.obs["n_cells"].values[:, None])).tocsr().data
+            hist = np.histogram(values, np.append(centers - 0.05, 1.05))[0]
+            hist[0] += mc.n_obs * mc.n_vars - len(values)
+            ax_c.bar(centers + (i - 0.5) * 0.04, hist / (mc.n_obs * mc.n_vars), width=0.04, color=SERIES[i], label=f"About {size} cells ({mc.n_obs} metacells)")
+        ax_c.set_yscale("log")
+        ax_c.set_xticks(centers[::2])
+        ax_c.set_xlabel("Fraction of metacell's cells open")
+        ax_c.set_ylabel("Metacell-region pairs (share)")
+        ax_c.legend(loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2, handlelength=1, title="Fold 1 training metacells", title_fontsize=7, alignment="left")
+
+        for a, letter in [(ax, "a"), (ax_b, "b"), (ax_c, "c")]:
+            a.text(-0.02 if a is ax else -0.32, 1.02 if a is ax else 1.3, letter, transform=a.transAxes, fontsize=10, fontweight="bold", va="bottom")
+        out = ROOT / "figures" / "final"
+        out.mkdir(parents=True, exist_ok=True)
+        for ext in ("pdf", "png"):
+            fig.savefig(out / f"data_overview.{ext}", dpi=300, bbox_inches="tight")
+            print("wrote", out / f"data_overview.{ext}")
+        plt.close(fig)
+
+
 rna = ad.read_h5ad(PROCESSED / "rna.h5ad")
 atac = ad.read_h5ad(PROCESSED / "atac.h5ad")
 folds = {k: load_fold(k) for k in FOLDS}
@@ -137,3 +192,4 @@ sparsity(rna, atac)
 umap(rna)
 metacell_sizes(folds)
 tf_keys(rna, folds)
+data_overview(rna, atac)
