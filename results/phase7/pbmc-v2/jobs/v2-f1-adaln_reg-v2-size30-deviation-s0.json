@@ -6,12 +6,12 @@
     "data/processed/pbmc_v2/size30/fold1/metacells.h5ad": "b2194812c9cf11aa6e6eda8d0aa555d38a50c10017990e5f620eaded8acb6400",
     "data/processed/pbmc_v2/size30/fold1/regions.tsv.gz": "b3a832d5fbf4477ffbf54b1bf68e38fbcf077341db8de91217f27563e5a884b1",
     "data/processed/pbmc_v2/size30/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd",
-    "results/final/protocol-v2.json": "8d950cb72aaf5412d2d9c79573d6144ab36a0377c5176e2fd8864497cce13e1c"
+    "results/final/protocol-v2.json": "45402f39d6b1a2bb36ed0be24b5a8b7d09269345f0d7ba8d8c6d885107b4ae99"
   },
   "job_id": "v2-f1-adaln_reg-v2-size30-deviation-s0",
   "mode": "train",
   "protocol_path": "results/final/protocol-v2.json",
-  "protocol_sha256": "8d950cb72aaf5412d2d9c79573d6144ab36a0377c5176e2fd8864497cce13e1c",
+  "protocol_sha256": "45402f39d6b1a2bb36ed0be24b5a8b7d09269345f0d7ba8d8c6d885107b4ae99",
   "reservation": {
     "cpu": 2,
     "gpu": "T4",
@@ -21,7 +21,7 @@
     "price_verified_date": "2026-12-01",
     "purpose": "training",
     "rate_usd_per_second": 0.00020796,
-    "reserved_at_utc": "2026-12-11T10:52:35.255874+00:00",
+    "reserved_at_utc": "2026-12-11T19:49:32.943377+00:00",
     "reserved_usd": 3.2339572,
     "run_key": "fold1/adaln_reg/seed0/v2-size30-deviation",
     "schema_version": 1,
