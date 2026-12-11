@@ -14,16 +14,17 @@ import h5py
 import numpy as np
 import torch
 
-from ml4fg import final_eval as F, train as T, train_xchrom as tx
+from ml4fg import final_eval as F, final_v2 as V, train as T, train_xchrom as tx
 from ml4fg.checkpoint import Checkpoints, fsync
-from ml4fg.folds import FOLDS, load_fold
+from ml4fg.folds import FOLDS, load_fold, region_split
 from ml4fg.model import AdaLNModel, CrossAttnModel
 from ml4fg.paths import ROOT
 from ml4fg.xchrom import DROPOUT
 
 PRIMARY = ("main_reg", "adaln_reg", "xchrom_tf")
 TRANSFORMERS = {"main_reg": CrossAttnModel, "adaln_reg": AdaLNModel}
-SOURCE_FILES = ("checkpoint", "folds", "grid", "model", "seqs", "train", "train_xchrom", "xchrom", "final_runs")
+SOURCE_FILES = ("checkpoint", "folds", "grid", "model", "seqs", "train", "train_xchrom", "xchrom", "final_runs",
+                "final_v2")
 
 
 def atomic_json(path, value):
@@ -36,15 +37,29 @@ def atomic_json(path, value):
     fsync(path.parent)
 
 
-def architecture(model):
+def architecture(model, variant=None):
     if model not in PRIMARY:
         raise ValueError("Only the registered matched primary trio is supported")
-    return {"model": model, "cell_input": "tf", "augment": True, "dropout": DROPOUT,
-            "depth": False, "implementation": "ml4fg.xchrom.XChrom" if model == "xchrom_tf"
-            else f"ml4fg.model.{TRANSFORMERS[model].__name__}"}
+    out = {"model": model, "cell_input": "tf", "augment": True, "dropout": DROPOUT,
+           "depth": False, "implementation": "ml4fg.xchrom.XChrom" if model == "xchrom_tf"
+           else f"ml4fg.model.{TRANSFORMERS[model].__name__}"}
+    return out if variant is None else out | {"deviation": variant["deviation"]}
+
+
+def v2(protocol):
+    return protocol.get("schema_version") == V.SCHEMA
+
+
+def protocol_digest(protocol):
+    return V.scientific_digest(protocol) if v2(protocol) else F.digest(protocol)
 
 
 def check_protocol(protocol, *, pilot=False):
+    if v2(protocol):
+        V.check_protocol(protocol)
+        if protocol["status"] != "frozen" and not pilot:
+            raise ValueError("Production requires a frozen protocol")
+        return
     F.check_protocol(protocol)
     if protocol["status"] != "frozen" and not pilot:
         raise ValueError("Production requires a frozen protocol")
@@ -69,6 +84,8 @@ def check_protocol(protocol, *, pilot=False):
 
 def run_paths(protocol, run):
     name = Path(protocol["experiment_id"]) / "pbmc" / f"fold{run['fold']}" / run["model"]
+    if run.get("variant"):
+        name /= F.variant_key(run["variant"])
     return {"checkpoint_dir": str(Path("data/processed/phase7") / name / f"seed{run['seed']}"),
             "report_path": str(Path("results/phase7") / name / f"seed{run['seed']}.json")}
 
@@ -77,9 +94,25 @@ def manifest_path(protocol):
     return ROOT / "results/phase7" / protocol["experiment_id"] / "run_manifest.json"
 
 
+def plan_v2_manifest(protocol):
+    """Every declared v2 run, planned; a run completes only through a matching checkpoint and report."""
+    entries = []
+    for run in V.declared_runs(protocol):
+        paths = run_paths(protocol, run)
+        entries.append({"dataset": "pbmc", **run, **paths, "required": True, "status": "planned",
+                        "architecture": architecture(run["model"], run["variant"]), "data_key": V.data_key(run),
+                        "data_identity": protocol["data"][V.data_key(run)]["identity"], "resources": {},
+                        "checkpoint_path": str(Path(paths["checkpoint_dir"]) / "pending-selection.pt")})
+    return {"schema_version": V.SCHEMA, "experiment_id": protocol["experiment_id"],
+            "protocol_sha256": protocol_digest(protocol), "final_variant": protocol["final_matrix"]["variant"],
+            "completion_rule": protocol["training"]["completion_rule"], "data": protocol["data"], "runs": entries}
+
+
 def plan_manifest(protocol):
     """Pure planning apart from verifying explicitly reused checkpoint/report files."""
     check_protocol(protocol, pilot=protocol.get("status") == "draft")
+    if v2(protocol):
+        return plan_v2_manifest(protocol)
     selected = {F.run_key(r) for r in protocol["selected_for_budget"]}
     reused = {F.run_key(r): r for r in protocol.get("reused_runs", [])}
     if len(reused) != len(protocol.get("reused_runs", [])) or not set(reused) <= selected:
@@ -118,13 +151,25 @@ def write_manifest(protocol, path=None):
         if old["protocol_sha256"] != planned["protocol_sha256"]:
             raise ValueError("Existing manifest belongs to a different scientific protocol")
         previous = {F.run_key(r): r for r in old["runs"]}
-        if len(previous) != 27 or set(previous) != {F.run_key(r) for r in planned["runs"]}:
+        planned_keys, grown = [F.run_key(r) for r in planned["runs"]], False
+        if v2(protocol) and old["final_variant"] is None and planned["final_variant"] is not None:
+            # The pilot chose the final variant: keep every measured pilot entry and add the final runs once.
+            if list(previous) != planned_keys[:len(previous)]:
+                raise ValueError("Existing manifest reference inventory is inconsistent")
+            old["runs"] += planned["runs"][len(previous):]
+            old["final_variant"] = planned["final_variant"]
+            previous, grown = {F.run_key(r): r for r in old["runs"]}, True
+        elif v2(protocol) and old["final_variant"] != planned["final_variant"]:
+            raise ValueError("The final variant was already chosen differently")
+        if len(previous) != len(old["runs"]) or set(previous) != set(planned_keys):
             raise ValueError("Existing manifest reference inventory is inconsistent")
         for row in planned["runs"]:
             entry = previous[F.run_key(row)]
             for key in ("architecture", "data_identity", "required", "checkpoint_dir"):
                 if entry[key] != row[key]:
                     raise ValueError(f"Existing manifest scientific identity differs: {key}")
+        if grown:
+            atomic_json(path, old)
         return old
     atomic_json(path, planned)
     return planned
@@ -136,8 +181,8 @@ def check_manifest(protocol, manifest):
     if manifest["protocol_sha256"] != planned["protocol_sha256"]:
         raise ValueError("Manifest protocol hash mismatch")
     entries = {F.run_key(r): r for r in manifest["runs"]}
-    if len(entries) != 27 or set(entries) != {F.run_key(r) for r in planned["runs"]}:
-        raise ValueError("The manifest must retain 27 unique reference entries")
+    if len(entries) != len(manifest["runs"]) or set(entries) != {F.run_key(r) for r in planned["runs"]}:
+        raise ValueError("The manifest must retain every planned entry, once")
     checked = []
     for expected in planned["runs"]:
         entry = entries[F.run_key(expected)]
@@ -156,7 +201,7 @@ def check_manifest(protocol, manifest):
             checked.append({"run": F.run_key(entry), "status": "incomplete", "reason": str(exc)})
     complete = all(r["status"] == "verified" for r in checked)
     return {"status": "complete" if complete else "incomplete", "selected_complete": complete,
-            "reference_complete": complete and len(checked) == 27, "runs": checked}
+            "reference_complete": complete and len(checked) == len(planned["runs"]), "runs": checked}
 
 
 class IdentityCheckpoints(Checkpoints):
@@ -250,38 +295,83 @@ def _load_training_fold(protocol, number):
     return fold, data
 
 
-def synthetic_fold(number):
-    """Small deterministic CPU wiring fixture; independent of all biological inputs."""
+def synthetic_atac(number):
+    """Small deterministic CPU wiring fixture, independent of all biological inputs: 64 training, 4 validation and
+    8 test metacells (4 of them the held-out lineage) of 8 member cells each, over 16 chr1, 4 chr16 and 4 chr8
+    regions. Returns the fold and its member cells' 0/1 ATAC (an AnnData whose columns follow `atac_index`)."""
     import anndata as ad
     import pandas as pd
     import scipy.sparse as sp
 
     rng = np.random.default_rng(0)
-    split = ["train"] * 64 + ["val"] * 4
-    obs = pd.DataFrame({"split": split, "cell_type": ["A", "B"] * 34,
-                        "heldout": False, "n_cells": 8, "rna_total": 1000.}, index=[f"synthetic{i}" for i in range(68)])
-    chroms = ["chr1"] * 16 + ["chr16"] * 4
-    regions = pd.DataFrame({"peak": [f"synthetic_peak{i}" for i in range(20)], "chrom": chroms,
-                            "split": ["train"] * 16 + ["val"] * 4})
-    mc = ad.AnnData(X=sp.csr_matrix(rng.binomial(8, .2, (68, 20))), obs=obs,
-                   obsm={"tf_counts": rng.integers(1, 30, (68, 4)).astype(np.float32)})
+    split = ["train"] * 64 + ["val"] * 4 + ["test"] * 8
+    cell_type = ["A", "B"] * 36 + ["H"] * 4
+    heldout = [t == "H" for t in cell_type]
+    obs = pd.DataFrame({"split": split, "cell_type": cell_type,
+                        "coarse_type": [FOLDS[number] if h else t for t, h in zip(cell_type, heldout)],
+                        "heldout": heldout, "n_cells": 8, "rna_total": 1000.}, index=[f"synthetic{i}" for i in range(76)])
+    chroms = ["chr1"] * 16 + ["chr16"] * 4 + ["chr8"] * 4
+    regions = pd.DataFrame({"peak": [f"synthetic_peak{i}" for i in range(24)], "chrom": chroms,
+                            "split": region_split(chroms), "atac_index": np.arange(24)})
+    rate = rng.uniform(.1, .5, (3, 24))[np.searchsorted(["A", "B", "H"], cell_type)]
+    cells = (rng.uniform(size=(76, 8, 24)) < rate[:, None]).astype(np.uint8).reshape(-1, 24)
+    barcodes = [f"synthetic{i}_cell{j}" for i in range(76) for j in range(8)]
+    member = pd.DataFrame({"cell_type": np.repeat(cell_type, 8), "split": np.repeat(split, 8),
+                           "heldout": np.repeat(heldout, 8), "metacell": np.repeat(obs.index, 8)}, index=barcodes)
+    mc = ad.AnnData(X=sp.csr_matrix(cells.reshape(76, 8, 24).sum(1).astype(np.int32)), obs=obs,
+                    obsm={"tf_counts": rng.integers(1, 30, (76, 4)).astype(np.float32),
+                          "X_pca": rng.normal(size=(76, 3)).astype(np.float32)})
     info = {"fold": number, "heldout_lineage": FOLDS[number]}
     mc.uns.update(info | {"tfs": ["TF1", "TF2", "TF3", "TF4"]})
     mc.var_names = regions.peak.to_numpy()
-    seqs = np.eye(4, dtype=np.uint8)[rng.integers(0, 4, (20, 1344))]
-    return {"info": info, "regions": regions, "metacells": mc, "cells": pd.DataFrame(index=obs.index), "sequences": seqs}
+    seqs = np.eye(4, dtype=np.uint8)[rng.integers(0, 4, (24, 1344))]
+    fold = {"info": info, "regions": regions, "metacells": mc, "cells": member, "sequences": seqs}
+    return fold, ad.AnnData(X=sp.csr_matrix(cells), obs=pd.DataFrame(index=barcodes))
+
+
+def synthetic_fold(number):
+    return synthetic_atac(number)[0]
+
+
+def selection_pairs(d):
+    """The v2 selection grid from `train.fold_data` output: validation metacells x the seeded subset of its
+    training-chromosome regions, with their observed training-metacell offsets."""
+    val = d["val"]
+    cols = torch.from_numpy(V.selection_columns(val.y.shape[1])).to(val.y.device)
+    return T.Pairs(val.seqs[cols], val.y[:, cols], val.expr, val.mean[cols], val.offset[cols])
+
+
+def selection_tuple(g):
+    """The same grid from `train_xchrom.gate_data` output, as `train_xchrom.train`'s (seqs, y, cells, offset)."""
+    cols = V.selection_columns(len(g["score_seqs"]))
+    return g["score_seqs"][cols], g["cell"].obs[:, cols].astype(np.float32), g["score_cells"], g["score_offset"][cols]
+
+
+def selection_record(fold, positions):
+    """The selection grid's identity: validation metacells x training-chromosome regions at `positions`."""
+    mc, regions = fold["metacells"], fold["regions"]
+    units = mc.obs_names[mc.obs["split"].eq("val")].astype(str).tolist()
+    peaks = regions.loc[regions["split"].eq("train"), "peak"].to_numpy(str)[positions].tolist()
+    return {"grid": "val_metacells_x_train_chroms_subset", "rule": V.SELECTION["rule"], "seed": V.SELECTION["seed"],
+            "n_units": len(units), "n_regions": len(peaks),
+            "unit_ids_sha256": F.digest(units), "region_ids_sha256": F.digest(peaks)}
 
 
 def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=None,
             smoke=None, scratch_dir=None, pilot=False):
     """Train one entry, or a bounded scratch pilot/synthetic CPU smoke. Never score test grids."""
-    scratch = smoke is not None
+    scratch, variant = smoke is not None, run.get("variant") if v2(protocol) else None
     check_protocol(protocol, pilot=scratch)
     name, number, seed = run["model"], run["fold"], run["seed"]
     architecture(name)
-    if F.run_key(run) not in {F.run_key(r) for r in F.REFERENCE}:
+    if v2(protocol):
+        if F.run_key(run) not in {F.run_key(r) for r in V.declared_runs(protocol)}:
+            raise ValueError("Run is not declared in the v2 protocol")
+        if pilot:
+            raise ValueError("A v2 protocol has no throughput pilot; its pilot matrix runs as production")
+    elif F.run_key(run) not in {F.run_key(r) for r in F.REFERENCE}:
         raise ValueError("Run is outside the registered reference matrix")
-    if not scratch and F.run_key(run) not in {F.run_key(r) for r in protocol["selected_for_budget"]}:
+    elif not scratch and F.run_key(run) not in {F.run_key(r) for r in protocol["selected_for_budget"]}:
         raise ValueError("Run was not selected for this budget tier")
     if not scratch and run.get("status") == "reused":
         raise ValueError("A reused run is immutable; declare a separate continuation before training")
@@ -301,6 +391,8 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         cap = resources.get("max_hours")
         if not isinstance(cap, (int, float)) or not math.isfinite(cap) or cap <= 0:
             raise ValueError("A finite positive cumulative max_hours cap is required")
+        if variant is not None and cap > V.cap_hours(protocol, run):
+            raise ValueError("The run's max_hours exceeds the protocol cap")
         max_hours = cap if max_hours is None else max_hours
         if not math.isfinite(max_hours) or not 0 < max_hours <= cap:
             raise ValueError("Requested max_hours exceeds its approved cap")
@@ -311,6 +403,8 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
     if scratch and not pilot:
         fold = synthetic_fold(number)
         data = {"identity": F.fold_identity(fold, number), "files": {}, "synthetic_seed": 0}
+    elif variant is not None:
+        fold, data = V.load(protocol, run)
     else:
         fold, data = _load_training_fold(protocol, number)
     paths = run_paths(protocol, run)
@@ -323,9 +417,11 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
     else:
         checkpoint_dir, report_path = ROOT / paths["checkpoint_dir"], ROOT / paths["report_path"]
     identity = {"schema_version": 1, "experiment_id": protocol["experiment_id"], "dataset": "pbmc",
-                "fold": number, "model": name, "seed": seed, "protocol_sha256": F.digest(protocol),
+                "fold": number, "model": name, "seed": seed, "protocol_sha256": protocol_digest(protocol),
                 "data_identity": data["identity"], "data_files": data["files"], "source_sha256": sources,
-                "architecture": architecture(name), "mode": "pilot" if pilot else "smoke" if scratch else "production"}
+                "architecture": architecture(name, variant), "mode": "pilot" if pilot else "smoke" if scratch else "production"}
+    if variant is not None:
+        identity |= {"variant": variant, "selection": V.SELECTION}
     ck = IdentityCheckpoints(checkpoint_dir, identity, resume=run.get("resume", False), callback=checkpoint_callback)
     previous = ck.latest()
     dev, training = torch.device(device), protocol["training"]
@@ -334,13 +430,19 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
               "eval_every": "one pass over the training (metacell, region) pairs"}
     step_seconds = []
     torch.manual_seed(seed)
+    deviation = {"deviation": True} if variant is not None and variant["deviation"] else {}
     if name in TRANSFORMERS:
         d = T.fold_data(fold, dev, 64 if scratch and not pilot else None, 0)
-        model = TRANSFORMERS[name](len(fold["metacells"].uns["tfs"]), dropout=DROPOUT)
+        model = TRANSFORMERS[name](len(fold["metacells"].uns["tfs"]), dropout=DROPOUT, **deviation)
         pass_pairs = d["train"].y.numel()
         max_pairs = smoke * T.PER_BATCH if scratch else training["max_passes"] * pass_pairs
-        trainer = T.Trainer(model, d["train"], d["chr16"], max_pairs, pass_pairs,
-                            patience=10, seed=seed, max_hours=max_hours, augment=True)
+        if variant is None:
+            val, selection, train_y = d["chr16"], None, d["stop"].obs_train[:, d["chr16_regions"]]
+        else:
+            val, picked = selection_pairs(d), d["regions"][V.selection_columns(len(d["regions"]))]
+            selection, train_y = selection_record(fold, picked), d["cell"].obs_train[:, picked]
+        trainer = T.Trainer(model, d["train"], val, max_pairs, pass_pairs, patience=10, seed=seed,
+                            max_hours=max_hours, augment=True, pearson=variant is not None)
         if previous is not None:
             trainer.load_state_dict(previous)
         if pilot:
@@ -363,12 +465,19 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
                    "amp": trainer.amp, "augment": True, "dropout": DROPOUT, "tripwire": None,
                    "lr": T.LR, "warmup_steps": T.WARMUP_STEPS, "plateau_evals": T.PLATEAU_EVALS, "min_lr": T.MIN_LR,
                    "n_train_chroms_regions": len(d["regions"]), "n_chr16_regions": len(d["chr16_regions"])}
-        y, train_y = d["chr16"].y.cpu().numpy(), d["stop"].obs_train[:, d["chr16_regions"]]
+        y = val.y.cpu().numpy()
         full_pass_steps = max(1, pass_pairs // T.PER_BATCH)
         step_method = "complete Trainer.train_step wall time, including synchronized loss transfer"
     else:
         d = tx.gate_data(fold, "tf", smoke * 128 if scratch else np.iinfo(np.int64).max, 0)
-        model = tx.build(d["train"][2].shape[1])
+        model = tx.build(d["train"][2].shape[1], **deviation)
+        if variant is None:
+            from ml4fg.grid import grid_cell
+            val, selection = d["val"], None
+            train_y = grid_cell(fold, "val_metacells_x_chr16").obs_train
+        else:
+            val, picked = selection_tuple(d), V.selection_columns(len(d["score_seqs"]))
+            selection, train_y = selection_record(fold, picked), d["cell"].obs_train[:, picked]
         del previous  # tx.train performs its own verified checkpoint load.
         prepared = time.monotonic()
         validation_seconds = 0.0
@@ -400,9 +509,9 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         # it even on failure; the original training implementation stays unchanged.
         tx.predict_logits = timed_predict
         try:
-            _, history, stopped = tx.train(model, *d["train"], d["val"], dev,
+            _, history, stopped = tx.train(model, *d["train"], val, dev,
                                           1 if scratch else training["max_passes"], patience=10, seed=seed,
-                                          checkpoints=ck, max_hours=max_hours)
+                                          checkpoints=ck, max_hours=max_hours, pearson=variant is not None)
         finally:
             tx.predict_logits = original_predict
             if hook is not None:
@@ -414,9 +523,7 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         config |= {"cell_input": "tf", "max_epochs": 1 if scratch else training["max_passes"],
                    "lr": tx.LR, "batch_regions": 128, "amp": False,
                    "n_train_chroms_regions": len(d["fit"]), "n_chr16_regions": d["val"][1].shape[1]}
-        y = d["val"][1]
-        from ml4fg.grid import grid_cell
-        train_y = grid_cell(fold, "val_metacells_x_chr16").obs_train
+        y = val[1]
         full_pass_steps = math.ceil(int((fold["regions"].split == "train").sum()) / 128)
         step_method = "between synchronized training forward entries; final batch ends at validation entry, including optimizer/batch overhead; pilot serializes CUDA batches"
     # A fold-specific validation baseline, without ranking metrics or test access.
@@ -425,7 +532,9 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
     ck.latest()  # Record the exact readable file, including a permitted corrupt-newest fallback.
     checkpoint = ck.loaded_path
     report = {"fold": number, "experiment_id": protocol["experiment_id"], "config": config,
-              "scope": "validation metacells x chr16 only; no test scoring", "model_of_record": "minimum validation-metacells x chr16 BCE",
+              "scope": "validation metacells x chr16 only; no test scoring" if variant is None
+              else "validation metacells x the selection grid only; no test scoring",
+              "model_of_record": "minimum validation-metacells x chr16 BCE" if variant is None else V.SELECTION["rule"],
               "stopped_by": stopped, "training_loop_hours": hours, "history": history, "best": best,
               "runtime": {"device": str(dev), "torch": torch.__version__, "machine": platform.machine(),
                           "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else None},
@@ -439,6 +548,8 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
               "checkpoint_path": str(checkpoint.relative_to(ROOT)) if checkpoint.is_relative_to(ROOT) else str(checkpoint),
               "checkpoint_sha256": F.sha256(checkpoint), "persistence": ck.events,
               "status": "budget_stopped" if stopped == "budget" else "complete"}
+    if variant is not None:
+        report |= {"variant": variant, "selection": selection}
     if pilot:
         median = float(np.median(step_seconds[1:] or step_seconds)) if step_seconds else None
         report["timing"] |= {"step_seconds": step_seconds, "first_step_seconds": step_seconds[0] if step_seconds else None,

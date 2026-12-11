@@ -63,8 +63,13 @@ def relative(path):
     return str(Path(path).resolve().relative_to(ROOT))
 
 
+def variant_key(variant):
+    return f"{variant['data']}-size{variant['size']}-{'deviation' if variant['deviation'] else 'plain'}"
+
+
 def run_key(run):
-    return f"fold{run['fold']}/{run['model']}/seed{run['seed']}"
+    key = f"fold{run['fold']}/{run['model']}/seed{run['seed']}"
+    return f"{key}/{variant_key(run['variant'])}" if run.get("variant") else key
 
 
 def required_files(fold):

@@ -91,7 +91,7 @@ def test_a_fresh_deviation_model_predicts_the_offset_or_its_mean_head(name, monk
 
 def test_offsets_are_the_clipped_logit_of_the_training_metacell_mean():
     mean, offset = region_offsets(np.array([[0.0, 0.5, 1.0, 0.2], [0.0, 0.25, 1.0, 0.4]]))
-    np.testing.assert_allclose(mean, [0.0, 0.375, 1.0, 0.3], rtol=1e-6)
+    np.testing.assert_allclose(mean, [1e-3, 0.375, 1 - 1e-3, 0.3], rtol=1e-6)
     np.testing.assert_allclose(offset, np.log(np.array([1e-3, 0.375, 1 - 1e-3, 0.3]) / np.array([1 - 1e-3, 0.625, 1e-3, 0.7])),
                                rtol=1e-6)
 

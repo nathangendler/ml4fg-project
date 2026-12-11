@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+from ml4fg import metrics as M
 from ml4fg.checkpoint import EVERY_SECONDS, rng_state, set_rng_state
 from ml4fg.grid import grid_cell
 from ml4fg.model import CrossAttnModel, build_keys, region_offsets
@@ -159,6 +160,11 @@ def bce(model, data: Pairs, amp=False) -> float:
     return bce_loss(torch.from_numpy(predict_logits(model, data, amp)), data.y.cpu()).item()
 
 
+def pearson(model, data: Pairs, amp=False) -> float:
+    """Mean per-region Pearson across units of the predicted and observed fraction open, over regions that vary."""
+    return M.score(M.sigmoid(predict_logits(model, data, amp)), data.y.cpu().numpy())["pearson_mean"]
+
+
 @torch.no_grad()
 def recompute_bn(model, seqs, amp=False):
     """Replace the stem BatchNorm running statistics by their average over `seqs` in batches of REGIONS, at the
@@ -197,15 +203,17 @@ class Trainer:
     the threshold. With `max_hours`, it stops once its training loop has run that many hours in all, counted across
     resumes. With `augment`, each training batch's sequences go through XChrom's augmentation (one draw per batch from
     the global torch RNG, which checkpoints hold); evaluation and BatchNorm recomputation see unaugmented sequences.
-    `stopped_by` names the rule that ended the run.
+    `stopped_by` names the rule that ended the run. With `pearson`, each evaluation also records `val_pearson`, the
+    mean per-region Pearson of `val` (reported only; selection stays on BCE).
     A deviation model trains on BCE of offset + deviation against `data.y` plus BCE of its mean head's logits against
     `data.mean` (`train_bce` records the first); `data` must carry both.
     `model` ends at its last step; `best_state` is the CPU state dict with the lowest `val` BCE."""
 
     def __init__(self, model, data: Pairs, val: Pairs, max_pairs: int, eval_every_pairs: int, patience=None, lr=LR,
                  weight_decay=WEIGHT_DECAY, seed=0, amp=None, monitor=None, tripwire=None, warmup_steps=WARMUP_STEPS,
-                 max_hours=None, augment=False):
+                 max_hours=None, augment=False, pearson=False):
         self.model, self.data, self.val, self.monitor, self.augment = model, data, val, monitor or {}, augment
+        self.pearson = pearson
         assert not model.deviation or (data.mean is not None and data.offset is not None), "a deviation model trains on offsets"
         self.dev = data.seqs.device
         self.amp = self.dev.type == "cuda" if amp is None else amp
@@ -275,7 +283,8 @@ class Trainer:
         recompute_bn(self.model, self.bn_seqs, self.amp)
         v = bce(self.model, self.val, self.amp)
         h = {"step": self.step, "pairs": self.step * PER_BATCH, "lr": self.lr_used, "train_bce": self.total / self.n,
-             "val_bce": v, **{f"{k}_bce": bce(self.model, d, self.amp) for k, d in self.monitor.items()},
+             "val_bce": v, **({"val_pearson": pearson(self.model, self.val, self.amp)} if self.pearson else {}),
+             **{f"{k}_bce": bce(self.model, d, self.amp) for k, d in self.monitor.items()},
              "train_seconds": self.train_seconds, "train_pairs_per_s": self.n * PER_BATCH / self.train_seconds,
              "eval_seconds": time.time() - t0}
         self.history.append(h)

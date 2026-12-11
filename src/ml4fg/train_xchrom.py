@@ -99,9 +99,10 @@ def predict(model, seqs, cells, dev, offset=None) -> np.ndarray:
 
 
 def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=None, lr=LR, batch=128, seed=0, log=print,
-          checkpoints=None, max_hours=None):
+          checkpoints=None, max_hours=None, pearson=False):
     """Train on (training metacells x `seqs` regions) with BCE against fraction open `y` (metacells, regions),
-    computing BCE on `val` = (seqs, y, cells) every `eval_every` epochs and after the last. With a `patience`, stops
+    computing BCE on `val` = (seqs, y, cells) or (seqs, y, cells, offset) every `eval_every` epochs and after the
+    last; with `pearson`, also its mean per-region Pearson (`val_pearson`, reported only). With a `patience`, stops
     after that many evaluations without a new lowest validation BCE; with `max_hours`, after the first epoch that
     brings the hours spent in this loop, counted across resumes, to that many. Given `Checkpoints`, saves the full
     state after every epoch and first resumes from the newest one that loads (step 4.2). Leaves `model` at its last
@@ -109,7 +110,7 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     the history, and what stopped the run: "patience", "backstop" (max_epochs) or "budget".
     A deviation model trains on `y`'s per-region mean and offset (`region_offsets`; `y` holds only training
     metacells): BCE of offset + deviation against `y` plus BCE of its mean head against the mean (`train_bce` records
-    the first), and is validated with its mean head's offsets, since validation regions have no training ATAC."""
+    the first), and is validated with `val`'s offset, or its mean head's where `val` has none."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
@@ -169,8 +170,10 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
         s["total"], s["n"] = s["total"] + total.item(), s["n"] + len(seqs)
         s["seconds"] += time.time() - t0
         if not (epoch % eval_every and epoch != max_epochs):
-            val_bce = bce_loss(torch.from_numpy(predict_logits(model, val[0], val[2], dev)), torch.from_numpy(val[1])).item()
-            s["history"].append({"epoch": epoch, "train_bce": s["total"] / s["n"], "val_bce": val_bce, "seconds": s["seconds"]})
+            val_logits = predict_logits(model, val[0], val[2], dev, offset=val[3] if len(val) > 3 else None)
+            val_bce = bce_loss(torch.from_numpy(val_logits), torch.from_numpy(val[1])).item()
+            s["history"].append({"epoch": epoch, "train_bce": s["total"] / s["n"], "val_bce": val_bce, "seconds": s["seconds"]}
+                                | ({"val_pearson": M.score(M.sigmoid(val_logits), val[1])["pearson_mean"]} if pearson else {}))
             log(s["history"][-1])
             s["total"], s["n"], s["seconds"] = 0.0, 0, 0.0
             if val_bce < s["best"]:

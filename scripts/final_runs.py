@@ -32,6 +32,7 @@ def main(argv=None):
         if args.dry_run:
             manifest = R.write_manifest(protocol, path)
             print(json.dumps({"manifest": str(path), "runs": len(manifest["runs"]),
+                              "run_keys": [F.run_key(r) for r in manifest["runs"]],
                               "statuses": {status: sum(r["status"] == status for r in manifest["runs"])
                                            for status in sorted({r["status"] for r in manifest["runs"]})}}, indent=2))
             return 0
@@ -62,7 +63,7 @@ def main(argv=None):
             if args.dir:
                 parser.error("--dir is only available for CPU smoke")
             manifest = F.read_json(path)
-            if manifest["protocol_sha256"] != F.digest(protocol):
+            if manifest["protocol_sha256"] != R.protocol_digest(protocol):
                 raise ValueError("Manifest protocol hash mismatch")
             matches = [r for r in manifest["runs"] if F.run_key(r) == F.run_key(spec)]
             if len(matches) != 1:

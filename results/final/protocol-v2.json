@@ -1,0 +1,305 @@
+{
+  "caps_hours": {
+    "adaln_reg": {
+      "10": 6.0,
+      "30": 4.0
+    },
+    "main_reg": {
+      "10": 6.0,
+      "30": 4.0
+    },
+    "xchrom_tf": {
+      "10": 0.6,
+      "30": 0.6
+    }
+  },
+  "cell_atac": {
+    "columns": "v2 regions.atac_index, a column among the raw matrix's Peaks features",
+    "path": "data/raw/pbmc.h5",
+    "sha256": "f6824171378787baab244f559b8b438f79db2eb39f78d17b2196f7ecd2c03549"
+  },
+  "data": {
+    "size10/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold1/cells.tsv.gz": "0da298df7610716e5a28df874d1f18505e3d8730b21524345a2572a6d058172a",
+        "data/processed/pbmc_v2/size10/fold1/fold.json": "5413d6ef01cf36a4315c2b66c56e0ffb06431cae1168f69aed7b381495df17cc",
+        "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
+        "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
+        "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      }
+    },
+    "size10/fold2": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold2/cells.tsv.gz": "3a89767f7dc21309ae5541bec32c675fe3ba547dbcfe590eb1cbc4841fef8c0f",
+        "data/processed/pbmc_v2/size10/fold2/fold.json": "461e47c2dc111ddc9708f2e9cfce5339d337e711b2a84a0b780c6f0bd55972ba",
+        "data/processed/pbmc_v2/size10/fold2/metacells.h5ad": "4c4d70efcb8e2a9ba7e465a061a1c900cc2faba9b78928b049653dce9237bf12",
+        "data/processed/pbmc_v2/size10/fold2/regions.tsv.gz": "74430edf8a329331d22de6ef268a137051e94eb32e1c7cff862bc4d0fa95aa82",
+        "data/processed/pbmc_v2/size10/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+      },
+      "identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 574,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "39aeaa7810b94cfdc973e5d25218c602c5812756537ee9bfcdb2a13aea71082f"
+      }
+    },
+    "size10/fold3": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold3/cells.tsv.gz": "971f020af7a708d5f33368d925dcee0361769382cc85547de5235878e3fa826a",
+        "data/processed/pbmc_v2/size10/fold3/fold.json": "c79979fa9f8e6713715a232e5cbd4591bf3fd6e1942e67f8fadb01425c1678e5",
+        "data/processed/pbmc_v2/size10/fold3/metacells.h5ad": "1192fb55d21db076a92876fe010283400f112dd4716b7f546da332b1723fce0e",
+        "data/processed/pbmc_v2/size10/fold3/regions.tsv.gz": "993da432038a32ccb067de24429b20c951f424ee74dd886b9a7f3d275949e99b",
+        "data/processed/pbmc_v2/size10/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+      },
+      "identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 799,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "52668c1831ef6e415a8024cc74903c948326adbbf72391ad8a22685bfe6fc4db"
+      }
+    },
+    "size30/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold1/cells.tsv.gz": "b50a68c6c9b12f30ad952f53d00d69f0a414e190a798e6097b1246f1d948fb56",
+        "data/processed/pbmc_v2/size30/fold1/fold.json": "823de9f7bb97c72aaa1cbddd3bced8b1dec92c967854ea7c9989be660aa9a6b6",
+        "data/processed/pbmc_v2/size30/fold1/metacells.h5ad": "b2194812c9cf11aa6e6eda8d0aa555d38a50c10017990e5f620eaded8acb6400",
+        "data/processed/pbmc_v2/size30/fold1/regions.tsv.gz": "b3a832d5fbf4477ffbf54b1bf68e38fbcf077341db8de91217f27563e5a884b1",
+        "data/processed/pbmc_v2/size30/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      }
+    },
+    "size30/fold2": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold2/cells.tsv.gz": "d0d3527b9541a4d0fad547829a33505d2a64907e14d398ee06bfeb65143d0a74",
+        "data/processed/pbmc_v2/size30/fold2/fold.json": "ef9c2404da9ce2c354527676e538394bceb9192aef70b3c52d650594ede77378",
+        "data/processed/pbmc_v2/size30/fold2/metacells.h5ad": "f778e3fca40b06a85fa258a7e589d61eb3d173cc02f0b7a0851ffa3e4c38cdc9",
+        "data/processed/pbmc_v2/size30/fold2/regions.tsv.gz": "135fdb607d1db74799cb1f486432116e57494fb4fbeb6ea74dd76837d0849c3d",
+        "data/processed/pbmc_v2/size30/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+      },
+      "identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      }
+    },
+    "size30/fold3": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold3/cells.tsv.gz": "d3900d2d944d59912122ba62b7ff8553ac615f001ee49e29980e9fc67fb85792",
+        "data/processed/pbmc_v2/size30/fold3/fold.json": "d76c4c5eaf736e9ccd998e1c4674b0798cbe1a49bf4c1318417c03ca9dddb8cd",
+        "data/processed/pbmc_v2/size30/fold3/metacells.h5ad": "b4bbc7a3a9ca98108b6c98ac6678b53f93c6843225efe4367ee2cf70737287bb",
+        "data/processed/pbmc_v2/size30/fold3/regions.tsv.gz": "95b8087c43b6a46a68dcc658305939f70b097acd26d8cf587eec72321d536281",
+        "data/processed/pbmc_v2/size30/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+      },
+      "identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      }
+    }
+  },
+  "evaluation": {
+    "baselines": "region mean, type mean and RNA nearest neighbours, refitted on each v2 fold",
+    "deviation_offsets": {
+      "test_metacells_x_chr8_chr9": "sequence-only mean head",
+      "test_metacells_x_train_chroms": "observed training-metacell offset"
+    },
+    "grids": [
+      "test_metacells_x_train_chroms",
+      "test_metacells_x_chr8_chr9"
+    ],
+    "headline": "held-out stratum per-region Pearson, AUROC, auPR and BCE on both grids, the cross-fitted lineage contrast, and their ceilings",
+    "strata": [
+      "combined",
+      "seen",
+      "heldout"
+    ]
+  },
+  "experiment_id": "pbmc-v2",
+  "final_matrix": {
+    "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
+    "variant": null
+  },
+  "frozen_at_utc": null,
+  "pilot_matrix": [
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "fold": 1,
+      "model": "main_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "fold": 1,
+      "model": "adaln_reg",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "fold": 1,
+      "model": "xchrom_tf",
+      "seed": 0,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    }
+  ],
+  "previous_experiment": "pbmc-replication",
+  "resources": {
+    "cpu": 2,
+    "gpu": "T4",
+    "max_containers": 9,
+    "memory_gib": 8,
+    "timeout": "ceil(max_hours x 3600) + 540 seconds"
+  },
+  "schema_version": 2,
+  "scope": "Data v2 (training-cell 1% peak and TF filters per fold) with and without the deviation-from-mean option; a fold-1 seed-0 pilot chooses one variant on validation data, then the chosen variant runs for all three models on folds 1 to 3.",
+  "selection": {
+    "deviation_offsets": "observed training-metacell offsets",
+    "logged": [
+      "val_bce",
+      "val_pearson"
+    ],
+    "n_regions": 8000,
+    "region_split": "train",
+    "rule": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
+    "seed": 0,
+    "units": "val"
+  },
+  "status": "draft",
+  "training": {
+    "completion_rule": "budget_allowed",
+    "data_seed": 0,
+    "max_passes": 50,
+    "patience": 10,
+    "source_sha256": {
+      "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+      "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+      "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+      "src/ml4fg/final_budget.py": "835113f65dddaa0ed54a9a6169b3b6a14e155624d0db0f7e5ac39495a1bcb2cc",
+      "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+      "src/ml4fg/final_eval.py": "d85fc90bfe2ba4e47326f458213c8b38aec6537a554d27a1edd57a892e6a5c4d",
+      "src/ml4fg/final_inference.py": "7f560cf469b0d8339a186c54a195a5703f488699f92daff7ef1c71b8f3e79c9e",
+      "src/ml4fg/final_runs.py": "df15c0e3e383a6c3205b6e229e9b07d31d0102d4f304d0147c389b588bfa620d",
+      "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+      "src/ml4fg/final_v2.py": "eb7ed4fd96f1a6304c2e0400c965e9f8143269edc6b3c600916fd3f7913f4dc7",
+      "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
+      "src/ml4fg/grid.py": "5dec1ce6054e1adca9eff193368489d012fa8addc93407fa4f41a4413a6a3e9d",
+      "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+      "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+      "src/ml4fg/model.py": "85a616ce4a8156f9fd24fb5579e7a41d7f1f9fbc3e45377de6c9f5849ef93df0",
+      "src/ml4fg/paths.py": "8b7affe53288131c30c1a794175e1a843e4895899f10f7e3308b8a9048da7dda",
+      "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+      "src/ml4fg/seqs.py": "29897ae34b04330a5a753240362877aa0b64acece6fdde2b20cf39f379d781bd",
+      "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+      "src/ml4fg/train.py": "2ee09e5b5e4d09016e8b2fdd53269dd3df2506be80b294dae9432f44133189c9",
+      "src/ml4fg/train_xchrom.py": "0fc4418b67946a76dffe31957f8e713955b2cfb9463289e6d4f556c8f6d2fde9",
+      "src/ml4fg/xchrom.py": "ffa27d65bfd00c655fe515fbd148ab3d39c5b19c0c41e17f35b5f0f4f1edc85b"
+    }
+  }
+}

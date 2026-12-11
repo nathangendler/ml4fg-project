@@ -147,10 +147,10 @@ def build_keys(expr, multiple=8):
 
 def region_offsets(obs_train):
     """Per region of `obs_train` (training metacells, regions) fraction open: the mean over training metacells, one
-    weight per metacell, and its logit after clipping to [OFFSET_CLIP, 1 - OFFSET_CLIP], both float32 (regions,)."""
-    mean = np.asarray(obs_train, np.float64).mean(0)
-    clipped = np.clip(mean, OFFSET_CLIP, 1 - OFFSET_CLIP)
-    return mean.astype(np.float32), np.log(clipped / (1 - clipped)).astype(np.float32)
+    weight per metacell, clipped to [OFFSET_CLIP, 1 - OFFSET_CLIP], and its logit, both float32 (regions,). The mean
+    head's target is the clipped mean, so a region never open in training does not pull it toward minus infinity."""
+    mean = np.clip(np.asarray(obs_train, np.float64).mean(0), OFFSET_CLIP, 1 - OFFSET_CLIP)
+    return mean.astype(np.float32), np.log(mean / (1 - mean)).astype(np.float32)
 
 
 def mean_head(d):

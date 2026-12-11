@@ -93,6 +93,15 @@ It verifies the frozen data, source, checkpoint identities, ordered unit/region 
 
 The combined focused budget/runner/comparison/Modal/dispatcher/queue/reuse/finalizer/summary suite passed **113 tests in 30.28 seconds**, including 13 queue tests, 11 dispatcher tests, six prediction-reuse tests, 16 finalizer tests and nine summary tests. The full repository suite has not been rerun for this replication milestone. The existing fold-1 bootstrap completed two full, byte-identical passes. New training, inference, all six three-fold comparisons and their exact regeneration are complete. Nine figure tests passed; the real figure passed visual review and exact rerender. The original failed calls and their conservative costs remain preserved.
 
+## Data v2 runs
+
+The final experiments train the three models on data v2 (`data/processed/pbmc_v2/size{30,10}/fold{k}`), with or without the deviation-from-mean option. [The v2 protocol](results/final/protocol-v2.json) is a draft written by `scripts/protocol_v2.py`; rerun the script after any source change, and freeze the protocol before production. Each run carries a variant (`data`, metacell `size`, `deviation`) that its run key, checkpoint paths and identity include. Checkpoints are chosen on validation metacells x a fixed subset of 8,000 training-chromosome regions, not chr16, and each evaluation also logs the per-region Pearson on that grid. The pilot matrix is fold 1, seed 0; the owner then fills `final_matrix.variant`, which declares that variant for every model on folds 1 to 3.
+
+```bash
+.venv/bin/python -I scripts/protocol_v2.py
+.venv/bin/python -I scripts/final_runs.py --protocol results/final/protocol-v2.json --dry-run
+```
+
 ## Controlled TF interpretation
 
 The final three-fold controlled analysis is complete: see [findings](results/interpretability/pbmc-controlled-2026-11-30/FINDINGS.md), [tables](results/interpretability/pbmc-controlled-2026-11-30/README.md) and [verification](results/interpretability/pbmc-controlled-2026-11-30/verification.json). All 25 eligible interventions are present, both figures passed visual review, and eight saved outputs regenerate byte for byte. It lives in `src/ml4fg/interpretation/`, preserving the frozen top-level training and evaluation sources. It does not repeat the existing predictive evaluation or bootstrap comparisons. Paired baseline/intervention inference is a separate, focused analysis of `main_reg` seed 0 in each selected fold.
