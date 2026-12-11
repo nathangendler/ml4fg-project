@@ -47,7 +47,9 @@ def test_jobs_cannot_share_identity_and_at_most_nine_run_concurrently():
         reserve(x)
     x, _ = reserve(x, "pilot-l4", gpu="L4")
     x, _ = B.dispatch(x, "pilot-t4")
-    x, _ = B.dispatch(x, "pilot-l4")
+    with pytest.raises(ValueError, match="Another paid worker is running"):
+        B.dispatch(x, "pilot-l4")
+    x, _ = B.dispatch(x, "pilot-l4", max_workers=9)
     assert B.accounting(x)["running_workers"] == 2
     full = copy.deepcopy(x)
     running = full["replication_budget"]["reservations"]
@@ -56,7 +58,9 @@ def test_jobs_cannot_share_identity_and_at_most_nine_run_concurrently():
     extra = copy.deepcopy(full)
     extra["replication_budget"]["reservations"].append(dict(running[0], job_id="tenth", status="reserved"))
     with pytest.raises(ValueError, match="9 paid workers are already running"):
-        B.dispatch(extra, "tenth")
+        B.dispatch(extra, "tenth", max_workers=9)
+    with pytest.raises(ValueError, match="At most 9 paid workers"):
+        B.dispatch(extra, "tenth", max_workers=10)
     extra["replication_budget"]["reservations"][-1]["status"] = "running"
     with pytest.raises(ValueError, match="At most 9 paid workers"):
         B.accounting(extra)

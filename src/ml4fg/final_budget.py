@@ -136,11 +136,15 @@ def reserve(ledger, job_id, *, purpose, run_key, gpu, timeout_seconds, overhead_
     return _refresh(out), copy.deepcopy(r)
 
 
-def dispatch(ledger, job_id):
-    """Bind a reservation to an active worker before calling Modal; at most MAX_WORKERS run at once."""
+def dispatch(ledger, job_id, max_workers=1):
+    """Bind a reservation to an active worker before calling Modal, while fewer than `max_workers` (at most
+    MAX_WORKERS) run. The replication and interpretation dispatchers keep the default of one."""
     out = copy.deepcopy(ledger)
-    if accounting(out)["running_workers"] >= MAX_WORKERS:
-        raise ValueError(f"{MAX_WORKERS} paid workers are already running")
+    if not 1 <= max_workers <= MAX_WORKERS:
+        raise ValueError(f"At most {MAX_WORKERS} paid workers may run at a time")
+    if accounting(out)["running_workers"] >= max_workers:
+        raise ValueError("Another paid worker is running" if max_workers == 1 else
+                         f"{max_workers} paid workers are already running")
     r = next(r for r in out["replication_budget"]["reservations"] if r["job_id"] == job_id)
     if r["status"] != "reserved":
         raise ValueError("Job is not reserved")

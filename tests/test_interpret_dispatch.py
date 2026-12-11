@@ -87,7 +87,7 @@ def test_remote_dispatch_requires_exact_single_running_funded_reservation():
     concurrent["replication_budget"]["reservations"].append(
         dict(job["reservation"], job_id="another")
     )
-    with pytest.raises(ValueError, match="one paid worker"):
+    with pytest.raises(ValueError, match="only paid worker"):
         M.validate_job(job, concurrent)
 
 
