@@ -3,13 +3,11 @@ import json
 import anndata as ad
 import numpy as np
 import pandas as pd
-import scanpy as sc
 import scipy.sparse as sp
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 
 from ml4fg.paths import PROCESSED
-from ml4fg.pbmc import AUTOSOMES
 from ml4fg.seqs import load_sequences
 from ml4fg.tfs import tf_table
 
@@ -61,6 +59,7 @@ def fold_split(obs: pd.DataFrame, lineage: str):
 
 def training_peaks(binary, chrom, train) -> np.ndarray:
     """Autosomal peaks open in at least PEAK_MIN_FRACTION of the training cells (binary: cells x peaks)."""
+    from ml4fg.pbmc import AUTOSOMES  # pbmc imports scanpy, which the Modal images do not install
     frac = np.asarray(binary[np.where(train)[0]].mean(0)).ravel()
     return np.isin(chrom, AUTOSOMES) & (frac >= PEAK_MIN_FRACTION)
 
@@ -105,6 +104,7 @@ def untrained_tfs(tf_counts, tfs, train_mask) -> list[str]:
 def fit_pca(lg: ad.AnnData, train: np.ndarray) -> dict:
     """2,000 HVGs and a 30-component PCA, both fit on training cells; the keys of metacells.uns["pca"] plus the
     explained variance recorded in fold.json."""
+    import scanpy as sc  # the Modal images do not install scanpy; only the local data builder fits a PCA
     hvg = sc.pp.highly_variable_genes(lg[train].copy(), n_top_genes=2000, inplace=False)["highly_variable"].values
     pca = PCA(n_components=30, svd_solver="arpack", random_state=PCA_SEED).fit(lg.X[:, hvg].toarray()[train])
     return {"hvg": lg.var_names[hvg].tolist(), "mean": pca.mean_, "components": pca.components_,

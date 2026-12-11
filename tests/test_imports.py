@@ -1,4 +1,5 @@
 import importlib
+import subprocess
 import sys
 
 import pytest
@@ -40,3 +41,15 @@ def test_cuda_available():
     assert torch.cuda.is_available()
     x = torch.ones(4, device="cuda")
     assert (x * 2).sum().item() == 8.0
+
+
+MODAL_MODULES = ["ml4fg.folds", "ml4fg.train", "ml4fg.train_xchrom", "ml4fg.final_runs", "ml4fg.final_eval",
+                 "ml4fg.final_inference", "ml4fg.grid", "ml4fg.interpretation.spec"]
+
+
+def test_modal_modules_import_without_scanpy():
+    """The Modal images install no scanpy, so the modules they import must not import it at module level."""
+    code = "import importlib, sys; sys.modules['scanpy'] = None\n" + "".join(
+        f"importlib.import_module({m!r})\n" for m in MODAL_MODULES)
+    run = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
