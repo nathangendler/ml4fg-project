@@ -112,6 +112,13 @@ After the runs, freeze a selection and score each (size, fold) on the replicatio
 
 `scripts/v2_jobs.py` writes one schema-2 Modal job per pilot run (one T4, two CPU cores, 8 GiB, timeout from the run's cap) and prints each job's maximum cost and whether the ledger would admit them. It reserves and dispatches nothing. Up to nine jobs may run at once.
 
+The pilot runs on the Google Cloud T4 VM `ml4fg-t4` instead, one run at a time. `scripts/gcp_pilot.py launch` is a dry run: it checks that the protocol is frozen, that its source fingerprints match HEAD, the v2 input hashes and the credit ledger `results/phase7/gcp_usage.json` ($30 cap, worst case per plan), then prints every command. `--execute` uploads the code archive, inputs and plan to `gs://ml4fg-scatac-runs/pbmc-v2`, admits the plan, sets the VM to STANDARD provisioning with no run limit, starts it and starts `scripts/gcp_driver.py` over IAP ssh. The driver trains each run through `scripts/final_runs.py --run KEY --reservation FILE`, copies checkpoints and reports to the bucket, resumes after a restart and powers the VM off at the end or on error. `collect` brings the reports and checkpoints back into the paths above and records the measured VM hours.
+
+```bash
+.venv/bin/python -I scripts/gcp_pilot.py launch
+.venv/bin/python -I scripts/gcp_pilot.py collect --plan-id <plan id>
+```
+
 ## Controlled TF interpretation
 
 The final three-fold controlled analysis is complete: see [findings](results/interpretability/pbmc-controlled-2026-11-30/FINDINGS.md), [tables](results/interpretability/pbmc-controlled-2026-11-30/README.md) and [verification](results/interpretability/pbmc-controlled-2026-11-30/verification.json). All 25 eligible interventions are present, both figures passed visual review, and eight saved outputs regenerate byte for byte. It lives in `src/ml4fg/interpretation/`, preserving the frozen top-level training and evaluation sources. It does not repeat the existing predictive evaluation or bootstrap comparisons. Paired baseline/intervention inference is a separate, focused analysis of `main_reg` seed 0 in each selected fold.
