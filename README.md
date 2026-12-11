@@ -128,10 +128,10 @@ The pilot can also run on the Mac's GPU (MPS, fp32), with no credit. `caps_hours
 ```bash
 /opt/anaconda3/envs/ml4fg/bin/python -I scripts/local_pilot.py --dry-run
 mkdir -p results/phase7/pbmc-v2/local-pilot
-nohup /opt/anaconda3/envs/ml4fg/bin/python -I scripts/local_pilot.py > results/phase7/pbmc-v2/local-pilot/nohup.out 2>&1 &
+nohup /opt/anaconda3/envs/ml4fg/bin/python -I scripts/local_pilot.py >> results/phase7/pbmc-v2/local-pilot/nohup.out 2>&1 &
 ```
 
-Check that `results/phase7/pbmc-v2/local-pilot/status.json` appears within a few seconds. If it does not, `nohup.out` holds the reason (a draft protocol, an unknown `--runs` key, a failed protocol check, or a runner already going).
+After a few seconds, run `tail results/phase7/pbmc-v2/local-pilot/nohup.out`; this works on a first start and on a restart. A `local pilot stopped:` line at the end means the runner refused, and the line says why (a draft protocol, an unknown `--runs` key, a failed protocol check, or a runner already going). A running pilot writes its `start ...` or `resume ...` lines there instead. The redirect appends, so a refused restart keeps a live runner's earlier output.
 
 ## Controlled TF interpretation
 
