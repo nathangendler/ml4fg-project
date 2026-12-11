@@ -5,7 +5,7 @@ import pytest
 import scipy.sparse as sp
 
 from ml4fg import folds as F
-from ml4fg.paths import ROOT, fold_root
+from ml4fg.paths import RAW, ROOT, fold_root
 
 PEAKS = ["chr1:100-600", "chr2:100-600", "chr3:100-600", "chrX:100-600"]
 TFS = ["SPI1", "PAX5", "JUN", "NOMOTIF"]
@@ -99,3 +99,34 @@ def test_v2_fold1_drops_b_cell_tfs_seen_only_in_held_out_cells():
     tfs = set(pd.read_csv(ROOT / "results" / "phase1_v2" / "tf_list_fold1.tsv", sep="\t")["gene"])
     assert not {"PAX5", "EBF1"} & tfs
     assert {"SPI1", "TBX21"} <= tfs
+
+
+MONOCYTE_PEAK = "chr9:133855595-133856540"
+
+
+@needs_v2
+@pytest.mark.parametrize("size", [30, 10])
+def test_v2_keeps_a_monocyte_only_peak_only_in_folds_that_train_on_monocytes(size):
+    """In v1 atac.h5ad this peak is open in 17.9% of all cells, 56.0% of monocytes and 0.73% of other cells: the most
+    widely open of the 24,568 peaks in v1 and fold-1 v2 regions but not in fold-2 v2 regions. Fold 2 holds out
+    monocytes, so its training cells do not reach 1%."""
+    assert MONOCYTE_PEAK in set(F.load_regions()["peak"])
+    held = {k: MONOCYTE_PEAK in set(F.load_regions(fold_root("v2", size, k))["peak"]) for k in F.FOLDS}
+    assert held == {1: True, 2: False, 3: True}
+
+
+@needs_v2
+@pytest.mark.skipif(not (RAW / "pbmc.h5").exists(), reason="no raw 10x matrix")
+def test_v2_regions_are_open_in_one_percent_of_each_folds_training_cells():
+    """Read from the raw 10x matrix: metacell sums miss training cells of dropped small types, and v1 atac.h5ad lacks
+    the peaks v2 gained."""
+    from ml4fg.pbmc import load_pbmc
+
+    _, atac = load_pbmc(RAW / "pbmc.h5")
+    for k in F.FOLDS:
+        for size in (30, 10):
+            root = fold_root("v2", size, k)
+            cells = pd.read_csv(root / "cells.tsv.gz", sep="\t", index_col="barcode")
+            regions = F.load_regions(root)
+            X = atac[cells.index[cells["split"] == "train"], regions["atac_index"].values].X
+            assert np.asarray((X > 0).mean(0)).min() >= F.PEAK_MIN_FRACTION, (k, size)
