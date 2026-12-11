@@ -303,7 +303,8 @@ def collect(args):
                          "checkpoint_sha256": report["checkpoint_sha256"], "report_path": paths["report_path"],
                          "report_sha256": F.sha256(report_path), "stopped_by": report["stopped_by"],
                          "training_loop_hours": report["training_loop_hours"],
-                         "resources": {"reservation": reservation, "max_hours": reservation["max_hours"]}}
+                         "resources": {"reservation": reservation | {"status": "used"},
+                                       "max_hours": reservation["max_hours"]}}
         collected.append(key)
     R.atomic_json(manifest_path, manifest)
     final = status["state"] != "running" or args.final

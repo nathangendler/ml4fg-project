@@ -89,6 +89,8 @@ def main(argv=None):
         if args.smoke is None:
             run |= {k: result[k] for k in ("status", "checkpoint_path", "checkpoint_sha256", "report_path",
                                           "report_sha256", "stopped_by", "training_loop_hours")}
+            if args.reservation:
+                run["resources"]["reservation"]["status"] = "used"
             R.atomic_json(path, manifest)
         print(json.dumps({k: result[k] for k in ("status", "report_path", "checkpoint_path", "stopped_by")}, indent=2))
         return 0

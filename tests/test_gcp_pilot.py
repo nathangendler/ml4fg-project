@@ -131,10 +131,15 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     assert json.loads(collected.stdout)["collected"] == RUNS and json.loads(collected.stdout)["plan_closed"] is True
     manifest = json.loads((mac / "results/phase7/pbmc-v2/run_manifest.json").read_text())
     entries = {F.run_key(e): e for e in manifest["runs"]}
+    on_vm = {F.run_key(e): e for e in json.loads((vm / "results/phase7/pbmc-v2/run_manifest.json").read_text())["runs"]}
     for key, path in zip(RUNS, REPORTS):
         assert entries[key]["report_path"] == str(path) and (mac / path).read_bytes() == (bucket / path).read_bytes()
         assert F.sha256(mac / entries[key]["checkpoint_path"]) == entries[key]["checkpoint_sha256"]
         assert entries[key]["status"] == "complete" and entries[key]["resources"]["reservation"]["run_key"] == key
+        assert entries[key]["resources"]["reservation"]["status"] == on_vm[key]["resources"]["reservation"]["status"] \
+            == "used"
+        with pytest.raises(ValueError, match="not available for execution"):
+            G.validate_reservation(entries[key]["resources"]["reservation"], run_key=key)
     assert entries["fold1/xchrom_tf/seed0/v2-size30-plain"]["status"] == "planned"
     closed = json.loads((mac / P.LEDGER).read_text())["plans"][0]
     assert closed["status"] == "closed" and closed["measured"]["vm_hours"] > 0.05
