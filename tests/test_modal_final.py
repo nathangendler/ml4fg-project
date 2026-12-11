@@ -105,6 +105,56 @@ def test_schema2_jobs_may_run_beside_each_other():
         M.validate_dispatch(job, ledger)
 
 
+def committed_jobs():
+    return {path.stem: json.loads(path.read_text()) for path in sorted(JOBS.glob("*.json"))}
+
+
+def test_the_committed_v2_jobs_are_valid_and_match_a_fresh_build():
+    spec = importlib.util.spec_from_file_location("v2_jobs", ROOT / "scripts/v2_jobs.py")
+    v2_jobs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v2_jobs)
+    jobs = committed_jobs()
+    assert len(jobs) == 9
+    for job in jobs.values():
+        M.validate_job(job)
+    ledger = json.loads((ROOT / "results/phase7/modal_usage.json").read_text())
+    built = {job["job_id"]: job for job in v2_jobs.build_jobs(ROOT / "results/final/protocol-v2.json", ledger)}
+    for job in [*jobs.values(), *built.values()]:
+        del job["reservation"]["reserved_at_utc"]
+    assert built == jobs
+
+
+def test_modal_runs_as_many_containers_as_the_v2_protocol_declares():
+    protocol = json.loads((ROOT / "results/final/protocol-v2.json").read_text())
+    assert M.MAX_CONTAINERS == protocol["resources"]["max_containers"] == 9
+
+
+def retimed(job, timeout):
+    job["timeout_seconds"] = job["reservation"]["timeout_seconds"] = timeout
+    r = job["reservation"]
+    r["reserved_usd"] = round((timeout + 130) * r["rate_usd_per_second"] + r["overhead_usd"], 9)
+
+
+def as_schema1(job):
+    job["schema_version"] = 1
+    run = job["runs"][0]
+    del run["variant"]
+    job["reservation"]["run_key"] = f"fold{run['fold']}/{run['model']}/seed{run['seed']}"
+    retimed(job, 3601)
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda job: job.update(mode="pilot", smoke_steps=5), "schema 2 only trains"),
+    (lambda job: retimed(job, job["timeout_seconds"] + 60), "cap plus the fixed margin"),
+    (as_schema1, "bounded mode"),
+])
+def test_v2_and_replication_jobs_keep_their_timeouts_and_modes(change, message):
+    job = committed_jobs()["v2-f1-main_reg-v2-size30-plain-s0"]
+    change(job)
+    with pytest.raises(ValueError, match=message):
+        M.validate_job(job)
+
+
 def save_checkpoint(directory):
     directory.mkdir(parents=True, exist_ok=True)
     identity = {"fold": 1, "model": "main_reg", "seed": 0}

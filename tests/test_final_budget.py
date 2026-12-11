@@ -93,6 +93,14 @@ def test_a_single_worker_job_cannot_join_v2_workers_through_max_workers():
         B.dispatch(x, "solo", max_workers=9)
 
 
+def test_a_training_reservation_may_run_to_modal_s_24_hour_limit_and_no_further():
+    reservation = lambda seconds: B.reservation("train", purpose="training", run_key="fold1/main_reg/seed0",
+                                                gpu="T4", timeout_seconds=seconds, price_verified_date="2026-11-29")
+    assert reservation(86400)["timeout_seconds"] == 86400
+    with pytest.raises(ValueError, match="bounded task timeout"):
+        reservation(86401)
+
+
 def test_failed_call_retains_full_cost_and_retry_needs_another_reservation():
     x, r = reserve(ledger())
     x, _ = B.dispatch(x, r["job_id"])

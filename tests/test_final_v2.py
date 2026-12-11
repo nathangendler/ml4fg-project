@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import json
 
 import h5py
 import numpy as np
@@ -8,7 +9,8 @@ import scipy.sparse as sp
 import torch
 
 from conftest import build_fold
-from ml4fg import final_eval as F, final_inference as FI, final_runs as R, final_v2 as V
+from ml4fg import final_budget as B, final_eval as F, final_inference as FI, final_runs as R, final_v2 as V
+from ml4fg import metrics as M
 from ml4fg import grid as G, train as T, train_xchrom as tx
 from ml4fg.folds import fraction_open
 from ml4fg.model import AdaLNModel, CrossAttnModel
@@ -114,6 +116,24 @@ def test_the_selection_grid_is_validation_metacells_by_a_fixed_subset_of_trainin
     assert set(regions.loc[picked, "chrom"]) == {"chr1"} and set(mc.obs["split"].iloc[val]) == {"val"}
 
 
+def test_the_selection_grids_and_the_runner_follow_a_subset_smaller_than_the_training_regions(
+        protocol, tmp_path, monkeypatch):
+    monkeypatch.setitem(V.SELECTION, "n_regions", 5)
+    fold = R.synthetic_fold(1)
+    mc, regions = fold["metacells"], fold["regions"]
+    val = np.flatnonzero(mc.obs["split"].eq("val"))
+    picked = np.flatnonzero(regions["split"].eq("train"))[V.selection_columns(16)]
+    assert len(picked) == 5
+    expected = fraction_open(mc).toarray()[val][:, picked]
+    np.testing.assert_allclose(R.selection_pairs(T.fold_data(fold, CPU)).y.numpy(), expected, rtol=1e-6)
+    np.testing.assert_allclose(R.selection_tuple(tx.gate_data(fold, "tf", 10**9, 0))[1], expected, rtol=1e-6)
+    for model in ("main_reg", "xchrom_tf"):
+        run = {"fold": 1, "model": model, "seed": 0, "variant": PILOT_VARIANTS[0]}
+        selection = R.run_one(protocol, run, smoke=2, scratch_dir=tmp_path / model)["selection"]
+        assert selection["n_regions"] == 5
+        assert selection["region_ids_sha256"] == F.digest(regions["peak"].to_numpy(str)[picked].tolist())
+
+
 @pytest.mark.parametrize("variant", PILOT_VARIANTS, ids=F.variant_key)
 @pytest.mark.parametrize("model", V.MODELS)
 def test_each_pilot_run_trains_saves_resumes_and_is_scored_on_a_synthetic_fold(protocol, tmp_path, model, variant):
@@ -137,6 +157,13 @@ def test_each_pilot_run_trains_saves_resumes_and_is_scored_on_a_synthetic_fold(p
     replay = FI.validation_replay(fold, entry, columns=train[V.selection_columns(len(train))])
     assert replay["grid"] == "val_metacells_x_selection" and replay["status"] == "pass"
     assert replay["float32_absolute_difference"] < 1e-6
+    best = min(report["history"], key=lambda row: row["val_bce"])
+    units, cols = np.flatnonzero(fold["metacells"].obs["split"].eq("val")), train[V.selection_columns(len(train))]
+    name, net, seqs, cells, dev, _ = FI._prepare_inference(fold, entry, units, cols, "cpu")
+    logits = FI._predict(name, net, seqs, cells, dev,
+                         offset=FI.training_offsets(fold, cols) if variant["deviation"] else None)
+    targets = fraction_open(fold["metacells"]).toarray()[units][:, cols]
+    assert best["val_pearson"] == pytest.approx(M.score(M.sigmoid(logits), targets)["pearson_mean"], abs=1e-5)
     output = F.score_fold(fold, 1, [V.scored_run(entry, {"fold": 1})], tmp_path / "eval", {"fold": 1},
                           cells_atac=G.cell_atac(fold, atac))
     evaluation = F.read_json(output)
@@ -230,3 +257,111 @@ def test_the_headline_table_takes_the_held_out_stratum_and_the_cross_fitted_cont
                      "bce_ceiling": .2, "contrast_ceiling": .8}
     assert baseline["role"] == "oracle" and baseline["status"] == "unavailable"
     assert all(baseline[k] is None for k in ("pearson", "auroc", "auprc", "bce", "contrast", "pearson_ceiling"))
+
+
+def test_v2_load_reads_the_runs_size_and_refuses_a_changed_file(tmp_path, monkeypatch):
+    root = tmp_path.resolve()
+    monkeypatch.setattr(F, "ROOT", root)
+    monkeypatch.setattr(V, "fold_root", lambda version, size, k: root / f"pbmc_{version}/size{size}/fold{k}")
+    fold, roots = R.synthetic_fold(1), []
+    monkeypatch.setattr(V, "load_fold", lambda k, sequences=False, root=None: roots.append(root) or fold)
+    protocol = {"data": {}}
+    for size in V.SIZES:
+        files = {}
+        for path in V.files(size, 1):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"{size}/{path.name}")
+            files[F.relative(path)] = F.sha256(path)
+        protocol["data"][f"size{size}/fold1"] = {"files": files, "identity": F.fold_identity(fold, 1)}
+    run = {"fold": 1, "variant": PILOT_VARIANTS[2]}
+    loaded, entry = V.load(protocol, run, sequences=False)
+    assert loaded is fold and entry is protocol["data"]["size10/fold1"]
+    assert roots == [root / "pbmc_v2/size10/fold1"]
+    (root / "pbmc_v2/size10/fold1/cells.tsv.gz").write_text("changed")
+    with pytest.raises(ValueError, match="Data hash mismatch"):
+        V.load(protocol, run, sequences=False)
+
+
+def frozen_run(protocol, variant, max_hours):
+    run = {"fold": 1, "model": "main_reg", "seed": 0, "variant": variant}
+    reservation = B.reservation("v2-job", purpose="training", run_key=F.run_key(run), gpu="T4", timeout_seconds=3600,
+                                price_verified_date="2026-12-01")
+    return protocol | {"status": "frozen"}, run | {"resources": {"max_hours": max_hours, "reservation": reservation}}
+
+
+def test_a_production_run_loads_its_v2_fold(protocol, monkeypatch):
+    frozen, run = frozen_run(protocol, PILOT_VARIANTS[2], 6.0)
+
+    class Loaded(Exception):
+        pass
+
+    def load(protocol, run, sequences=True):
+        loaded.append((run["variant"]["size"], run["fold"]))
+        raise Loaded
+
+    loaded = []
+    monkeypatch.setattr(V, "load", load)
+    monkeypatch.setattr(R, "_load_training_fold", lambda *args: pytest.fail("loaded the v1 fold"))
+    with pytest.raises(Loaded):
+        R.run_one(frozen, run)
+    assert loaded == [(10, 1)]
+
+
+def test_a_production_run_refuses_max_hours_above_its_protocol_cap(protocol):
+    frozen, run = frozen_run(protocol, PILOT_VARIANTS[0], 5.0)
+    with pytest.raises(ValueError, match="exceeds the protocol cap"):
+        R.run_one(frozen, run)
+
+
+def test_validation_replay_refuses_selection_columns_off_the_training_chromosomes():
+    fold = R.synthetic_fold(1)
+    chr16 = np.flatnonzero(fold["regions"]["chrom"].eq("chr16").to_numpy())
+    with pytest.raises(ValueError, match="training-chromosome regions"):
+        FI.validation_replay(fold, {"model": "main_reg", "variant": PILOT_VARIANTS[0]}, columns=chr16)
+
+
+def test_preflight_refuses_a_report_of_another_variant(protocol, tmp_path, monkeypatch):
+    run = protocol["pilot_matrix"][0]
+    report, checkpoint = tmp_path / "report.json", tmp_path / "selected.pt"
+    checkpoint.write_bytes(b"checkpoint")
+    manifest = {"protocol_sha256": V.scientific_digest(protocol),
+                "runs": [run | {"report_path": str(report), "checkpoint_path": str(checkpoint)}]}
+    monkeypatch.setattr(V, "load", lambda protocol, run, sequences=True: (None, {"identity": {}}))
+    monkeypatch.setattr(F, "validate_run", lambda entry, identity: entry)
+    report.write_text(json.dumps({"variant": run["variant"]}))
+    assert [F.run_key(r) for r in V.preflight(protocol, manifest)["ready"]] == [F.run_key(run)]
+    report.write_text(json.dumps({"variant": PILOT_VARIANTS[1]}))
+    checked = V.preflight(protocol, manifest)
+    assert checked["ready"] == []
+    assert checked["errors"] == [{"run": F.run_key(run), "reason": f"Report variant mismatch: {F.run_key(run)}"}]
+
+
+def test_evaluation_replays_on_the_selection_grid_and_summarises_the_held_out_lineage(protocol, tmp_path, monkeypatch):
+    run = {"fold": 1, "model": "xchrom_tf", "seed": 0, "variant": PILOT_VARIANTS[1]}
+    report = R.run_one(protocol, run, smoke=2, scratch_dir=tmp_path / "run")
+    best = min(report["history"], key=lambda row: row["val_bce"])
+    frozen, raw = protocol | {"status": "frozen"}, tmp_path / "raw.h5"
+    raw.write_bytes(b"raw matrix")
+    selection = {"schema_version": 2, "protocol": frozen, "protocol_content_sha256": F.digest(frozen),
+                 "protocol_sha256": "0" * 64, "source_sha256": F.source_fingerprints(), "selected_complete": True,
+                 "cell_atac": {"path": str(raw), "sha256": F.sha256(raw)},
+                 "runs": [run | {"config": report["config"], "checkpoint_path": report["checkpoint_path"],
+                                 "checkpoint_sha256": report["checkpoint_sha256"],
+                                 "selected": {"val_bce": best["val_bce"]}}]}
+    path = tmp_path / "snapshot/model_selection.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps(selection))
+    fold, atac = R.synthetic_atac(1)
+    monkeypatch.setattr(V, "load", lambda protocol, run, sequences=True: (fold, {"identity": {}}))
+    monkeypatch.setattr(V, "raw_cell_atac", lambda fold, path: G.cell_atac(fold, atac))
+    output = V.evaluate(path, 30, 1)
+    name = "xchrom_tf_s0_v2-size30-deviation"
+    replay = F.read_json(output.parent / f"{name}.validation-replay.json")
+    assert replay["grid"] == "val_metacells_x_selection" and replay["status"] == "pass"
+    rows = [r for r in F.heldout_headline(F.read_json(output)) if r["grid"] == "test_metacells_x_chr8_chr9"]
+    assert {r["model"] for r in rows} == {name, "region_mean", "type_mean", "rna_knn"}
+    summary = V.write_summary(path).read_text().splitlines()
+    number = lambda value: "-" if value is None else f"{value:.3f}"
+    for row in rows:
+        assert any(line.startswith(f"| 30 | 1 | test_metacells_x_chr8_chr9 | {row['model']} | {row['role']} | "
+                                   f"{number(row['pearson'])} ({number(row['pearson_ceiling'])}) |") for line in summary)
