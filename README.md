@@ -123,12 +123,15 @@ After a host maintenance stop, a failed run or a failed launch, the plan stays a
 
 The startup script stays in the VM's metadata after a plan closes, so any later boot, including a manual one, powers off after 15 minutes. Remove it before using the VM by hand: `gcloud compute instances remove-metadata ml4fg-t4 --project=ml4fg-scatac --zone=us-central1-a --keys=startup-script`.
 
-The pilot can also run on the Mac's GPU (MPS, fp32), with no credit. `caps_hours` in the protocol has a `t4` table for Modal and GCP and an `mps` table for the Mac, whose transformer caps are 1.85 times longer (`caps_basis`). `scripts/local_pilot.py` trains the nine runs one at a time in the GCP order. Each run goes through `scripts/final_runs.py --run KEY --device mps` with a local reservation at its `mps` cap, straight into the paths and v2 manifest above. It needs a frozen protocol and keeps the Mac awake (`caffeinate`) while it runs. Keep the Mac on power with the lid open, because closing the lid still sleeps it. `--dry-run` prints the plan and `--runs KEY ...` trains only those runs. Progress goes to `results/phase7/pbmc-v2/local-pilot/` (`pilot.log`, `status.json`, and each run's output under `logs/`). To stop it, press Ctrl-C or `kill` the `pid` in `status.json`; the run in progress is killed with its process group. To resume, start it again. It skips runs whose report exists and resumes a partial run from its last checkpoint (at most 15 minutes of training lost). A run that fails twice, or outlives its cap plus 0.75 h, stops the runner.
+The pilot can also run on the Mac's GPU (MPS, fp32), with no credit. `caps_hours` in the protocol has a `t4` table for Modal and GCP and an `mps` table for the Mac, whose transformer caps are 1.85 times longer (`caps_basis`). `scripts/local_pilot.py` trains the nine runs one at a time in the GCP order. Each run goes through `scripts/final_runs.py --run KEY --device mps` with a local reservation at its `mps` cap, straight into the paths and v2 manifest above. It needs a frozen protocol and keeps the Mac awake (`caffeinate`) while it runs. Keep the Mac on power with the lid open, because closing the lid still sleeps it. `--dry-run` prints the plan and `--runs KEY ...` trains only those runs. Progress goes to `results/phase7/pbmc-v2/local-pilot/` (`pilot.log`, `status.json`, and each run's output under `logs/`). To stop it, press Ctrl-C or `kill` the `pid` in `status.json`; the run in progress is killed with its process group. To resume, start it again. A second start is refused, and changes nothing, while a runner or a run it started still holds `pilot.lock` in that directory, so after a `kill -9` of the runner, end its run (`pgrep -f scripts/final_runs.py`) before starting again. It skips runs whose report exists and resumes a partial run from its last checkpoint (at most 15 minutes of training lost). A run that fails twice, or outlives its cap plus 0.75 h, stops the runner.
 
 ```bash
-nohup .venv/bin/python -I scripts/local_pilot.py > /dev/null 2>&1 &
-.venv/bin/python -I scripts/local_pilot.py --dry-run
+/opt/anaconda3/envs/ml4fg/bin/python -I scripts/local_pilot.py --dry-run
+mkdir -p results/phase7/pbmc-v2/local-pilot
+nohup /opt/anaconda3/envs/ml4fg/bin/python -I scripts/local_pilot.py > results/phase7/pbmc-v2/local-pilot/nohup.out 2>&1 &
 ```
+
+Check that `results/phase7/pbmc-v2/local-pilot/status.json` appears within a few seconds. If it does not, `nohup.out` holds the reason (a draft protocol, an unknown `--runs` key, a failed protocol check, or a runner already going).
 
 ## Controlled TF interpretation
 

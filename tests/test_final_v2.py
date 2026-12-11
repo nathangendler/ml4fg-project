@@ -27,7 +27,8 @@ def protocol():
             "data": {f"size{s}/fold{k}": {"files": {}, "identity": {}} for s in V.SIZES for k in (1, 2, 3)},
             "pilot_matrix": [{"fold": 1, "model": m, "seed": 0, "variant": v} for v in PILOT_VARIANTS for m in V.MODELS],
             "final_matrix": {"variant": None},
-            "caps_hours": {d: {m: {"30": 4.0, "10": 6.0} for m in V.MODELS} for d in V.DEVICES},
+            "caps_hours": {"t4": {m: {"30": 4.0, "10": 6.0} for m in V.MODELS},
+                           "mps": {m: {"30": 7.4, "10": 11.1} for m in V.MODELS}},
             "training": {"patience": 10, "data_seed": 0, "max_passes": 50, "completion_rule": "budget_allowed",
                          "source_sha256": F.source_fingerprints()}}
 

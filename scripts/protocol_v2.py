@@ -19,8 +19,8 @@ CAPS_BASIS = ("t4 is the T4 that Modal and GCP runs train on; mps is the owner's
               "the T4 trains in fp16 autocast). The mps transformer caps are the t4 caps x 1.85 = 1 / 0.54, so a Mac run "
               "gets about the training pairs a T4 run gets: scripts/phase4_timing.py measured 6,556 vs 12,129 training "
               "pairs/s for main (0.54) and 10,463 vs 19,084 for adaln (0.55) on the Mac vs the T4 "
-              "(results/phase4/timing_mps.json, 60 s per model; results/phase4/timing_t4.json, 150 s per model). "
-              "xchrom_tf ran at 217,516 vs 214,332 (1.01), so its cap is unchanged.")
+              "(results/phase4/timing_mps.json, 60 s timing windows; results/phase4/timing_t4.json, 150 s timing "
+              "windows). xchrom_tf ran at 217,516 vs 214,332 (1.01), so its cap is unchanged.")
 
 
 def data_entry(size, number):
@@ -62,7 +62,8 @@ def build():
                                    "cross-fitted lineage contrast, and their ceilings"},
         "resources": {"gpu": "T4", "cpu": 2, "memory_gib": 8, "max_containers": 9,
                       "timeout": "ceil(max_hours x 3600) + 540 seconds",
-                      "device_by_path": {"modal": "t4: the fields above", "gcp": "t4: the ml4fg-t4 VM",
+                      "device_by_path": {"modal": "t4: gpu, cpu, memory_gib, max_containers and timeout",
+                                         "gcp": "t4: the ml4fg-t4 VM",
                                          "local": "mps: the owner's Mac, scripts/local_pilot.py"}},
     }
 

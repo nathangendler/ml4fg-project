@@ -51,7 +51,8 @@ def synthetic(tmp_path_factory):
                 "data": {"size30/fold1": {"files": files, "identity": identity}},
                 "pilot_matrix": [{"fold": 1, "model": m, "seed": 0, "variant": PLAIN} for m in V.MODELS],
                 "final_matrix": {"variant": None},
-                "caps_hours": {d: {m: {"30": 4.0, "10": 6.0} for m in V.MODELS} for d in V.DEVICES},
+                "caps_hours": {"t4": {m: {"30": 4.0, "10": 6.0} for m in V.MODELS},
+                               "mps": {m: {"30": 7.4, "10": 11.1} for m in V.MODELS}},
                 "cell_atac": {"path": "data/raw/pbmc.h5", "sha256": "fixture"},
                 "training": {"patience": 10, "data_seed": 0, "max_passes": 4, "completion_rule": "budget_allowed",
                              "source_sha256": F.source_fingerprints()}}

@@ -9,9 +9,12 @@ OVERHEAD_HOURS is killed with its process group and fails without a retry. The r
 fails, and on Ctrl-C, SIGTERM or SIGHUP, killing the run in progress; started again, it picks up where it stopped.
 
 It logs to `WORK/pilot.log` (each run's output to `WORK/logs/`), writes `WORK/status.json`, and holds
-`caffeinate -i -s -w PID` on itself so the Mac stays awake while it lives. `--dry-run` prints the plan.
+`caffeinate -i -s -w PID` on itself so the Mac stays awake while it lives. It also holds an exclusive lock on
+`WORK/pilot.lock`, which each run inherits, so a second start is refused while this runner or a run it started lives.
+`--dry-run` prints the plan.
 """
 import argparse
+import fcntl
 import json
 import os
 import signal
@@ -55,9 +58,21 @@ def plan(protocol, keys=None):
     return jobs
 
 
+def hold_lock(work):
+    """An exclusive lock on `work/pilot.lock`, held while the returned file stays open, or None if it is taken."""
+    work.mkdir(parents=True, exist_ok=True)
+    stream = (work / "pilot.lock").open("a")
+    try:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        stream.close()
+        return None
+    return stream
+
+
 class Pilot:
-    def __init__(self, args, jobs):
-        self.args, self.jobs, self.work = args, jobs, ROOT / args.work
+    def __init__(self, args, jobs, lock):
+        self.args, self.jobs, self.work, self.lock = args, jobs, ROOT / args.work, lock
         (self.work / "logs").mkdir(parents=True, exist_ok=True)
         (self.work / "reservations").mkdir(exist_ok=True)
         self.status = {"device": DEVICE, "pid": os.getpid(), "started_at": now(), "state": "running",
@@ -82,6 +97,7 @@ class Pilot:
         whether it was killed for outliving `seconds`. The group is also killed on Ctrl-C or a signal."""
         with (self.work / "logs" / log_name).open("a") as out:
             process = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=True,
+                                       pass_fds=(self.lock.fileno(),),
                                        env=os.environ | {"PYTHONPATH": str(ROOT / "src")})
             try:
                 return process.wait(timeout=seconds), False
@@ -164,7 +180,14 @@ def main(argv=None):
     if protocol["status"] != "frozen":
         print("local pilot stopped: freeze the protocol before training", file=sys.stderr)
         return 2
-    pilot = Pilot(args, jobs)
+    work = ROOT / args.work
+    lock = hold_lock(work)
+    if lock is None:
+        pid = F.read_json(work / "status.json").get("pid") if (work / "status.json").exists() else None
+        print(f"local pilot stopped: another runner (pid {pid} in status.json), or a run it started, still holds "
+              f"{work / 'pilot.lock'}", file=sys.stderr)
+        return 2
+    pilot = Pilot(args, jobs, lock)
     # A signal already ignored stays ignored, so under nohup a closed terminal does not stop the runner.
     previous = {s: signal.signal(s, stop) for s in (signal.SIGTERM, signal.SIGHUP)
                 if signal.getsignal(s) is not signal.SIG_IGN}
@@ -183,6 +206,7 @@ def main(argv=None):
         awake.wait()
         for s, handler in previous.items():
             signal.signal(s, handler)
+        lock.close()
 
 
 if __name__ == "__main__":

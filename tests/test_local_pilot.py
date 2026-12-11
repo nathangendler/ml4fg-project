@@ -81,6 +81,11 @@ def test_run_one_admits_a_local_reservation_only_at_its_device_cap(frozen, monke
     used = R.local_reservation(key, "mps", 7.4) | {"status": "used"}
     with pytest.raises(ValueError, match="not available"):
         R.run_one(frozen, with_reservation(used), device="mps")
+    v1 = F.read_json(ROOT / "results/final/protocol-replication.json")
+    v1_run = {"fold": 1, "model": "main_reg", "seed": 0}
+    with pytest.raises(ValueError, match="trains only v2 runs"):
+        R.run_one(v1, v1_run | {"resources": {"reservation": R.local_reservation(F.run_key(v1_run), "mps", 4.0),
+                                              "max_hours": 4.0}}, device="mps")
 
 
 def test_the_cli_takes_mps_and_run_one_smokes_on_cpu_or_mps_only(frozen, tmp_path, monkeypatch):
@@ -130,7 +135,8 @@ def pilot(tmp_path, monkeypatch, frozen):
     specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
 
     def behave(actions):
-        """Each run key's actions, one per attempt: ok, fail (leaves a checkpoint, then exits 1) or hang."""
+        """Each run key's actions, one per attempt: ok, fail (leaves a checkpoint, then exits 1), silent (exits 0
+        without a report) or hang."""
         rows = {}
         for key, steps in actions.items():
             paths = R.run_paths(protocol, specs[key])
@@ -144,15 +150,15 @@ def pilot(tmp_path, monkeypatch, frozen):
         return [json.loads(line) for line in lines]
 
     yield runner, ["--python", str(python)], behave, calls, marks
-    grandchild = marks / "grandchild.pid"
-    if grandchild.exists():
-        try:
-            os.kill(int(grandchild.read_text()), signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+    for name in ("stub.pid", "grandchild.pid"):
+        if (marks / name).exists():
+            try:
+                os.kill(int((marks / name).read_text()), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
 
 
-STUB = '''import json, subprocess, sys, time
+STUB = '''import json, os, subprocess, sys, time
 from pathlib import Path
 marks = Path("{marks}")
 args = sys.argv[1:]
@@ -171,9 +177,12 @@ if action == "ok":
 elif action == "fail":
     Path(row["checkpoint_dir"]).mkdir(parents=True, exist_ok=True)
     (Path(row["checkpoint_dir"]) / "ckpt-000000.pt").write_bytes(b"checkpoint")
-    time.sleep(2)
+    time.sleep(3)
     sys.exit(1)
+elif action == "silent":
+    sys.exit(0)
 else:
+    (marks / "stub.pid").write_text(str(os.getpid()))
     child = subprocess.Popen(["sleep", "3600"])
     (marks / "grandchild.pid").write_text(str(child.pid))
     time.sleep(3600)
@@ -226,16 +235,36 @@ def test_a_hung_retry_is_killed_with_its_group_at_the_bound_from_the_first_attem
     runner, args, behave, calls, marks = pilot
     monkeypatch.setattr(runner, "OVERHEAD_HOURS", 0.0005)
     behave({ORDER[0]: ["fail", "hang"], ORDER[1]: ["ok"]})
+
+    def overdue(signum, frame):
+        raise TimeoutError("the runner was still going 30 s after it started")
+
+    previous = signal.signal(signal.SIGALRM, overdue)
+    signal.alarm(30)
     began = time.monotonic()
-    assert runner.main(args + ["--runs", ORDER[0], ORDER[1]]) == 1
+    try:
+        code = runner.main(args + ["--runs", ORDER[0], ORDER[1]])
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
     elapsed = time.monotonic() - began
     assert 3.6 <= elapsed < 6, f"stopped {elapsed:.1f} s after the first attempt began; the bound is 3.6 s"
+    assert code == 1
     assert run_calls(calls) == [ORDER[0], ORDER[0]] and "--resume" in calls()[2]
     status = json.loads((tmp_path / runner.WORK / "status.json").read_text())
     assert status["runs"][ORDER[0]] == {"state": "failed", "attempts": 2, "exit_codes": [1, -signal.SIGKILL]}
     assert status["runs"][ORDER[1]]["state"] == "pending"
     assert status["state"] == "failed" and status["error"] == f"RuntimeError: {ORDER[0]} ran past its 0.0010 h bound"
     assert not alive(int((marks / "grandchild.pid").read_text()))
+
+
+def test_a_run_that_exits_0_without_a_report_is_retried(pilot, tmp_path):
+    runner, args, behave, calls, _ = pilot
+    behave({ORDER[0]: ["silent", "ok"]})
+    assert runner.main(args + ["--runs", ORDER[0]]) == 0
+    assert run_calls(calls) == [ORDER[0], ORDER[0]]
+    status = json.loads((tmp_path / runner.WORK / "status.json").read_text())
+    assert status["runs"][ORDER[0]] == {"state": "done", "attempts": 2, "exit_codes": [0, 0]}
 
 
 def test_a_run_that_fails_twice_stops_the_runner(pilot, tmp_path):
@@ -300,6 +329,44 @@ def test_sigterm_stops_the_runner_and_its_run_and_sighup_under_nohup_does_not(pi
     assert not alive(int((marks / "caffeinate").read_text().split()[0]))
 
 
+def test_a_second_runner_is_refused_while_the_first_or_a_run_it_started_lives(pilot, tmp_path, capsys):
+    runner, args, behave, calls, marks = pilot
+    behave({ORDER[0]: ["hang"], ORDER[1]: ["ok"]})
+    drive = tmp_path / "drive.py"
+    drive.write_text(DRIVE)
+    first = subprocess.Popen([sys.executable, "-I", str(drive), str(ROOT / "scripts/local_pilot.py"), str(tmp_path),
+                              *args, "--runs", ORDER[0]], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        end = time.monotonic() + 60
+        while not (marks / "grandchild.pid").exists():
+            assert first.poll() is None and time.monotonic() < end, "the first run never started"
+            time.sleep(0.05)
+        status = tmp_path / runner.WORK / "status.json"
+        before = status.read_text()
+        assert runner.main(args + ["--runs", ORDER[1]]) == 2
+        assert f"another runner (pid {first.pid} in status.json)" in capsys.readouterr().err
+        first.kill()
+        first.wait()
+        assert runner.main(args + ["--runs", ORDER[1]]) == 2, "a run left by a killed runner must keep the lock"
+        assert run_calls(calls) == [ORDER[0]] and status.read_text() == before
+        stub = int((marks / "stub.pid").read_text())
+        os.killpg(stub, signal.SIGKILL)
+        while alive(stub):
+            assert time.monotonic() < end, "the orphaned run did not die"
+            time.sleep(0.05)
+        assert runner.main(args + ["--runs", ORDER[1]]) == 0
+        assert run_calls(calls) == [ORDER[0], ORDER[1]]
+    finally:
+        if first.poll() is None:
+            os.killpg(first.pid, signal.SIGKILL)
+            first.wait()
+        try:
+            os.kill(int((marks / "caffeinate").read_text().split()[0]), signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
 @pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs Apple MPS")
 def test_the_runner_trains_through_the_real_cli_on_mps_and_records_the_local_reservation(synthetic, tmp_path):
     base, protocol = synthetic
@@ -315,9 +382,9 @@ def test_the_runner_trains_through_the_real_cli_on_mps_and_records_the_local_res
     entries = {F.run_key(e): e for e in json.loads((root / "results/phase7/pbmc-v2/run_manifest.json").read_text())["runs"]}
     for key in keys:
         assert entries[key]["status"] in ("complete", "budget_stopped")
-        assert entries[key]["resources"] == {"max_hours": 4.0, "reservation": {
+        assert entries[key]["resources"] == {"max_hours": 7.4, "reservation": {
             "schema_version": 1, "provider": "local", "purpose": "training", "status": "used", "run_key": key,
-            "device": "mps", "max_hours": 4.0}}
+            "device": "mps", "max_hours": 7.4}}
         report = json.loads((root / entries[key]["report_path"]).read_text())
         assert report["runtime"]["device"] == "mps" and report["identity"]["mode"] == "production"
     assert json.loads((root / "results/phase7/pbmc-v2/local-pilot/status.json").read_text())["state"] == "complete"
