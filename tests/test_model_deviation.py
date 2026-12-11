@@ -33,10 +33,10 @@ def build(name, seed=0, **kw):
     return TRANSFORMERS[name](N_TF, n_layers=1, **kw)
 
 
-def logits(model, data):
+def logits(model, data, batch=512):
     if isinstance(model, XChrom):
         offset = None if data.offset is None else data.offset.numpy()
-        return tx.predict_logits(model, data.seqs.numpy(), data.expr.numpy(), CPU, offset=offset)
+        return tx.predict_logits(model, data.seqs.numpy(), data.expr.numpy(), CPU, batch=batch, offset=offset)
     return T.predict_logits(model, data)
 
 
@@ -70,14 +70,16 @@ def test_a_real_fold1_checkpoint_loads_strictly_and_keeps_its_chr16_bce():
 
 
 @pytest.mark.parametrize("name", ["cross_attention", "adaln", "xchrom"])
-def test_a_fresh_deviation_model_predicts_the_offset_or_its_mean_head(name):
+def test_a_fresh_deviation_model_predicts_the_offset_or_its_mean_head(name, monkeypatch):
+    """Prediction runs in chunks of 2 regions, so each chunk must add its own slice of the offset."""
+    monkeypatch.setattr(T, "PAIRS_PER_FORWARD", 10)
     data = pairs(5, 8)
     model = build(name, deviation=True)
-    observed = logits(model, data)
+    observed = logits(model, data, batch=2)
     np.testing.assert_array_equal(observed, data.offset.expand(5, 8).numpy())
     np.testing.assert_array_equal(torch.sigmoid(torch.from_numpy(observed)).numpy(),
                                   torch.sigmoid(data.offset).expand(5, 8).numpy())
-    unseen = logits(model, T.Pairs(data.seqs, data.y, data.expr))
+    unseen = logits(model, T.Pairs(data.seqs, data.y, data.expr), batch=2)
     with torch.no_grad():
         if name == "xchrom":
             mean = model.mean_head(model.peak_embedding(data.seqs.float())).squeeze(-1)
