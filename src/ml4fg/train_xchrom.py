@@ -108,8 +108,8 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
     epoch; returns the state dict with the lowest validation BCE (None if stopped by the budget before an evaluation),
     the history, and what stopped the run: "patience", "backstop" (max_epochs) or "budget".
     A deviation model trains on `y`'s per-region mean and offset (`region_offsets`; `y` holds only training
-    metacells): BCE of offset + deviation against `y` plus BCE of its mean head against the mean, and is validated
-    with its mean head's offsets, since validation regions have no training ATAC."""
+    metacells): BCE of offset + deviation against `y` plus BCE of its mean head against the mean (`train_bce` records
+    the first), and is validated with its mean head's offsets, since validation regions have no training ATAC."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(dev)
@@ -154,9 +154,10 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
             idx = order[i : i + batch].sort().values
             if model.deviation:
                 logits, mean_logits = model(st[idx].float(), c, offset=offset[idx])
-                l = bce_loss(logits, yt[:, idx]) + bce_loss(mean_logits, mean[idx])
+                value = bce_loss(logits, yt[:, idx])
+                l = value + bce_loss(mean_logits, mean[idx])
             else:
-                l = bce_loss(model(st[idx].float(), c), yt[:, idx])
+                value = l = bce_loss(model(st[idx].float(), c), yt[:, idx])
             opt.zero_grad(set_to_none=True)
             l.backward()
             for p in model.parameters():
@@ -164,7 +165,7 @@ def train(model, seqs, y, cells, val, dev, max_epochs, eval_every=1, patience=No
                     torch.nn.utils.clip_grad_norm_(p, CLIPNORM)
             opt.step()
             sched.step()
-            total = total + l.detach() * len(idx)
+            total = total + value.detach() * len(idx)
         s["total"], s["n"] = s["total"] + total.item(), s["n"] + len(seqs)
         s["seconds"] += time.time() - t0
         if not (epoch % eval_every and epoch != max_epochs):

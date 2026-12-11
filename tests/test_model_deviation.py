@@ -150,9 +150,11 @@ def test_xchrom_deviation_training_adds_the_mean_head_bce_on_its_training_target
     start = {k: v.clone() for k, v in model.mean_head.state_dict().items()}
     calls, loss = [], tx.bce_loss
     monkeypatch.setattr(tx, "bce_loss", lambda x, t: calls.append((x.detach(), t)) or loss(x, t))
-    tx.train(model, seqs, y, cells, (seqs[:4], y[:, :4], cells), CPU, max_epochs=1, batch=8, log=lambda h: None)
+    _, history, _ = tx.train(model, seqs, y, cells, (seqs[:4], y[:, :4], cells), CPU, max_epochs=1, batch=8,
+                             log=lambda h: None)
     idx = torch.from_numpy(np.sort(np.random.default_rng(0).permutation(16)[:8]))
     (logits_, target), (mean_logits, mean) = calls[:2]
+    assert history[0]["train_bce"] == pytest.approx((loss(*calls[0]) * 8 + loss(*calls[2]) * 8).item() / 16, rel=1e-6)
     assert torch.equal(target, data.y[:, idx]) and torch.equal(mean, data.mean[idx])
     assert torch.equal(logits_, data.offset[idx].expand(6, 8)) and mean_logits.shape == (8,)
     assert not all(torch.equal(v, model.mean_head.state_dict()[k]) for k, v in start.items())
