@@ -383,14 +383,19 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         raise ValueError("Synthetic smoke runs use CPU only")
     resources = run.get("resources", {})
     if not scratch or pilot:
-        from ml4fg.final_budget import validate_reservation
         reservation = resources.get("reservation", {})
+        if reservation.get("provider") == "gcp":
+            from ml4fg.gcp_budget import validate_reservation
+        else:
+            from ml4fg.final_budget import validate_reservation
         validate_reservation(reservation, run_key=None if pilot else F.run_key(run))
         if reservation.get("purpose") != ("pilot" if pilot else "training"):
             raise ValueError("Reservation purpose does not match this training mode")
         cap = resources.get("max_hours")
         if not isinstance(cap, (int, float)) or not math.isfinite(cap) or cap <= 0:
             raise ValueError("A finite positive cumulative max_hours cap is required")
+        if cap > reservation.get("max_hours", cap):
+            raise ValueError("The run's max_hours exceeds its reservation")
         if variant is not None and cap > V.cap_hours(protocol, run):
             raise ValueError("The run's max_hours exceeds the protocol cap")
         max_hours = cap if max_hours is None else max_hours

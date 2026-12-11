@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "cap_usd": 30,
+  "scope": "Owner decision of 2026-12-11: data-v2 runs on the Google Cloud VM ml4fg-t4, paid by education credits, at most $30 in all. Earlier GCP spend (docs/BUDGET.md, historical) is not part of this cap.",
+  "spent_before_usd": 0.0,
+  "spent_before_note": "No GCP spend for the data-v2 work before the first plan. The boot disk is billed while the VM is stopped (100 GiB x $0.10 per GiB-month, about $0.33 per day); only the hours the VM runs for a plan count here.",
+  "vm": {
+    "project": "ml4fg-scatac",
+    "zone": "us-central1-a",
+    "instance": "ml4fg-t4",
+    "machine_type": "n1-standard-4",
+    "gpu": "nvidia-tesla-t4",
+    "provisioning": "STANDARD",
+    "bucket": "gs://ml4fg-scatac-runs"
+  },
+  "price": {
+    "checked": "2026-12-11",
+    "label": "MEASURED",
+    "source": "Cloud Billing Catalog API, GET https://cloudbilling.googleapis.com/v1/services/{service}/skus?currencyCode=USD, read 2026-12-11; every SKU below has effectiveTime 2026-12-10T08:00:00Z and lists us-central1",
+    "skus": {
+      "t4_usd_per_hour": "6F81-5844-456A/88B8-C3ED-03F0 Nvidia Tesla T4 GPU running in Americas (OnDemand)",
+      "n1_core_usd_per_hour": "6F81-5844-456A/2E27-4F75-95CD N1 Predefined Instance Core running in Americas (OnDemand)",
+      "n1_ram_usd_per_gib_hour": "6F81-5844-456A/6C71-E844-38BC N1 Predefined Instance Ram running in Americas (OnDemand)",
+      "pd_balanced_usd_per_gib_month": "6F81-5844-456A/6AE1-525F-8B80 Balanced PD Capacity (OnDemand)",
+      "gcs_standard_usd_per_gib_month": "95FF-2EF5-5EA1/E5F0-6A5D-7BAD Standard Storage US Regional, 0.02 above the first 5 GiB",
+      "gcs_egress_usd_per_gib": "95FF-2EF5-5EA1/22EB-AAE8-FBCD Download Worldwide Destinations (excluding Asia & Australia), 0.12 from 100 GiB"
+    },
+    "t4_usd_per_hour": 0.35,
+    "vcpus": 4,
+    "n1_core_usd_per_hour": 0.031611,
+    "memory_gib": 15,
+    "n1_ram_usd_per_gib_hour": 0.004237,
+    "disk_gib": 100,
+    "pd_balanced_usd_per_gib_month": 0.1,
+    "hours_per_month": 730,
+    "storage_and_egress_usd_per_plan": 0.25,
+    "storage_and_egress_basis": "INFERRED. About 0.6 GiB of inputs, two checkpoints per run (under 0.1 GiB each) and the reports held for a month at $0.02 per GiB-month, and one checkpoint per run downloaded at $0.12 per GiB with no free tier: under $0.10. Rounded up to $0.25."
+  },
+  "overheads": {
+    "per_run_hours": 0.25,
+    "lost_work_hours_per_retry": 0.25,
+    "per_session_hours": 0.25,
+    "boot_hours_per_session": 0.05,
+    "basis": "INFERRED. per_run_hours, once per attempt: data load, model build, sampler replay on resume, stop-boundary overshoot past the cap (at most one XChrom epoch, about 0.085 h at size 10, or one transformer selection evaluation, under 45 s) and the GCS copies. Fold 1 on this VM spent 0.03 h of uptime beyond its training-loop hours in an uninterrupted one-run session (docs/BUDGET.md, XChrom seed 1). lost_work_hours_per_retry: a failed attempt loses the work since its last checkpoint, at most 15 minutes (checkpoint.EVERY_SECONDS) or one XChrom epoch. per_session_hours: boot, the code and data download and the driver's start and end. boot_hours_per_session: the uptime before the driver's first timestamp and after its last, added to each measured session."
+  },
+  "selection_evaluation_t4_seconds": {
+    "label": "INFERRED",
+    "basis": "One evaluation on the v2 selection grid (validation metacells x 8,000 training-chromosome regions). Scaled by (metacell, region) pairs from the T4 chr16 evaluation of results/phase4/timing_t4.json (31 x 3,635 pairs; main 3.23 s, adaLN 2.65 s, XChrom with TF input 0.91 s). Transformers predict the grid twice per evaluation (BCE, then Pearson); XChrom once. Validation metacells: 31 at size 30 and 94 at size 10 (fold.json). The brief's CPU figure for main_reg is 521 s.",
+    "main_reg": {"30": 14.2, "10": 43.1},
+    "adaln_reg": {"30": 11.7, "10": 35.3},
+    "xchrom_tf": {"30": 2.0, "10": 6.1},
+    "in_worst_case": "Every evaluation runs inside the training loop, so the cumulative max_hours cap already holds it (train.Trainer.run and train_xchrom.train add evaluation time to hours). The one evaluation that can overshoot the cap is in per_run_hours."
+  },
+  "plans": []
+}
