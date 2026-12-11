@@ -4,6 +4,7 @@ import pytest
 
 from ml4fg import final_eval as F, final_runs as R, final_v2 as V, gcp_budget as G
 from ml4fg.paths import ROOT
+from test_gcp_driver import clean_ledger
 
 PILOT_CAPS = {"main_reg": {30: 4.0, 10: 6.0}, "adaln_reg": {30: 4.0, 10: 6.0}, "xchrom_tf": {30: 0.6, 10: 0.6}}
 VARIANTS = [(30, False), (30, True), (10, True)]
@@ -11,7 +12,7 @@ VARIANTS = [(30, False), (30, True), (10, True)]
 
 @pytest.fixture
 def ledger():
-    return F.read_json(ROOT / "results/phase7/gcp_usage.json")
+    return clean_ledger()
 
 
 def pilot_caps():
@@ -24,9 +25,13 @@ def plan(ledger, caps, plan_id="p1", retries=1):
             "runs": [G.reservation(plan_id, key, hours, ledger, retries) for key, hours in caps.items()]}
 
 
-def test_the_recorded_price_is_one_t4_an_n1_standard_4_and_the_100_gib_disk(ledger):
-    assert G.hourly_usd(ledger["price"]) == pytest.approx(0.35 + 0.189999 + 10 / 730)
-    assert ledger["cap_usd"] == 30 and ledger["plans"] == [] and ledger["spent_before_usd"] == 0
+def test_the_recorded_price_is_one_t4_an_n1_standard_4_and_the_100_gib_disk():
+    live = F.read_json(ROOT / "results/phase7/gcp_usage.json")
+    assert G.hourly_usd(live["price"]) == pytest.approx(0.35 + 0.189999 + 10 / 730) and live["cap_usd"] == 30
+    assert {k: live["overheads"][k] for k in ("per_run_hours", "lost_work_hours_per_retry", "per_session_hours",
+                                              "boot_hours_per_session")} == {
+        "per_run_hours": 0.25, "lost_work_hours_per_retry": 0.25, "per_session_hours": 0.25,
+        "boot_hours_per_session": 0.05}
 
 
 def test_the_pilot_worst_case_adds_overheads_per_attempt_and_per_session(ledger):

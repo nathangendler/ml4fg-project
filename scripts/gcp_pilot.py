@@ -3,9 +3,10 @@
 `launch` (a dry run unless `--execute`) checks the protocol, the HEAD source fingerprints, the v2 input hashes, that
 the store holds no driver status, and the credit ledger, then prints every command: describe the VM, archive HEAD
 with a VERSION file, upload the code, the inputs and the plan to the store, then the start commands. Every start, on
-launch and on restart, sets the VM to STANDARD provisioning with no run limit and checks it, writes a startup script
-that powers each boot off after the plan's session overhead unless the driver moves the deadline, counts the start in
-the ledger, starts the VM, waits for ssh, and starts `scripts/gcp_driver.py` over IAP ssh. With `--execute` it runs
+launch and on restart, checks the VM is TERMINATED, sets it to STANDARD provisioning with no run limit and checks
+that, writes a startup script that powers each boot off after the plan's session overhead unless the driver moves
+the deadline, counts the start in the ledger, starts the VM, waits for ssh, and starts `scripts/gcp_driver.py` over
+IAP ssh. With `--execute` it runs
 them in order, admits the plan to the ledger before the VM starts, and stops the VM if a later step fails or the
 launcher is interrupted (Ctrl-C, SIGTERM, SIGHUP). `launch --restart PLAN_ID` runs the start commands again for an
 admitted plan; the driver skips finished runs and resumes the partial one.
@@ -66,7 +67,7 @@ def head_fingerprints():
             for name in git("ls-tree", "--name-only", "HEAD", "src/ml4fg/").split() if name.endswith(".py")}
 
 
-def preflight(protocol, protocol_path, inputs, ledger, plan):
+def preflight(protocol, inputs, ledger, plan):
     """Every check as (name, passed, detail); launch refuses unless all pass."""
     checks = [("protocol frozen", protocol["status"] == "frozen",
                f"status {protocol['status']!r}; final_runs.run_one trains a v2 run only under a frozen protocol")]
@@ -78,7 +79,6 @@ def preflight(protocol, protocol_path, inputs, ledger, plan):
     checks.append(("source fingerprints match HEAD", not differ, ", ".join(differ) or f"{len(head)} files"))
     bad = [rel for rel, digest in inputs.items() if not (ROOT / rel).is_file() or F.sha256(ROOT / rel) != digest]
     checks.append(("v2 input hashes match the protocol", not bad, ", ".join(bad) or f"{len(inputs)} files"))
-    checks.append(("protocol file is the plan's", F.sha256(protocol_path) == plan["protocol_sha256"], protocol_path.name))
     held = open_store(plan["store"]).list("driver/status.json")
     checks.append(("store holds no other plan's status", not held,
                    f"{plan['store']}{' has driver/status.json; use a new store prefix' if held else ''}"))
@@ -148,6 +148,7 @@ def start_commands(plan, plan_sha256, python):
     vm, grace = plan["vm"], math.ceil(plan["worst_case"]["session_overhead_hours"] * 60)
     ssh = ["gcloud", "compute", "ssh", *vm_flags(vm), "--tunnel-through-iap", "--command"]
     return [
+        describe(vm),
         {"step": "STANDARD provisioning, no max run duration, no automatic restart",
          "argv": ["gcloud", "compute", "instances", "set-scheduling", *vm_flags(vm), "--provisioning-model=STANDARD",
                   "--no-preemptible", "--clear-max-run-duration", "--clear-instance-termination-action",
@@ -254,7 +255,7 @@ def launch(args, runner=run_command):
             raise ValueError(f"No open admitted plan {args.restart}")
         plan = {k: v for k, v in plan.items() if k not in ("status", "measured", "starts")}
         plan_sha256 = sha256_bytes((json.dumps(plan, indent=2, sort_keys=True) + "\n").encode())
-        commands = [describe(plan["vm"])] + start_commands(plan, plan_sha256, args.vm_python)
+        commands = start_commands(plan, plan_sha256, args.vm_python)
         print(f"restart {plan['plan_id']}: its worst case is already admitted")
         print_commands(commands)
         if args.execute:
@@ -272,7 +273,7 @@ def launch(args, runner=run_command):
     plan_path = workdir / f"{plan['plan_id']}.json"
     plan_path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n")
     plan_sha256 = F.sha256(plan_path)
-    checks = preflight(protocol, protocol_path, plan["inputs"], ledger, plan)
+    checks = preflight(protocol, plan["inputs"], ledger, plan)
     w = plan["worst_case"]
     print(f"plan {plan['plan_id']} (code {code_version}), runs in order:")
     for r in plan["runs"]:

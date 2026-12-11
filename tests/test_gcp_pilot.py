@@ -6,15 +6,18 @@ import os
 import signal
 import subprocess
 import sys
+import tarfile
 import time
+import types
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
-from ml4fg import final_eval as F, gcp_budget as G
+from ml4fg import final_eval as F, final_runs as R, gcp_budget as G
 from ml4fg.paths import ROOT
-from test_gcp_driver import REPORTS, RUNS, dump, driver, python, synthetic, tree, vm_tree  # noqa: F401
+from test_gcp_driver import (DATA, LEDGER, PROTOCOL, REPORTS, RUNS, clean_ledger, dump, driver, python,  # noqa: F401
+                             synthetic, tree, vm_tree)
 
 SPEC = importlib.util.spec_from_file_location("gcp_pilot", ROOT / "scripts/gcp_pilot.py")
 P = importlib.util.module_from_spec(SPEC)
@@ -42,16 +45,18 @@ def label(argv):
     return argv[2] if argv[:2] == ["gcloud", "storage"] else argv[3]
 
 
-def gcp(calls, fail=None, scheduling=SCHEDULING):
-    """A runner standing in for gcloud: it records each argv, raises what `fail` raises, answers the scheduling
-    describe with `scheduling` and the status describe with TERMINATED."""
+def gcp(calls, fail=None, scheduling=SCHEDULING, status="TERMINATED", inputs=None):
+    """A runner standing in for gcloud: it records each argv (and each stdin in `inputs`), raises what `fail` raises,
+    answers the scheduling describe with `scheduling` and the status describe with `status`."""
     def runner(argv, stdin):
         calls.append(argv)
+        if inputs is not None:
+            inputs.append(stdin)
         if fail is not None:
             fail(argv)
         if "--format=json(scheduling)" in argv:
             return json.dumps({"scheduling": scheduling})
-        return "TERMINATED\n" if "describe" in argv else ""
+        return status + "\n" if "describe" in argv else ""
     return runner
 
 
@@ -84,7 +89,7 @@ def test_the_pilot_order_runs_xchrom_first_then_the_transformers_by_variant():
 
 @pytest.fixture
 def pilot(tmp_path):
-    protocol, ledger = F.read_json(ROOT / P.PROTOCOL), F.read_json(ROOT / P.LEDGER)
+    protocol, ledger = F.read_json(ROOT / P.PROTOCOL), clean_ledger()
     plan, digest = build(protocol, ledger, P.pilot_order(protocol), tmp_path / "bucket", tmp_path / "plan.json")
     return ledger, plan, digest
 
@@ -104,13 +109,13 @@ def test_the_launch_commands_change_scheduling_only_after_upload_and_admission(p
     steps = [label(c["argv"]) if "argv" in c else c["step"] for c in commands]
     assert commands[0]["check"]("TERMINATED\n") and not commands[0]["check"]("RUNNING\n")
     assert steps == ["describe", "archive"] + ["cp"] * (len(plan["inputs"]) + 2) + [
-        "admit the plan to the credit ledger", "set-scheduling", "describe", "add-metadata",
+        "admit the plan to the credit ledger", "describe", "set-scheduling", "describe", "add-metadata",
         "count the start in the ledger", "start", "true", BOOTSTRAP] and len(plan["inputs"]) == 10
     flags = ["ml4fg-t4", "--project=ml4fg-scatac", "--zone=us-central1-a"]
-    assert commands[15]["argv"][4:] == flags + ["--provisioning-model=STANDARD", "--no-preemptible",
+    assert commands[16]["argv"][4:] == flags + ["--provisioning-model=STANDARD", "--no-preemptible",
                                                 "--clear-max-run-duration", "--clear-instance-termination-action",
                                                 "--maintenance-policy=TERMINATE", "--no-restart-on-failure"]
-    assert commands[17]["argv"][4:] == flags + ["--metadata=startup-script=#!/bin/bash\nshutdown -P +15"]
+    assert commands[18]["argv"][4:] == flags + ["--metadata=startup-script=#!/bin/bash\nshutdown -P +15"]
     assert commands[-2]["retry"] == 10 and commands[-2]["argv"][3:] == flags + ["--tunnel-through-iap", "--command", "true"]
     lines = commands[-1]["stdin"].splitlines()
     assert lines[2:4] == ["for i in $(seq 30); do sudo test -f /run/systemd/shutdown/scheduled && break; sleep 10; done",
@@ -219,34 +224,13 @@ def test_a_restart_sets_and_checks_standard_scheduling_and_a_boot_deadline_befor
     calls = []
     with pytest.raises(ValueError, match="must be STANDARD, not preemptible"):
         P.execute(restart, tmp_path / "spot.json", admitted, plan, gcp(calls, scheduling=SPOT))
-    assert [label(c) for c in calls] == ["set-scheduling", "describe"] and "--no-preemptible" in calls[0]
+    assert [label(c) for c in calls] == ["describe", "set-scheduling", "describe"] and "--no-preemptible" in calls[1]
     calls.clear()
     P.execute(restart, tmp_path / "ledger.json", admitted, plan, gcp(calls))
-    assert [label(c) for c in calls] == ["set-scheduling", "describe", "add-metadata", "start", "true", BOOTSTRAP]
-    assert calls[2][-1] == "--metadata=startup-script=#!/bin/bash\nshutdown -P +15"
+    assert [label(c) for c in calls] == ["describe", "set-scheduling", "describe", "add-metadata", "start", "true",
+                                         BOOTSTRAP]
+    assert calls[3][-1] == "--metadata=startup-script=#!/bin/bash\nshutdown -P +15"
     assert F.read_json(tmp_path / "ledger.json")["plans"][0]["starts"] == 1
-
-
-def test_a_restart_names_the_uploaded_plan_hash_after_starts_were_counted(pilot, tmp_path, capsys):
-    ledger, plan, digest = pilot
-    ledger_path = tmp_path / "ledger.json"
-    ledger_path.write_text(dump(G.count_start(G.admit(ledger, plan), plan["plan_id"])))
-    assert P.main(["--ledger", str(ledger_path), "launch", "--restart", plan["plan_id"]]) == 0
-    assert f"--plan-sha256 {digest} " in capsys.readouterr().out
-
-
-def test_preflight_refuses_a_store_that_holds_a_driver_status(pilot, tmp_path):
-    ledger, plan, _ = pilot
-    protocol = F.read_json(ROOT / P.PROTOCOL)
-
-    def store_check():
-        return next(ok for name, ok, _ in P.preflight(protocol, ROOT / P.PROTOCOL, {}, ledger, plan)
-                    if name == "store holds no other plan's status")
-
-    assert store_check() is True
-    (tmp_path / "bucket/driver").mkdir(parents=True)
-    (tmp_path / "bucket/driver/status.json").write_text(dump({"plan_id": "earlier"}))
-    assert store_check() is False
 
 
 @pytest.fixture
@@ -254,7 +238,7 @@ def closing(synthetic, tmp_path):
     """A Mac tree whose ledger holds one admitted plan with two counted starts, a bucket with no driver status yet,
     and a fake gcloud whose describe prints the file `vm-status` (RUNNING to begin with)."""
     base, protocol = synthetic
-    ledger = F.read_json(ROOT / P.LEDGER)
+    ledger = clean_ledger()
     specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
     plan, _ = build(protocol, ledger, [specs[RUNS[0]]], tmp_path / "bucket", tmp_path / "plan.json")
     counted = G.count_start(G.count_start(G.admit(ledger, plan), plan["plan_id"]), plan["plan_id"])
@@ -268,11 +252,13 @@ def closing(synthetic, tmp_path):
     return collect, lambda: F.read_json(mac / P.LEDGER)["plans"][0]
 
 
-def test_collect_keeps_a_failed_plan_open_and_closes_it_with_final_only_once_the_vm_is_stopped(closing, tmp_path):
+@pytest.mark.parametrize("state", ["running", "failed"])
+def test_collect_keeps_an_unfinished_plan_open_and_closes_it_with_final_only_once_the_vm_is_stopped(closing, tmp_path,
+                                                                                                    state):
     collect, ledger_plan = closing
     sessions = [{"started_at": "2026-12-11T00:00:00+00:00", "last_seen_at": "2026-12-11T03:00:00+00:00",
                  "ended_at": "2026-12-11T03:00:00+00:00"}]
-    (tmp_path / "bucket/driver/status.json").write_text(dump({"plan_id": ledger_plan()["plan_id"], "state": "failed",
+    (tmp_path / "bucket/driver/status.json").write_text(dump({"plan_id": ledger_plan()["plan_id"], "state": state,
                                                               "sessions": sessions, "runs": {}}))
     kept = collect()
     assert kept.returncode == 0 and json.loads(kept.stdout)["plan_closed"] is False, kept.stderr
@@ -298,23 +284,13 @@ def test_collect_final_closes_a_plan_whose_driver_never_ran_at_its_boot_deadline
     assert closed.returncode == 0, closed.stderr
     assert ledger_plan()["status"] == "closed" and ledger_plan()["measured"]["vm_hours"] == pytest.approx(2 * 0.3)
 
-def test_preflight_refuses_a_draft_protocol_and_a_plan_past_the_credit_cap(pilot):
-    ledger, plan, _ = pilot
-    protocol = F.read_json(ROOT / P.PROTOCOL)
-    checks = {name: (ok, detail) for name, ok, detail in P.preflight(protocol, ROOT / P.PROTOCOL, {}, ledger, plan)}
-    assert checks["protocol frozen"][0] is (protocol["status"] == "frozen") and checks["credit"][0] is True
-    spent = ledger | {"spent_before_usd": 10.0}
-    checks = {name: (ok, detail) for name, ok, detail in P.preflight(protocol, ROOT / P.PROTOCOL, {}, spent, plan)}
-    assert checks["credit"][0] is False and "exceeds the $30 cap" in checks["credit"][1]
-
-
 def test_the_head_fingerprints_cover_the_files_the_protocol_fingerprints():
     assert set(P.head_fingerprints()) == set(F.source_fingerprints())
 
 
 def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(synthetic, tmp_path):
     base, protocol = synthetic
-    ledger = F.read_json(ROOT / P.LEDGER)
+    ledger = clean_ledger()
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
     specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
     plan, digest = build(protocol, ledger, [specs[k] for k in RUNS], bucket, tmp_path / "plan.json")
@@ -366,3 +342,194 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     (mac / REPORTS[1]).write_text("{}\n")
     again = python(mac, *collect, env=gcloud)
     assert again.returncode == 2 and "Refusing to replace a different local file" in again.stderr
+
+
+def git(root, *args):
+    subprocess.run(["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", *args], cwd=root,
+                   check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(synthetic, tmp_path):
+    """A committed repo in which every preflight check passes: the frozen synthetic protocol fingerprinting its own
+    copied source, that protocol's fold, a clean ledger and an empty store. Returns it, its launcher and launch args."""
+    base, protocol = synthetic
+    root = tree(tmp_path / "repo", base, protocol, clean_ledger())
+    (root / ".gitignore").write_text("__pycache__/\n")
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "fixture")
+    spec = importlib.util.spec_from_file_location(f"gcp_pilot_{tmp_path.name}", root / "scripts/gcp_pilot.py")
+    launcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launcher)
+    args = types.SimpleNamespace(protocol=PROTOCOL, ledger=LEDGER, restart=None, execute=True, vm_python="python3",
+                                 store=str(tmp_path / "bucket"), workdir=str(tmp_path / "work"))
+    return root, launcher, args
+
+
+def commit(root, path, text, message):
+    (root / path).write_text(text)
+    git(root, "commit", "-qam", message)
+
+
+BREAK = {
+    "protocol frozen": lambda root: commit(root, PROTOCOL, dump(F.read_json(root / PROTOCOL) | {"status": "draft"}),
+                                           "draft"),
+    "source fingerprints match HEAD": lambda root: commit(
+        root, "src/ml4fg/gcp_budget.py", (root / "src/ml4fg/gcp_budget.py").read_text() + "\n", "source"),
+    "tree matches HEAD": lambda root: (root / "scripts/gcp_store.py").write_text("# uncommitted\n"),
+    "v2 input hashes match the protocol": lambda root: (root / DATA / "fold.json").write_text("{}\n"),
+    "store holds no other plan's status": lambda root: (
+        (root.parent / "bucket/driver").mkdir(parents=True),
+        (root.parent / "bucket/driver/status.json").write_text("{}")),
+    "credit": lambda root: (root / LEDGER).write_text(dump(clean_ledger() | {"spent_before_usd": 25.0})),
+}
+
+
+def test_launch_runs_the_commands_only_with_execute_and_every_check_passing(repo):
+    root, launcher, args = repo
+    calls = []
+    assert launcher.launch(types.SimpleNamespace(**vars(args) | {"execute": False}), runner=gcp(calls)) == 0
+    assert calls == [] and F.read_json(root / LEDGER)["plans"] == []
+    assert launcher.launch(args, runner=gcp(calls)) == 0
+    assert [label(c) for c in calls][-3:] == ["start", "true", BOOTSTRAP]
+    assert [(p["status"], p["starts"]) for p in F.read_json(root / LEDGER)["plans"]] == [("admitted", 1)]
+
+
+@pytest.mark.parametrize("check", sorted(BREAK))
+def test_launch_refuses_and_runs_nothing_when_one_preflight_check_fails(repo, capsys, check):
+    root, launcher, args = repo
+    BREAK[check](root)
+    before = F.read_json(root / LEDGER)
+    calls = []
+    assert launcher.launch(args, runner=gcp(calls)) == 2
+    assert calls == [] and F.read_json(root / LEDGER) == before
+    assert f"[FAIL] {check}:" in capsys.readouterr().out
+
+
+def test_a_restart_sends_the_uploaded_plan_hash_rechecks_the_vm_and_refuses_a_closed_plan(repo):
+    root, launcher, args = repo
+    calls, inputs = [], []
+    launcher.launch(args, runner=gcp(calls, inputs=inputs))
+    plan_id = F.read_json(root / LEDGER)["plans"][0]["plan_id"]
+    uploaded = F.sha256(Path(args.workdir) / f"{plan_id}.json")
+    assert f"--plan-sha256 {uploaded} " in inputs[-1]
+    restart = types.SimpleNamespace(**vars(args) | {"restart": plan_id})
+    calls.clear()
+    assert launcher.launch(restart, runner=gcp(calls, inputs=inputs)) == 0
+    assert calls[0][3:4] == ["describe"] and f"--plan-sha256 {uploaded} " in inputs[-1]
+    assert F.read_json(root / LEDGER)["plans"][0]["starts"] == 2
+    calls.clear()
+    with pytest.raises(ValueError, match="got 'RUNNING'"):
+        launcher.launch(restart, runner=gcp(calls, status="RUNNING"))
+    assert len(calls) == 1
+    (root / LEDGER).write_text(dump(G.record_uptime(F.read_json(root / LEDGER), plan_id, [], True)))
+    calls.clear()
+    with pytest.raises(ValueError, match="No open admitted plan"):
+        launcher.launch(restart, runner=gcp(calls))
+    assert calls == []
+
+
+@pytest.fixture
+def finished(synthetic, tmp_path):
+    """A store holding one finished run's report, checkpoint and identity and a `running` driver status, a Mac tree
+    with that plan admitted, and a stub gcloud on PATH in case a collect ever asks the VM's state."""
+    base, protocol = synthetic
+    spec = next(r for r in protocol["pilot_matrix"] if F.run_key(r) == RUNS[0])
+    bucket = tmp_path / "bucket"
+    plan, _ = build(protocol, clean_ledger(), [spec], bucket, tmp_path / "plan.json")
+    paths = R.run_paths(protocol, spec)
+    checkpoint = Path(paths["checkpoint_dir"]) / "ckpt-1.pt"
+    (bucket / checkpoint.parent).mkdir(parents=True)
+    (bucket / checkpoint).write_bytes(b"weights")
+    (bucket / checkpoint.parent / "identity.json").write_text(dump({"run": RUNS[0]}))
+    report = {"status": "complete", "checkpoint_path": str(checkpoint),
+              "checkpoint_sha256": F.sha256(bucket / checkpoint), "identity": {"run": RUNS[0]},
+              "stopped_by": "max_passes", "training_loop_hours": 0.1}
+    (bucket / paths["report_path"]).parent.mkdir(parents=True)
+    (bucket / paths["report_path"]).write_text(dump(report))
+    (bucket / "driver").mkdir()
+    status = {"plan_id": plan["plan_id"], "state": "running", "sessions": [
+        {"started_at": "2026-12-11T00:00:00+00:00", "last_seen_at": "2026-12-11T01:00:00+00:00"}], "runs": {}}
+    (bucket / "driver/status.json").write_text(dump(status))
+    mac = tree(tmp_path / "mac", base, protocol, G.admit(clean_ledger(), plan), data=False)
+    env = fake_gcloud(tmp_path, "TERMINATED")
+
+    def collect():
+        return python(mac, mac / "scripts/gcp_pilot.py", "collect", "--plan-id", plan["plan_id"], env=env)
+
+    return types.SimpleNamespace(mac=mac, bucket=bucket, plan=plan, report_path=paths["report_path"], report=report,
+                                 status=status, collect=collect)
+
+
+@pytest.mark.parametrize("corrupt, message", [
+    (lambda f: (f.bucket / f.report_path).write_text(dump(f.report | {"checkpoint_path": "elsewhere/ckpt-1.pt"})),
+     "Report names a checkpoint outside its run directory"),
+    (lambda f: (f.bucket / Path(f.report["checkpoint_path"]).parent / "identity.json").write_text(dump({"run": "x"})),
+     "Identity sidecar differs from its report"),
+    (lambda f: (f.bucket / "driver/status.json").write_text(dump(f.status | {"plan_id": "other"})),
+     "The store's status belongs to another plan"),
+    (lambda f: (f.mac / LEDGER).write_text(dump(G.record_uptime(F.read_json(f.mac / LEDGER), f.plan["plan_id"], [],
+                                                                True))),
+     "The plan is closed but the driver has run since"),
+], ids=["checkpoint outside", "identity", "other plan", "ran since"])
+def test_collect_refuses_results_that_conflict(finished, corrupt, message):
+    corrupt(finished)
+    done = finished.collect()
+    assert done.returncode == 2 and message in done.stderr
+
+
+STUBS = {
+    "sudo": 'echo "$*" >> "$MARKS/sudo"\n[ "$1" = test ] && exit "$DEADLINE_RC"\nexit 0\n',
+    "gsutil": '[ "$1" = -q ] && shift\n[ "$1" = cp ] && exec /bin/cp "$2" "$3"\nexit 2\n',
+    "sleep": "exec /bin/sleep 1\n",
+    "seq": "echo 1\n",
+    "fakepython": ('if [ "$2" = -c ]; then exit "$CUDA_RC"; fi\necho started >> "$MARKS/driver"\n'
+                   '[ "$DRIVER_LIVES" = 1 ] && exec /bin/sleep 30\nexit 1\n'),
+}
+
+
+def run_bootstrap(tmp_path, *, deadline=True, archive=True, cuda=True, lives=True):
+    """Run the VM bootstrap under bash with stub sudo, gsutil, sleep, seq and python first on PATH, and the store a
+    local directory. Returns the exit code, the output, the sudo log and whether the driver started."""
+    stubs, bucket, marks, home = (tmp_path / n for n in ("stubs", "bucket", "marks", "home"))
+    for directory in (stubs, bucket / "code", bucket / "driver/plans", marks, home):
+        directory.mkdir(parents=True)
+    for name, body in STUBS.items():
+        (stubs / name).write_text("#!/bin/bash\n" + body)
+        (stubs / name).chmod(0o755)
+    (tmp_path / "VERSION").write_text("fixture\n")
+    with tarfile.open(bucket / "code/fixture.tar.gz", "w:gz") as archive_file:
+        archive_file.add(tmp_path / "VERSION", "VERSION")
+    plan = {"plan_id": "p", "store": str(bucket), "code_version": "fixture",
+            "code_archive": {"key": "code/fixture.tar.gz",
+                             "sha256": F.sha256(bucket / "code/fixture.tar.gz") if archive else "0" * 64}}
+    (bucket / "driver/plans/p.json").write_text(dump(plan))
+    script = P.bootstrap(plan, F.sha256(bucket / "driver/plans/p.json"), str(stubs / "fakepython"))
+    env = {"PATH": f"{stubs}:/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(home), "MARKS": str(marks),
+           "DEADLINE_RC": "0" if deadline else "1", "CUDA_RC": "0" if cuda else "1",
+           "DRIVER_LIVES": "1" if lives else "0"}
+    child = subprocess.Popen(["bash", "-s"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, env=env, start_new_session=True)
+    try:
+        out, _ = child.communicate(script, timeout=60)
+    finally:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    sudo = (marks / "sudo").read_text().splitlines() if (marks / "sudo").exists() else []
+    return child.returncode, out, sudo, (marks / "driver").exists()
+
+
+def test_the_bootstrap_starts_a_live_driver_without_powering_off(tmp_path):
+    code, out, sudo, started = run_bootstrap(tmp_path)
+    assert code == 0 and "driver running" in out and started
+    assert sudo == ["test -f /run/systemd/shutdown/scheduled"] * 2
+
+
+@pytest.mark.parametrize("fault", ["deadline", "archive", "cuda", "lives"],
+                         ids=["no boot deadline", "archive hash", "no cuda", "driver dies"])
+def test_the_bootstrap_powers_off_on_any_failure_before_a_live_driver(tmp_path, fault):
+    code, out, sudo, started = run_bootstrap(tmp_path, **{fault: False})
+    assert code != 0 and sudo[-1] == "poweroff" and started is (fault == "lives")

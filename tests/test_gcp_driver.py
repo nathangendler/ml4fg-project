@@ -61,6 +61,11 @@ def dump(value):
     return json.dumps(value, indent=2, sort_keys=True) + "\n"
 
 
+def clean_ledger():
+    """The recorded prices and overheads with no plans and no spend, whatever plans the live ledger holds."""
+    return F.read_json(ROOT / LEDGER) | {"plans": [], "spent_before_usd": 0.0}
+
+
 def tree(path, base, protocol, ledger, data=True):
     """A copy of src and scripts with the protocol and ledger: a ROOT of its own."""
     ignore = shutil.ignore_patterns("__pycache__", "*.egg-info")
@@ -104,7 +109,7 @@ def driver(root, store, plan_path, digest, marks, **extra):
 def vm_tree(tmp_path, synthetic):
     """The VM: code and protocol but no data; the bucket holds the inputs, as the launcher uploads them."""
     base, protocol = synthetic
-    vm = tree(tmp_path.resolve() / "vm", base, protocol, F.read_json(ROOT / LEDGER), data=False)
+    vm = tree(tmp_path.resolve() / "vm", base, protocol, clean_ledger(), data=False)
     (vm / "VERSION").write_text("fixture\n")
     shutil.copytree(base / DATA, tmp_path / "bucket" / DATA)
     (tmp_path / "marks").mkdir()
@@ -122,7 +127,7 @@ def wait_for(predicate, process, seconds=600):
 def test_the_driver_skips_finished_runs_and_resumes_after_a_kill_on_a_wiped_disk(synthetic, tmp_path):
     protocol = synthetic[1]
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
-    plan, digest = make_plan(protocol, F.read_json(ROOT / LEDGER), RUNS, bucket, tmp_path / "plan.json")
+    plan, digest = make_plan(protocol, clean_ledger(), RUNS, bucket, tmp_path / "plan.json")
     command = driver(vm, bucket, tmp_path / "plan.json", digest, marks)
     env = os.environ | {"PYTHONPATH": str(vm / "src")}
 
@@ -158,7 +163,7 @@ def test_the_driver_skips_finished_runs_and_resumes_after_a_kill_on_a_wiped_disk
 
 def test_the_driver_powers_off_and_publishes_its_logs_when_a_run_keeps_failing(synthetic, tmp_path):
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
-    plan, digest = make_plan(synthetic[1], F.read_json(ROOT / LEDGER), RUNS[:1], bucket, tmp_path / "plan.json")
+    plan, digest = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
     command = driver(vm, bucket, tmp_path / "plan.json", digest, marks, smoke="11", scratch=tmp_path / "scratch")
     done = subprocess.run(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, capture_output=True,
                           text=True, timeout=300)
@@ -180,37 +185,102 @@ def hung(tmp_path):
     return path
 
 
-def test_a_hard_killed_session_is_measured_to_within_a_few_sync_ticks(synthetic, tmp_path):
+def reap(child):
+    """Kill the driver's process group, its hung run included, and check that none of the group is left."""
+    try:
+        os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    child.wait()
+    end = time.monotonic() + 10
+    while True:
+        try:
+            os.killpg(child.pid, 0)
+        except ProcessLookupError:
+            return
+        assert time.monotonic() < end, "a process of the driver's group outlived it"
+        time.sleep(0.05)
+
+
+def hung_driver(synthetic, tmp_path, plan_change=None):
+    """A smoke driver, in its own process group, whose one run hangs."""
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
-    _, digest = make_plan(synthetic[1], F.read_json(ROOT / LEDGER), RUNS[:1], bucket, tmp_path / "plan.json")
-    command = driver(vm, bucket, tmp_path / "plan.json", digest, marks, smoke="2", scratch=tmp_path / "scratch",
-                     python=hung(tmp_path))
+    plan, _ = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
+    if plan_change:
+        plan_change(plan)
+        (tmp_path / "plan.json").write_text(dump(plan))
+    command = driver(vm, bucket, tmp_path / "plan.json", F.sha256(tmp_path / "plan.json"), marks, smoke="2",
+                     scratch=tmp_path / "scratch", python=hung(tmp_path))
     child = subprocess.Popen(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(6)
-    os.killpg(child.pid, signal.SIGKILL)
-    child.wait()
+    return child, bucket, marks
+
+
+def test_a_hard_killed_session_is_measured_to_within_a_few_sync_ticks(synthetic, tmp_path):
+    child, bucket, _ = hung_driver(synthetic, tmp_path)
+    try:
+        time.sleep(6)
+    finally:
+        reap(child)
     session = json.loads((bucket / "driver/status.json").read_text())["sessions"][-1]
     assert "ended_at" not in session and G.session_hours(session, 0) * 3600 > 4
 
 
 def test_a_hung_run_is_killed_once_it_passes_its_reserved_hours(synthetic, tmp_path):
-    vm, bucket, marks = vm_tree(tmp_path, synthetic)
-    plan, _ = make_plan(synthetic[1], F.read_json(ROOT / LEDGER), RUNS[:1], bucket, tmp_path / "plan.json")
-    plan["runs"][0] |= {"max_hours": 0.0005, "overhead_hours": 0.0}
-    (tmp_path / "plan.json").write_text(dump(plan))
-    command = driver(vm, bucket, tmp_path / "plan.json", F.sha256(tmp_path / "plan.json"), marks, smoke="2",
-                     scratch=tmp_path / "scratch", python=hung(tmp_path))
+    child, bucket, marks = hung_driver(synthetic, tmp_path,
+                                       lambda plan: plan["runs"][0].update(max_hours=0.0005, overhead_hours=0.0))
     try:
-        done = subprocess.run(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, capture_output=True,
-                              text=True, timeout=60, start_new_session=True)
+        code = child.wait(timeout=60)
     except subprocess.TimeoutExpired:
-        subprocess.run(["pkill", "-f", str(tmp_path / "hang.sh")])
         pytest.fail("the driver still waits on a hung run 60 s after its 1.8 s reservation")
-    assert done.returncode == 1 and (marks / "power-off").read_text() == "off\n"
+    finally:
+        reap(child)
+    assert code == 1 and (marks / "power-off").read_text() == "off\n"
     status = json.loads((bucket / "driver/status.json").read_text())
     assert status["error"] == f"RuntimeError: {RUNS[0]} ran past its reserved 0.0005 h"
     assert status["runs"][RUNS[0]] == {"state": "failed", "attempts": 1, "exit_codes": [-signal.SIGKILL]}
+
+
+def test_sigterm_records_the_session_end_and_powers_off(synthetic, tmp_path):
+    child, bucket, marks = hung_driver(synthetic, tmp_path)
+    log = tmp_path / "scratch/driver/logs/driver.log"
+    try:
+        wait_for(lambda: log.exists() and f"start {RUNS[0]}" in log.read_text(), child, 120)
+        os.kill(child.pid, signal.SIGTERM)
+        code = child.wait(timeout=30)
+    finally:
+        reap(child)
+    status = json.loads((bucket / "driver/status.json").read_text())
+    assert code == 1 and (marks / "power-off").read_text() == "off\n"
+    assert status["state"] == "failed" and status["error"] == "SystemExit: 143" and "ended_at" in status["sessions"][-1]
+
+
+def other_plan_status(vm, bucket):
+    (bucket / "driver").mkdir()
+    (bucket / "driver/status.json").write_text(dump({"plan_id": "other", "plan_sha256": "0" * 64, "sessions": [],
+                                                     "runs": {}}))
+
+
+@pytest.mark.parametrize("breakage, message", [
+    (lambda vm, bucket: (bucket / DATA / "fold.json").write_text("{}\n"),
+     "Input missing from the store or hash mismatch"),
+    (lambda vm, bucket: (vm / PROTOCOL).write_text((vm / PROTOCOL).read_text() + "\n"),
+     "The protocol differs from the plan's"),
+    (lambda vm, bucket: (vm / "VERSION").write_text("other\n"), "The shipped code is not the plan's commit"),
+    (None, "ml4fg imports from"),
+    (other_plan_status, "The store holds another plan's status"),
+], ids=["input", "protocol", "version", "import", "other plan"])
+def test_the_driver_refuses_unverified_inputs_code_or_store_before_any_training(synthetic, tmp_path, breakage, message):
+    vm, bucket, marks = vm_tree(tmp_path, synthetic)
+    _, digest = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
+    if breakage:
+        breakage(vm, bucket)
+    src = vm / "src" if breakage else ROOT / "src"
+    done = subprocess.run(driver(vm, bucket, tmp_path / "plan.json", digest, marks), cwd=vm, capture_output=True,
+                          text=True, timeout=300, env=os.environ | {"PYTHONPATH": str(src)})
+    assert done.returncode == 1 and (marks / "power-off").read_text() == "off\n"
+    assert message in done.stdout + done.stderr
+    assert not (vm / "driver/logs" / (RUNS[0].replace("/", "_") + ".log")).exists()
 
 def test_the_driver_refuses_a_plan_whose_hash_differs_and_still_powers_off(tmp_path):
     plan = tmp_path / "plan.json"
