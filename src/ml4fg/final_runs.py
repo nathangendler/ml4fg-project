@@ -264,6 +264,29 @@ class IdentityCheckpoints(Checkpoints):
         return path
 
 
+def local_reservation(run_key, device, max_hours):
+    """A reservation for a v2 run on the owner's machine: no credit and no ledger, only the run, the device and the
+    cap `run_one` checks against the protocol's table for that device."""
+    r = {"schema_version": 1, "provider": "local", "purpose": "training", "status": "reserved", "run_key": run_key,
+         "device": device, "max_hours": max_hours}
+    validate_local_reservation(r, run_key=run_key, device=device)
+    return r
+
+
+def validate_local_reservation(r, *, run_key=None, device=None):
+    if r.get("schema_version") != 1 or r.get("provider") != "local" or r.get("purpose") != "training":
+        raise ValueError("Incomplete reservation identity")
+    if not r.get("run_key") or r.get("status") != "reserved":
+        raise ValueError("Reservation is not available for execution")
+    if run_key is not None and r["run_key"] != run_key:
+        raise ValueError("Reservation run_key mismatch")
+    if device is not None and r.get("device") != device:
+        raise ValueError("Reservation device mismatch")
+    hours = r.get("max_hours")
+    if isinstance(hours, bool) or not isinstance(hours, (int, float)) or not math.isfinite(hours) or hours <= 0:
+        raise ValueError("Invalid max_hours")
+
+
 def _sources(protocol):
     expected = protocol["training"]["source_sha256"]
     needed = {f"src/ml4fg/{name}.py" for name in SOURCE_FILES}
@@ -379,16 +402,24 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         raise ValueError("A pilot needs an explicit bounded smoke step count")
     if scratch and (not isinstance(smoke, int) or not 1 <= smoke <= 10 or scratch_dir is None):
         raise ValueError("Scratch runs require 1–10 steps and an explicit scratch_dir")
-    if scratch and not pilot and torch.device(device).type != "cpu":
-        raise ValueError("Synthetic smoke runs use CPU only")
+    if scratch and not pilot and torch.device(device).type not in ("cpu", "mps"):
+        raise ValueError("Synthetic smoke runs use CPU or MPS only")
     resources = run.get("resources", {})
     if not scratch or pilot:
         reservation = resources.get("reservation", {})
-        if reservation.get("provider") == "gcp":
-            from ml4fg.gcp_budget import validate_reservation
+        # Modal and GCP reservations buy T4 time; a local one names the device it binds.
+        cap_device = "t4"
+        if reservation.get("provider") == "local":
+            if variant is None:
+                raise ValueError("A local reservation trains only v2 runs")
+            cap_device = torch.device(device).type
+            validate_local_reservation(reservation, run_key=F.run_key(run), device=cap_device)
         else:
-            from ml4fg.final_budget import validate_reservation
-        validate_reservation(reservation, run_key=None if pilot else F.run_key(run))
+            if reservation.get("provider") == "gcp":
+                from ml4fg.gcp_budget import validate_reservation
+            else:
+                from ml4fg.final_budget import validate_reservation
+            validate_reservation(reservation, run_key=None if pilot else F.run_key(run))
         if reservation.get("purpose") != ("pilot" if pilot else "training"):
             raise ValueError("Reservation purpose does not match this training mode")
         cap = resources.get("max_hours")
@@ -396,7 +427,7 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
             raise ValueError("A finite positive cumulative max_hours cap is required")
         if cap > reservation.get("max_hours", cap):
             raise ValueError("The run's max_hours exceeds its reservation")
-        if variant is not None and cap > V.cap_hours(protocol, run):
+        if variant is not None and cap > V.cap_hours(protocol, run, cap_device):
             raise ValueError("The run's max_hours exceeds the protocol cap")
         max_hours = cap if max_hours is None else max_hours
         if not math.isfinite(max_hours) or not 0 < max_hours <= cap:

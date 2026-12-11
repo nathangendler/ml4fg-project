@@ -28,7 +28,7 @@ def build_jobs(protocol_path, ledger):
     source = M.source_hash(ROOT)
     jobs = []
     for run in protocol["pilot_matrix"]:
-        hours = V.cap_hours(protocol, run)
+        hours = V.cap_hours(protocol, run, "t4")
         timeout = M.train_timeout(hours)
         reservation = B.reservation(job_id(run), purpose="training", run_key=F.run_key(run), gpu="T4",
                                     timeout_seconds=timeout,

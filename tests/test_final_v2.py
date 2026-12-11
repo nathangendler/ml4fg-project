@@ -27,7 +27,7 @@ def protocol():
             "data": {f"size{s}/fold{k}": {"files": {}, "identity": {}} for s in V.SIZES for k in (1, 2, 3)},
             "pilot_matrix": [{"fold": 1, "model": m, "seed": 0, "variant": v} for v in PILOT_VARIANTS for m in V.MODELS],
             "final_matrix": {"variant": None},
-            "caps_hours": {m: {"30": 4.0, "10": 6.0} for m in V.MODELS},
+            "caps_hours": {d: {m: {"30": 4.0, "10": 6.0} for m in V.MODELS} for d in V.DEVICES},
             "training": {"patience": 10, "data_seed": 0, "max_passes": 50, "completion_rule": "budget_allowed",
                          "source_sha256": F.source_fingerprints()}}
 
@@ -71,7 +71,10 @@ def test_the_dry_run_manifest_lists_the_nine_pilot_runs_and_adds_the_final_matri
     (lambda p: p["pilot_matrix"][0]["variant"].update(size=20), "Invalid run variant"),
     (lambda p: p["final_matrix"].update(variant={"data": "v2", "size": 10, "deviation": False}), "pilot variants"),
     (lambda p: p["selection"].update(n_regions=4000), "selection rule"),
-    (lambda p: p["caps_hours"]["xchrom_tf"].update({"10": 0}), "max_hours cap"),
+    (lambda p: p["caps_hours"]["t4"]["xchrom_tf"].update({"10": 0}), "max_hours cap"),
+    (lambda p: p["caps_hours"]["mps"]["xchrom_tf"].update({"10": 0}), "max_hours cap"),
+    (lambda p: p["caps_hours"].pop("mps"), "one table per device"),
+    (lambda p: p["caps_hours"].update(cpu=p["caps_hours"]["t4"]), "one table per device"),
     (lambda p: p["data"].pop("size10/fold1"), "Missing data entry"),
 ])
 def test_the_protocol_rejects_incomplete_or_inconsistent_declarations(protocol, change, message):

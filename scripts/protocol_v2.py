@@ -11,8 +11,16 @@ PATH = ROOT / "results/final/protocol-v2.json"
 PILOT_VARIANTS = [{"data": "v2", "size": 30, "deviation": False},
                   {"data": "v2", "size": 30, "deviation": True},
                   {"data": "v2", "size": 10, "deviation": True}]
-CAPS_HOURS = {"main_reg": {"30": 4.0, "10": 6.0}, "adaln_reg": {"30": 4.0, "10": 6.0},
-              "xchrom_tf": {"30": 0.6, "10": 0.6}}
+CAPS_HOURS = {"t4": {"main_reg": {"30": 4.0, "10": 6.0}, "adaln_reg": {"30": 4.0, "10": 6.0},
+                     "xchrom_tf": {"30": 0.6, "10": 0.6}},
+              "mps": {"main_reg": {"30": 7.4, "10": 11.1}, "adaln_reg": {"30": 7.4, "10": 11.1},
+                      "xchrom_tf": {"30": 0.6, "10": 0.6}}}
+CAPS_BASIS = ("t4 is the T4 that Modal and GCP runs train on; mps is the owner's Mac (Apple M5 Pro, MPS, fp32, where "
+              "the T4 trains in fp16 autocast). The mps transformer caps are the t4 caps x 1.85 = 1 / 0.54, so a Mac run "
+              "gets about the training pairs a T4 run gets: scripts/phase4_timing.py measured 6,556 vs 12,129 training "
+              "pairs/s for main (0.54) and 10,463 vs 19,084 for adaln (0.55) on the Mac vs the T4 "
+              "(results/phase4/timing_mps.json, 60 s per model; results/phase4/timing_t4.json, 150 s per model). "
+              "xchrom_tf ran at 217,516 vs 214,332 (1.01), so its cap is unchanged.")
 
 
 def data_entry(size, number):
@@ -42,6 +50,7 @@ def build():
                                    "folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this "
                                    "field out of the protocol hash."},
         "caps_hours": CAPS_HOURS,
+        "caps_basis": CAPS_BASIS,
         "training": {"patience": 10, "data_seed": 0, "max_passes": 50, "completion_rule": "budget_allowed",
                      "source_sha256": F.source_fingerprints()},
         "evaluation": {"grids": ["test_metacells_x_train_chroms", "test_metacells_x_chr8_chr9"],
@@ -52,7 +61,9 @@ def build():
                        "headline": "held-out stratum per-region Pearson, AUROC, auPR and BCE on both grids, the "
                                    "cross-fitted lineage contrast, and their ceilings"},
         "resources": {"gpu": "T4", "cpu": 2, "memory_gib": 8, "max_containers": 9,
-                      "timeout": "ceil(max_hours x 3600) + 540 seconds"},
+                      "timeout": "ceil(max_hours x 3600) + 540 seconds",
+                      "device_by_path": {"modal": "t4: the fields above", "gcp": "t4: the ml4fg-t4 VM",
+                                         "local": "mps: the owner's Mac, scripts/local_pilot.py"}},
     }
 
 

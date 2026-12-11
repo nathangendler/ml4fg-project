@@ -92,7 +92,7 @@ def preflight(protocol, inputs, ledger, plan):
 
 
 def build_plan(protocol, protocol_relative, protocol_sha256, ledger, runs, store, code_version, archive_sha256, created):
-    caps = {F.run_key(run): V.cap_hours(protocol, run) for run in runs}
+    caps = {F.run_key(run): V.cap_hours(protocol, run, "t4") for run in runs}
     plan_id = f"{protocol['experiment_id']}-pilot-{created.strftime('%Y%m%dT%H%M%SZ')}"
     inputs = {}
     for run in runs:

@@ -27,6 +27,7 @@ from ml4fg.paths import ROOT, fold_root
 SCHEMA = 2
 SIZES = (30, 10)
 MODELS = ("main_reg", "adaln_reg", "xchrom_tf")
+DEVICES = ("t4", "mps")
 FILES = ("regions.tsv.gz", "sequences.h5", "fold.json", "cells.tsv.gz", "metacells.h5ad")
 CELL_ATAC = "data/raw/pbmc.h5"
 SELECTION = {"rule": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
@@ -67,8 +68,11 @@ def scientific_digest(protocol):
     return F.digest({key: value for key, value in protocol.items() if key != "final_matrix"})
 
 
-def cap_hours(protocol, run):
-    return protocol["caps_hours"][run["model"]][str(run["variant"]["size"])]
+def cap_hours(protocol, run, device):
+    """The run's max_hours cap on `device`: "t4" (Modal and GCP) or "mps" (the owner's Mac)."""
+    if device not in DEVICES:
+        raise ValueError(f"No max_hours caps for device {device!r}")
+    return protocol["caps_hours"][device][run["model"]][str(run["variant"]["size"])]
 
 
 def check_protocol(protocol):
@@ -88,11 +92,14 @@ def check_protocol(protocol):
     pilot, variant = protocol["pilot_matrix"], protocol["final_matrix"]["variant"]
     if not pilot or len({F.run_key(r) for r in pilot}) != len(pilot):
         raise ValueError("Empty or duplicate pilot matrix")
-    for model in MODELS:
-        for size in SIZES:
-            cap = protocol["caps_hours"][model][str(size)]
-            if isinstance(cap, bool) or not isinstance(cap, (int, float)) or not math.isfinite(cap) or cap <= 0:
-                raise ValueError(f"Missing positive max_hours cap for {model} at size {size}")
+    if set(protocol["caps_hours"]) != set(DEVICES):
+        raise ValueError(f"caps_hours must hold one table per device: {', '.join(DEVICES)}")
+    for device in DEVICES:
+        for model in MODELS:
+            for size in SIZES:
+                cap = protocol["caps_hours"][device][model][str(size)]
+                if isinstance(cap, bool) or not isinstance(cap, (int, float)) or not math.isfinite(cap) or cap <= 0:
+                    raise ValueError(f"Missing positive max_hours cap for {model} at size {size} on {device}")
     if variant is not None and check_variant(variant) not in [r["variant"] for r in pilot]:
         raise ValueError("The final variant must be one of the pilot variants")
     bundles = {}

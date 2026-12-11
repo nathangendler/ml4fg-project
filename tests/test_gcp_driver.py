@@ -51,7 +51,7 @@ def synthetic(tmp_path_factory):
                 "data": {"size30/fold1": {"files": files, "identity": identity}},
                 "pilot_matrix": [{"fold": 1, "model": m, "seed": 0, "variant": PLAIN} for m in V.MODELS],
                 "final_matrix": {"variant": None},
-                "caps_hours": {m: {"30": 4.0, "10": 6.0} for m in V.MODELS},
+                "caps_hours": {d: {m: {"30": 4.0, "10": 6.0} for m in V.MODELS} for d in V.DEVICES},
                 "cell_atac": {"path": "data/raw/pbmc.h5", "sha256": "fixture"},
                 "training": {"patience": 10, "data_seed": 0, "max_passes": 4, "completion_rule": "budget_allowed",
                              "source_sha256": F.source_fingerprints()}}
@@ -88,7 +88,7 @@ def python(root, *args, env=None, **kwargs):
 
 def make_plan(protocol, ledger, keys, store, path):
     specs = {F.run_key(r): r for r in V.declared_runs(protocol)}
-    caps = {key: V.cap_hours(protocol, specs[key]) for key in keys}
+    caps = {key: V.cap_hours(protocol, specs[key], "t4") for key in keys}
     plan = {"plan_id": "fixture-plan", "store": str(store), "code_version": "fixture", "protocol_path": PROTOCOL,
             "protocol_sha256": hashlib.sha256(dump(protocol).encode()).hexdigest(), "retries": 1,
             "boot_hours_per_session": ledger["overheads"]["boot_hours_per_session"],

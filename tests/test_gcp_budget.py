@@ -93,7 +93,7 @@ def frozen():
             "pilot_matrix": [{"fold": 1, "model": m, "seed": 0, "variant": {"data": "v2", "size": s, "deviation": d}}
                              for s, d in VARIANTS for m in V.MODELS],
             "final_matrix": {"variant": None},
-            "caps_hours": {m: {"30": 4.0, "10": 6.0} for m in V.MODELS},
+            "caps_hours": {d: {m: {"30": 4.0, "10": 6.0} for m in V.MODELS} for d in V.DEVICES},
             "training": {"patience": 10, "data_seed": 0, "max_passes": 50, "completion_rule": "budget_allowed",
                          "source_sha256": F.source_fingerprints()}}
 

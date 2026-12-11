@@ -1,16 +1,33 @@
 {
+  "caps_basis": "t4 is the T4 that Modal and GCP runs train on; mps is the owner's Mac (Apple M5 Pro, MPS, fp32, where the T4 trains in fp16 autocast). The mps transformer caps are the t4 caps x 1.85 = 1 / 0.54, so a Mac run gets about the training pairs a T4 run gets: scripts/phase4_timing.py measured 6,556 vs 12,129 training pairs/s for main (0.54) and 10,463 vs 19,084 for adaln (0.55) on the Mac vs the T4 (results/phase4/timing_mps.json, 60 s per model; results/phase4/timing_t4.json, 150 s per model). xchrom_tf ran at 217,516 vs 214,332 (1.01), so its cap is unchanged.",
   "caps_hours": {
-    "adaln_reg": {
-      "10": 6.0,
-      "30": 4.0
+    "mps": {
+      "adaln_reg": {
+        "10": 11.1,
+        "30": 7.4
+      },
+      "main_reg": {
+        "10": 11.1,
+        "30": 7.4
+      },
+      "xchrom_tf": {
+        "10": 0.6,
+        "30": 0.6
+      }
     },
-    "main_reg": {
-      "10": 6.0,
-      "30": 4.0
-    },
-    "xchrom_tf": {
-      "10": 0.6,
-      "30": 0.6
+    "t4": {
+      "adaln_reg": {
+        "10": 6.0,
+        "30": 4.0
+      },
+      "main_reg": {
+        "10": 6.0,
+        "30": 4.0
+      },
+      "xchrom_tf": {
+        "10": 0.6,
+        "30": 0.6
+      }
     }
   },
   "cell_atac": {
@@ -156,7 +173,7 @@
     "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
     "variant": null
   },
-  "frozen_at_utc": "2026-12-11T19:49:26.161494+00:00",
+  "frozen_at_utc": null,
   "pilot_matrix": [
     {
       "fold": 1,
@@ -252,6 +269,11 @@
   "previous_experiment": "pbmc-replication",
   "resources": {
     "cpu": 2,
+    "device_by_path": {
+      "gcp": "t4: the ml4fg-t4 VM",
+      "local": "mps: the owner's Mac, scripts/local_pilot.py",
+      "modal": "t4: the fields above"
+    },
     "gpu": "T4",
     "max_containers": 9,
     "memory_gib": 8,
@@ -271,7 +293,7 @@
     "seed": 0,
     "units": "val"
   },
-  "status": "frozen",
+  "status": "draft",
   "training": {
     "completion_rule": "budget_allowed",
     "data_seed": 0,
@@ -280,14 +302,14 @@
     "source_sha256": {
       "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
       "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
-      "src/ml4fg/checkpoint.py": "dda645126436dab7d0febaa830995510c877186195ef87faa6bdb82a2fd64b53",
+      "src/ml4fg/checkpoint.py": "c97be1166941aa61426b73e74d399368b703730132770fd4cbeca64f86f43143",
       "src/ml4fg/final_budget.py": "f66a231dab845c5a0de54a03b4f9b03e0bc5f58043169bfbde9383d807019470",
       "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
       "src/ml4fg/final_eval.py": "ddd37fbc66e34af11078940dd54a57c99005e7751f0426b21f5e06286634deb6",
       "src/ml4fg/final_inference.py": "fc7c3bb0dd8f35cb67e80c5910640e25d5f5da95b1da107c2e10af85efccfd7f",
-      "src/ml4fg/final_runs.py": "5d31ecb108a608c61b3f57ac41d34597d0f34121ae713b062b48fe054a70070d",
+      "src/ml4fg/final_runs.py": "a5835edb8c0d396d545e30706c8de88a5feac2d84531b7673b6b0485713f7a88",
       "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
-      "src/ml4fg/final_v2.py": "64184aa9801938594324df7cc7d13ae53e58d085b5ccc8d09987edb3ea43d6a0",
+      "src/ml4fg/final_v2.py": "c5a96c51f374f57236a5da150de62878e21b2a22993ff22e15fbb7d22df870da",
       "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
       "src/ml4fg/gcp_budget.py": "a8a81e7e1108af83fbb7b8d9174ec59f0c403dd0e25095d8e92bdc4e50efc174",
       "src/ml4fg/grid.py": "85ec0e63672ff77987e2c8edc99da8a9b9c3cbb4a6f8f5b8075b42906b12af37",

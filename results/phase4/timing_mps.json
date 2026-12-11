@@ -1,0 +1,102 @@
+{
+  "fold": 1,
+  "smoke": false,
+  "scope": "fold 1 training metacells x train-chromosome regions (training); validation metacells x chr16 (evaluation)",
+  "config": {
+    "seconds": 60.0,
+    "warmup_steps": 50,
+    "seed": 0,
+    "n_train_metacells": 260,
+    "n_val_metacells": 31,
+    "n_train_chrom_regions": 84473,
+    "n_chr16_regions": 3635,
+    "regions_used": 84473,
+    "chr16_regions_used": 3635,
+    "pairs_per_pass": 21962980,
+    "transformer_batch": {
+      "regions": 16,
+      "units": 64
+    },
+    "xchrom_batch_regions": 128
+  },
+  "runtime": {
+    "device": "mps",
+    "gpu": null,
+    "torch": "2.14.1",
+    "cuda": null,
+    "cudnn": null,
+    "python": "3.12.16",
+    "machine": "arm64",
+    "code": {
+      "git_head": "9449d9d2e93e39a07f31415e2e83e1b730ac042b",
+      "git_dirty": true,
+      "source": "git"
+    }
+  },
+  "models": {
+    "main": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": false,
+      "timed_steps": 385,
+      "timed_pairs": 394240,
+      "timed_seconds": 60.13302858298994,
+      "pairs_per_s": 6556.130786858791,
+      "peak_step": {
+        "max_memory_allocated_gb": null,
+        "max_memory_reserved_gb": null,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367,
+        "measured_step_expressed_tfs": {
+          "max": 367,
+          "min": 316
+        }
+      },
+      "eval_seconds": [
+        16.72571301460266,
+        5.0215699672698975
+      ],
+      "last_loss": 0.24240481853485107
+    },
+    "adaln": {
+      "path": "train.Trainer.train_step / Trainer.evaluate",
+      "amp_fp16": false,
+      "timed_steps": 614,
+      "timed_pairs": 628736,
+      "timed_seconds": 60.08951941601117,
+      "pairs_per_s": 10463.322158513885,
+      "peak_step": {
+        "max_memory_allocated_gb": null,
+        "max_memory_reserved_gb": null,
+        "keys_padded": 368,
+        "max_expressed_tfs": 367,
+        "measured_step_expressed_tfs": {
+          "max": 367,
+          "min": 316
+        }
+      },
+      "eval_seconds": [
+        4.260011196136475,
+        4.284584045410156
+      ],
+      "last_loss": 0.3918219804763794
+    },
+    "xchrom_tf": {
+      "path": "train_xchrom.train / train_xchrom.predict_logits",
+      "amp_fp16": false,
+      "timed_regions": 33920,
+      "full_epoch": false,
+      "timed_pairs": 8819200,
+      "timed_seconds": 40.54504066699883,
+      "pairs_per_s": 217516.12169865912,
+      "peak_epoch": {
+        "max_memory_allocated_gb": null,
+        "max_memory_reserved_gb": null
+      },
+      "eval_seconds": [
+        1.116690708004171,
+        0.9932644169894047
+      ],
+      "val_bce": 0.2831892967224121
+    }
+  }
+}

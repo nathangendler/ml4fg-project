@@ -21,12 +21,13 @@ def main(argv=None):
     parser.add_argument("--model", choices=R.PRIMARY)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--run", metavar="KEY", help="A v2 run by key, e.g. fold1/main_reg/seed0/v2-size30-plain")
-    parser.add_argument("--reservation", help="JSON file of the run's GCP reservation (ml4fg.gcp_budget)")
-    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--reservation", help="JSON file of the run's reservation: GCP (ml4fg.gcp_budget) or local "
+                                              "(final_runs.local_reservation)")
+    parser.add_argument("--device", choices=["cpu", "cuda", "mps"], default="cpu")
     parser.add_argument("--max-hours", type=float)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--smoke", type=int, metavar="STEPS")
-    parser.add_argument("--dir", help="Required scratch directory for synthetic CPU smoke")
+    parser.add_argument("--dir", help="Required scratch directory for synthetic smoke (CPU or MPS)")
     args = parser.parse_args(argv)
     try:
         protocol = F.read_json(args.protocol)
@@ -73,7 +74,7 @@ def main(argv=None):
             run = spec
         else:
             if args.dir:
-                parser.error("--dir is only available for CPU smoke")
+                parser.error("--dir is only available for synthetic smoke")
             manifest = F.read_json(path)
             if manifest["protocol_sha256"] != R.protocol_digest(protocol):
                 raise ValueError("Manifest protocol hash mismatch")
