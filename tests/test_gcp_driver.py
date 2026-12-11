@@ -11,6 +11,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import h5py
@@ -217,15 +218,15 @@ def reap(child):
         time.sleep(0.05)
 
 
-def hung_driver(synthetic, tmp_path, plan_change=None):
-    """A smoke driver, in its own process group, whose one run hangs."""
+def hung_driver(synthetic, tmp_path, plan_change=None, child_python=None):
+    """A smoke driver, in its own process group, whose one run hangs (or runs `child_python`)."""
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
     plan, _ = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
     if plan_change:
         plan_change(plan)
         (tmp_path / "plan.json").write_text(dump(plan))
     command = driver(vm, bucket, tmp_path / "plan.json", F.sha256(tmp_path / "plan.json"), marks, smoke="2",
-                     scratch=tmp_path / "scratch", python=hung(tmp_path))
+                     scratch=tmp_path / "scratch", python=child_python or hung(tmp_path))
     child = subprocess.Popen(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return child, bucket, marks
@@ -254,6 +255,45 @@ def test_a_hung_run_is_killed_once_it_passes_its_reserved_hours(synthetic, tmp_p
     status = json.loads((bucket / "driver/status.json").read_text())
     assert status["error"] == f"RuntimeError: {RUNS[0]} ran past its reserved 0.0005 h"
     assert status["runs"][RUNS[0]] == {"state": "failed", "attempts": 1, "exit_codes": [-signal.SIGKILL]}
+
+
+def shell(tmp_path, name, body):
+    """A `--python` running `body` under sh, with the run directory the driver passes after `--dir` in $2."""
+    path = tmp_path / name
+    path.write_text('#!/bin/sh\nwhile [ "$1" != "--dir" ]; do shift; done\n' + body)
+    path.chmod(0o755)
+    return path
+
+
+def test_a_run_may_spend_its_overhead_past_max_hours_without_being_killed(synthetic, tmp_path):
+    slow = shell(tmp_path, "slow.sh", 'sleep 3\nmkdir -p "$2"\necho "{}" > "$2/report.json"\n')
+    child, bucket, _ = hung_driver(synthetic, tmp_path,
+                                   lambda plan: plan["runs"][0].update(max_hours=0.0001, overhead_hours=0.01), slow)
+    try:
+        code = child.wait(timeout=60)
+    finally:
+        reap(child)
+    status = json.loads((bucket / "driver/status.json").read_text())
+    assert code == 0 and status["runs"][RUNS[0]] == {"state": "done", "attempts": 1, "exit_codes": [0],
+                                                     "report_sha256": hashlib.sha256(b"{}\n").hexdigest()}
+
+
+def test_a_run_is_bounded_from_its_first_attempt_not_from_each_retry(synthetic, tmp_path):
+    tried = tmp_path / "tried"
+    flaky = shell(tmp_path, "flaky.sh", f"[ -e {tried} ] && exec sleep 3600\ntouch {tried}\nsleep 4\nexit 1\n")
+    child, bucket, _ = hung_driver(synthetic, tmp_path,
+                                   lambda plan: plan["runs"][0].update(max_hours=0.002, overhead_hours=0.0005), flaky)
+    try:
+        code = child.wait(timeout=60)
+    finally:
+        reap(child)
+    status = json.loads((bucket / "driver/status.json").read_text())
+    assert code == 1 and status["runs"][RUNS[0]] == {"state": "failed", "attempts": 2,
+                                                     "exit_codes": [1, -signal.SIGKILL]}
+    log = (tmp_path / "scratch/driver/logs/driver.log").read_text().splitlines()
+    first = datetime.fromisoformat(next(line for line in log if f" start {RUNS[0]}: " in line).split(" ", 1)[0])
+    elapsed = (datetime.fromisoformat(status["sessions"][-1]["ended_at"]) - first).total_seconds()
+    assert 8.5 < elapsed < 12, f"killed {elapsed:.1f} s after the first attempt began; the bound is 9 s"
 
 
 def test_sigterm_records_the_session_end_and_powers_off(synthetic, tmp_path):

@@ -1,5 +1,6 @@
 """The launcher's plan, preflight and commands, and the collector feeding `final_v2.freeze_selection` from a local
 directory standing in for the bucket that a real driver run filled."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -149,18 +150,21 @@ def test_execute_admits_before_the_vm_starts_and_stops_it_when_the_driver_fails_
 
 
 @pytest.mark.parametrize("fail", [fails_on(lambda argv: argv[-1] == BOOTSTRAP, KeyboardInterrupt()),
-                                  fails_on(lambda argv: argv[:4] == START, subprocess.CalledProcessError(1, "start"))],
-                         ids=["ctrl-c during the bootstrap", "a start that fails after the VM booted"])
+                                  fails_on(lambda argv: argv[:4] == START, subprocess.CalledProcessError(1, "start")),
+                                  fails_on(lambda argv: argv[-1] == "true", KeyboardInterrupt())],
+                         ids=["ctrl-c during the bootstrap", "a start that fails after the VM booted",
+                              "ctrl-c during the ssh wait"])
 def test_execute_stops_the_vm_on_an_interrupt_and_on_a_start_that_fails(pilot, tmp_path, fail):
     ledger, plan, digest = pilot
     commands = P.launch_commands(plan, tmp_path / "plan.json", digest, tmp_path / "code.tar.gz", "python3")
-    calls = []
+    calls, sleeps = [], []
     with pytest.raises((KeyboardInterrupt, subprocess.CalledProcessError)):
-        P.execute(commands, tmp_path / "ledger.json", ledger, plan, gcp(calls, fail))
-    assert calls[-1][:4] == STOP
+        P.execute(commands, tmp_path / "ledger.json", ledger, plan, gcp(calls, fail), sleep=sleeps.append)
+    assert calls[-1][:4] == STOP and sleeps == []
 
 
-def test_a_sigterm_to_the_launcher_during_the_bootstrap_stops_the_vm(pilot, tmp_path):
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP], ids=["SIGTERM", "SIGHUP"])
+def test_a_sigterm_or_sighup_to_the_launcher_during_the_bootstrap_stops_the_vm(pilot, tmp_path, signum):
     ledger, plan, digest = pilot
     (tmp_path / "ledger-in.json").write_text(dump(ledger))
     script = tmp_path / "launcher.py"
@@ -190,8 +194,8 @@ P.execute(commands, {str(tmp_path / 'ledger.json')!r}, json.load(open({str(tmp_p
         assert time.monotonic() < end and child.poll() is None, "the launcher never reached the bootstrap"
         time.sleep(0.05)
     time.sleep(0.2)
-    child.send_signal(signal.SIGTERM)
-    assert child.wait(timeout=30) == 128 + signal.SIGTERM
+    child.send_signal(signum)
+    assert child.wait(timeout=30) == 128 + signum
     assert calls.read_text().splitlines()[-1] == "gcloud compute instances stop"
 
 
@@ -231,6 +235,19 @@ def test_a_restart_sets_and_checks_standard_scheduling_and_a_boot_deadline_befor
                                          BOOTSTRAP]
     assert calls[3][-1] == "--metadata=startup-script=#!/bin/bash\nshutdown -P +15"
     assert F.read_json(tmp_path / "ledger.json")["plans"][0]["starts"] == 1
+
+
+@pytest.mark.parametrize("field, value", [
+    ("provisioningModel", "SPOT"), ("preemptible", True), ("maxRunDuration", {"nanos": 0, "seconds": "14400"}),
+    ("instanceTerminationAction", "STOP"), ("automaticRestart", True), ("onHostMaintenance", "MIGRATE")])
+def test_a_start_is_refused_when_any_one_scheduling_field_is_not_standard(pilot, tmp_path, field, value):
+    ledger, plan, _ = pilot
+    calls = []
+    with pytest.raises(ValueError, match="must be STANDARD, not preemptible"):
+        P.execute(P.start_commands(plan, "0" * 64, "python3"), tmp_path / "ledger.json", G.admit(ledger, plan), plan,
+                  gcp(calls, scheduling=SCHEDULING | {field: value}))
+    assert [label(c) for c in calls] == ["describe", "set-scheduling", "describe"]
+    assert not (tmp_path / "ledger.json").exists()
 
 
 @pytest.fixture
@@ -303,10 +320,12 @@ def test_the_head_fingerprints_cover_the_files_the_protocol_fingerprints():
     assert set(P.head_fingerprints()) == set(F.source_fingerprints())
 
 
-def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(synthetic, tmp_path):
+def test_the_collector_rebuilds_the_results_layout_for_freeze_selection_and_evaluate(synthetic, tmp_path):
     base, protocol = synthetic
+    raw = b"raw cell atac fixture"
+    protocol = protocol | {"cell_atac": {"path": "data/raw/pbmc.h5", "sha256": hashlib.sha256(raw).hexdigest()}}
     ledger = clean_ledger()
-    vm, bucket, marks = vm_tree(tmp_path, synthetic)
+    vm, bucket, marks = vm_tree(tmp_path, (base, protocol))
     specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
     plan, digest = build(protocol, ledger, [specs[k] for k in RUNS], bucket, tmp_path / "plan.json")
     ran = subprocess.run(driver(vm, bucket, tmp_path / "plan.json", digest, marks), cwd=vm, capture_output=True,
@@ -314,6 +333,8 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     assert ran.returncode == 0, ran.stdout + ran.stderr
 
     mac = tree(tmp_path / "mac", base, protocol, G.admit(ledger, plan))
+    (mac / "data/raw").mkdir()
+    (mac / "data/raw/pbmc.h5").write_bytes(raw)
     for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
                                                  "commit", "-qm", "fixture"]):
         subprocess.run(["git", *args], cwd=mac, check=True)
@@ -324,6 +345,7 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     assert json.loads(collected.stdout)["collected"] == RUNS and json.loads(collected.stdout)["plan_closed"] is True
     manifest = json.loads((mac / "results/phase7/pbmc-v2/run_manifest.json").read_text())
     entries = {F.run_key(e): e for e in manifest["runs"]}
+    assert manifest == json.loads((vm / "results/phase7/pbmc-v2/run_manifest.json").read_text())
     on_vm = {F.run_key(e): e for e in json.loads((vm / "results/phase7/pbmc-v2/run_manifest.json").read_text())["runs"]}
     for key, path in zip(RUNS, REPORTS):
         assert entries[key]["report_path"] == str(path) and (mac / path).read_bytes() == (bucket / path).read_bytes()
@@ -343,6 +365,13 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     selection = json.loads(Path(frozen.stdout.strip()).read_text())
     assert [F.run_key(r) for r in selection["runs"]] == RUNS
     assert [m["run"] for m in selection["missing"]] == ["fold1/xchrom_tf/seed0/v2-size30-plain"]
+    evaluated = python(mac, "-c", "from ml4fg import final_runs as R, final_v2 as V, grid; "
+                       "fold, atac = R.synthetic_atac(1); "
+                       "V.raw_cell_atac = lambda fold, path: grid.cell_atac(fold, atac); "
+                       f"print(V.evaluate({frozen.stdout.strip()!r}, 30, 1))")
+    assert evaluated.returncode == 0, evaluated.stderr
+    headline = F.heldout_headline(F.read_json(Path(evaluated.stdout.strip().splitlines()[-1])))
+    assert {"main_reg_s0_v2-size30-plain", "adaln_reg_s0_v2-size30-plain"} <= {row["model"] for row in headline}
 
     repeat = python(mac, *collect, env=gcloud)
     assert repeat.returncode == 0 and json.loads((mac / P.LEDGER).read_text())["plans"][0] == closed
