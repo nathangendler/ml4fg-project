@@ -75,9 +75,9 @@ def tree(path, base, protocol, ledger, data=True):
     return path
 
 
-def python(root, *args, **kwargs):
+def python(root, *args, env=None, **kwargs):
     return subprocess.run([sys.executable, "-s", *map(str, args)], cwd=root, capture_output=True, text=True,
-                          env=os.environ | {"PYTHONPATH": str(root / "src")}, **kwargs)
+                          env=os.environ | {"PYTHONPATH": str(root / "src")} | (env or {}), **kwargs)
 
 
 def make_plan(protocol, ledger, keys, store, path):

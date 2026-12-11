@@ -3,7 +3,8 @@
 A plan is admitted only if the spend recorded so far, the worst case of every plan still open, and the new plan's
 worst case together stay within the cap. A plan's worst case is VM hours at the recorded on-demand price: each run's
 cumulative `max_hours` cap, its per-run overhead once per attempt, the work lost before each retry, and one
-session overhead. Once the driver has ended, measured VM uptime replaces the plan's worst case.
+session overhead. Measured VM uptime replaces the plan's worst case once the plan closes: the driver's sessions, plus
+each counted start the driver never saw, charged at its boot deadline.
 """
 import copy
 import math
@@ -97,6 +98,14 @@ def admit(ledger, plan):
     return out
 
 
+def count_start(ledger, plan_id):
+    """A new ledger with one more VM start on the plan, written before the start command runs."""
+    out = copy.deepcopy(ledger)
+    plan = next(p for p in out["plans"] if p["plan_id"] == plan_id)
+    plan["starts"] = plan.get("starts", 0) + 1
+    return out
+
+
 def session_hours(session, boot_hours):
     """One VM session's uptime: the driver's first to last timestamp plus the boot and shutdown around it."""
     start = datetime.fromisoformat(session["started_at"])
@@ -105,17 +114,22 @@ def session_hours(session, boot_hours):
 
 
 def record_uptime(ledger, plan_id, sessions, final):
-    """Replace a plan's measured uptime with the driver's sessions; close it when the driver has ended."""
+    """Replace a plan's measured uptime with the driver's sessions; close it when `final`. A counted start with no
+    driver session is charged the session overhead its boot deadline allows, plus the boot and shutdown around it."""
     out = copy.deepcopy(ledger)
     plan = next(p for p in out["plans"] if p["plan_id"] == plan_id)
     if plan["status"] == "closed":
         raise ValueError("Plan already closed")
     boot = out["overheads"]["boot_hours_per_session"]
-    hours = sum(session_hours(s, boot) for s in sessions)
+    unseen = max(0, plan.get("starts", 0) - len(sessions))
+    hours = sum(session_hours(s, boot) for s in sessions) + unseen * (plan["worst_case"]["session_overhead_hours"]
+                                                                       + boot)
     rate = hourly_usd(out["price"])
     plan["measured"] = {"sessions": sessions, "vm_hours": hours, "usd_per_vm_hour": rate,
                         "usd": hours * rate + out["price"]["storage_and_egress_usd_per_plan"],
-                        "source": "driver session timestamps plus boot_hours_per_session each, at the recorded price"}
+                        "unseen_starts": unseen,
+                        "source": "driver session timestamps plus boot_hours_per_session each, and session overhead "
+                                  "plus boot_hours_per_session per start the driver never saw, at the recorded price"}
     if final:
         plan["status"] = "closed"
     return out

@@ -106,3 +106,13 @@ def test_run_one_admits_a_gcp_reservation_only_up_to_its_reserved_hours(frozen, 
     monkeypatch.setattr(V, "load", loaded)
     with pytest.raises(RuntimeError, match="past every guard"):
         R.run_one(frozen, run | {"resources": {"reservation": r, "max_hours": 3.0}})
+
+
+def test_a_start_the_driver_never_saw_is_charged_its_boot_deadline(ledger):
+    admitted = G.admit(ledger, plan(ledger, pilot_caps()))
+    sessions = [{"started_at": "2026-12-12T00:00:00+00:00", "last_seen_at": "2026-12-12T01:00:00+00:00"}]
+    twice = G.count_start(G.count_start(admitted, "p1"), "p1")
+    assert twice["plans"][0]["starts"] == 2 and "starts" not in admitted["plans"][0]
+    measured = G.record_uptime(twice, "p1", sessions, final=True)["plans"][0]["measured"]
+    assert measured["vm_hours"] == pytest.approx(1 + 0.05 + (0.25 + 0.05)) and measured["unseen_starts"] == 1
+    assert G.record_uptime(admitted, "p1", sessions, final=True)["plans"][0]["measured"]["vm_hours"] == pytest.approx(1.05)
