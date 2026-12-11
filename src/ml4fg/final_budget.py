@@ -1,6 +1,7 @@
 """Cumulative Modal reservations, before credits, without resetting at month boundaries."""
 import copy
 import math
+import re
 from datetime import date, datetime, timezone
 
 GPU_RATES = {"T4": 0.000164, "L4": 0.000222}
@@ -136,12 +137,23 @@ def reserve(ledger, job_id, *, purpose, run_key, gpu, timeout_seconds, overhead_
     return _refresh(out), copy.deepcopy(r)
 
 
+def concurrent(reservation):
+    """A data-v2 training reservation, whose run key ends in its variant: the only kind that may run beside another
+    worker."""
+    return (reservation["purpose"] == "training"
+            and re.search(r"/v2-size\d+-(plain|deviation)$", reservation["run_key"]) is not None)
+
+
 def dispatch(ledger, job_id, max_workers=1):
     """Bind a reservation to an active worker before calling Modal, while fewer than `max_workers` (at most
-    MAX_WORKERS) run. The replication and interpretation dispatchers keep the default of one."""
+    MAX_WORKERS) run. The replication and interpretation dispatchers keep the default of one; with more, the
+    reservation and every running one must be data-v2 training."""
     out = copy.deepcopy(ledger)
     if not 1 <= max_workers <= MAX_WORKERS:
         raise ValueError(f"At most {MAX_WORKERS} paid workers may run at a time")
+    if max_workers > 1 and not all(concurrent(r) for r in out["replication_budget"]["reservations"]
+                                   if r["job_id"] == job_id or r["status"] == "running"):
+        raise ValueError("Only data-v2 training workers may run beside each other")
     if accounting(out)["running_workers"] >= max_workers:
         raise ValueError("Another paid worker is running" if max_workers == 1 else
                          f"{max_workers} paid workers are already running")

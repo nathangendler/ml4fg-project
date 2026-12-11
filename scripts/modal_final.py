@@ -152,8 +152,9 @@ def validate_dispatch(job, ledger):
     matches = [entry for entry in budget["reservations"] if entry["job_id"] == job["job_id"]]
     if len(matches) != 1 or matches[0] != job["reservation"]:
         raise ValueError("Job reservation does not exactly match the cumulative ledger")
-    if matches[0]["status"] != "running" or not 1 <= totals["running_workers"] <= MAX_WORKERS:
-        raise ValueError(f"Job must be one of at most {MAX_WORKERS} dispatched running workers")
+    limit = 1 if job["schema_version"] == 1 else MAX_WORKERS
+    if matches[0]["status"] != "running" or not 1 <= totals["running_workers"] <= limit:
+        raise ValueError(f"Job must be one of at most {limit} dispatched running workers")
     if (totals["accounted_usd"] + totals["future_inference_reserve_usd"]
             > ledger["budget_usd"] - budget["contingency_usd"] + 1e-9
             or any(totals["by_purpose_usd"][purpose] > cap + 1e-9

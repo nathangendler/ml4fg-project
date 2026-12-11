@@ -41,22 +41,28 @@ def test_incomplete_or_underpriced_reservation_is_rejected(field, value):
         B.validate_reservation(r)
 
 
-def test_jobs_cannot_share_identity_and_at_most_nine_run_concurrently():
+def reserve_v2(x, name, variant="v2-size30-plain"):
+    return B.reserve(x, name, purpose="training", run_key=f"fold1/main_reg/seed0/{variant}", gpu="T4",
+                     timeout_seconds=600)
+
+
+def test_jobs_cannot_share_identity_and_at_most_nine_v2_workers_run_concurrently():
     x, _ = reserve(ledger())
     with pytest.raises(ValueError):
         reserve(x)
-    x, _ = reserve(x, "pilot-l4", gpu="L4")
-    x, _ = B.dispatch(x, "pilot-t4")
+    x, _ = reserve_v2(x, "v2-a")
+    x, _ = reserve_v2(x, "v2-b", "v2-size10-deviation")
+    x, _ = B.dispatch(x, "v2-a")
     with pytest.raises(ValueError, match="Another paid worker is running"):
-        B.dispatch(x, "pilot-l4")
-    x, _ = B.dispatch(x, "pilot-l4", max_workers=9)
+        B.dispatch(x, "v2-b")
+    x, _ = B.dispatch(x, "v2-b", max_workers=9)
     assert B.accounting(x)["running_workers"] == 2
     full = copy.deepcopy(x)
     running = full["replication_budget"]["reservations"]
-    running += [dict(running[0], job_id=f"extra-{i}") for i in range(7)]
+    running += [dict(running[1], job_id=f"extra-{i}") for i in range(7)]
     assert B.accounting(full)["running_workers"] == 9
     extra = copy.deepcopy(full)
-    extra["replication_budget"]["reservations"].append(dict(running[0], job_id="tenth", status="reserved"))
+    extra["replication_budget"]["reservations"].append(dict(running[1], job_id="tenth", status="reserved"))
     with pytest.raises(ValueError, match="9 paid workers are already running"):
         B.dispatch(extra, "tenth", max_workers=9)
     with pytest.raises(ValueError, match="At most 9 paid workers"):
@@ -66,6 +72,25 @@ def test_jobs_cannot_share_identity_and_at_most_nine_run_concurrently():
         B.accounting(extra)
     with pytest.raises(ValueError):
         B.validate_reservation(x["replication_budget"]["reservations"][0], gpu="L4")
+
+
+@pytest.mark.parametrize("purpose,run_key,timeout", [
+    ("inference", "analysis-a", 900), ("pilot", "pilot/T4", 600), ("training", "fold1/main_reg/seed0", 3600),
+    ("inference", "fold1/main_reg/seed0/v2-size30-plain", 900)])
+def test_a_v2_worker_cannot_join_a_running_single_worker_job(purpose, run_key, timeout):
+    x, _ = B.reserve(ledger(), "solo", purpose=purpose, run_key=run_key, gpu="T4", timeout_seconds=timeout)
+    x, _ = B.dispatch(x, "solo")
+    x, _ = reserve_v2(x, "v2-a")
+    with pytest.raises(ValueError, match="Only data-v2 training workers"):
+        B.dispatch(x, "v2-a", max_workers=9)
+
+
+def test_a_single_worker_job_cannot_join_v2_workers_through_max_workers():
+    x, _ = reserve_v2(ledger(), "v2-a")
+    x, _ = B.dispatch(x, "v2-a", max_workers=9)
+    x, _ = B.reserve(x, "solo", purpose="training", run_key="fold1/main_reg/seed0", gpu="T4", timeout_seconds=3600)
+    with pytest.raises(ValueError, match="Only data-v2 training workers"):
+        B.dispatch(x, "solo", max_workers=9)
 
 
 def test_failed_call_retains_full_cost_and_retry_needs_another_reservation():

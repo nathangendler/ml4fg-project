@@ -12,7 +12,9 @@ import torch
 from ml4fg import final_budget as B
 from ml4fg.final_eval import digest
 
-SPEC = importlib.util.spec_from_file_location("modal_final", Path(__file__).resolve().parents[1] / "scripts/modal_final.py")
+ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "results/phase7/pbmc-v2/jobs"
+SPEC = importlib.util.spec_from_file_location("modal_final", ROOT / "scripts/modal_final.py")
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
@@ -83,10 +85,24 @@ def test_dispatch_requires_exact_running_ledger_reservation_and_available_budget
         M.validate_dispatch(job, overbudget)
     concurrent = copy.deepcopy(ledger)
     concurrent["replication_budget"]["reservations"].append(dict(job["reservation"], job_id="second-job"))
-    M.validate_dispatch(job, concurrent)
+    with pytest.raises(ValueError, match="at most 1 dispatched running worker"):
+        M.validate_dispatch(job, concurrent)
     concurrent["replication_budget"]["reservations"] += [dict(job["reservation"], job_id=f"job-{i}") for i in range(8)]
     with pytest.raises(ValueError, match="At most 9 paid workers"):
         M.validate_dispatch(job, concurrent)
+
+
+def test_schema2_jobs_may_run_beside_each_other():
+    ledger = B.initialize({"budget_usd": 30, "budget_applies_across_months": True,
+                           "project_spend_confirmed_usd": 0, "pending_reservation_usd": .5}, "2026-11-29")
+    jobs = [json.loads((JOBS / f"v2-f1-main_reg-{key}-s0.json").read_text())
+            for key in ("v2-size30-plain", "v2-size30-deviation")]
+    for job in jobs:
+        ledger, _ = B.reserve(ledger, job["job_id"], purpose="training", run_key=job["reservation"]["run_key"],
+                              gpu="T4", timeout_seconds=job["timeout_seconds"])
+        ledger, job["reservation"] = B.dispatch(ledger, job["job_id"], max_workers=9)
+    for job in jobs:
+        M.validate_dispatch(job, ledger)
 
 
 def save_checkpoint(directory):
