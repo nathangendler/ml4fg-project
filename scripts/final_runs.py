@@ -1,11 +1,11 @@
-"""Plan, audit, or execute one explicitly bounded PBMC replication run."""
+"""Plan, audit, or execute one explicitly bounded PBMC replication run, or a data-v2 run named by --run."""
 import argparse
 import json
 import sys
 from datetime import date
 from pathlib import Path
 
-from ml4fg import final_eval as F, final_runs as R
+from ml4fg import final_eval as F, final_runs as R, final_v2 as V
 
 
 def main(argv=None):
@@ -20,6 +20,8 @@ def main(argv=None):
     parser.add_argument("--fold", type=int, choices=[1, 2, 3])
     parser.add_argument("--model", choices=R.PRIMARY)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--run", metavar="KEY", help="A v2 run by key, e.g. fold1/main_reg/seed0/v2-size30-plain")
+    parser.add_argument("--reservation", help="JSON file of the run's GCP reservation (ml4fg.gcp_budget)")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--max-hours", type=float)
     parser.add_argument("--resume", action="store_true")
@@ -52,12 +54,22 @@ def main(argv=None):
             print(json.dumps(audit | {"price_verified_date": verified,
                                      "status": "within_budget" if ready else "insufficient_headroom"}, indent=2))
             return 0 if ready else 2
-        if args.fold is None or args.model is None:
-            parser.error("Training/smoke requires --fold and --model")
-        spec = {"fold": args.fold, "model": args.model, "seed": args.seed}
+        if args.run is not None:
+            if args.fold is not None or args.model is not None or not R.v2(protocol):
+                parser.error("--run names a v2 run by key, without --fold or --model")
+            specs = [r for r in V.declared_runs(protocol) if F.run_key(r) == args.run]
+            if len(specs) != 1:
+                raise ValueError(f"Run is not declared in the v2 protocol: {args.run}")
+            spec = specs[0]
+        elif args.fold is None or args.model is None:
+            parser.error("Training/smoke requires --run, or --fold and --model")
+        else:
+            spec = {"fold": args.fold, "model": args.model, "seed": args.seed}
         if args.smoke is not None:
             if not args.dir:
                 parser.error("--smoke requires --dir outside production outputs")
+            if args.reservation:
+                parser.error("--reservation is only for production training")
             run = spec
         else:
             if args.dir:
@@ -69,6 +81,9 @@ def main(argv=None):
             if len(matches) != 1:
                 raise ValueError("Exactly one registered run is required")
             run = matches[0]
+            if args.reservation:
+                reservation = F.read_json(args.reservation)
+                run["resources"] = {"reservation": reservation, "max_hours": reservation["max_hours"]}
         result = R.run_one(protocol, run | {"resume": args.resume}, device=args.device,
                            max_hours=args.max_hours, smoke=args.smoke, scratch_dir=args.dir)
         if args.smoke is None:
