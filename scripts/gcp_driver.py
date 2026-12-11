@@ -4,10 +4,11 @@ Trains the plan's runs one at a time, in plan order, each through `scripts/final
 reservation. While a run trains, new checkpoint files go to the store every `--sync-seconds`; after it ends, its
 checkpoint directory and report do. On a restart it skips every run whose report is local or in the store, and
 resumes a partial run from its checkpoints, pulled back from the store when the local disk lost them. A failed run
-is retried `retries` times (the plan's), then the driver stops. It writes `driver/status.json` to the store after
-every run and every sync, copies its logs to `driver/logs/`, and always ends with the `--power-off` command, on
-success, on error and on SIGTERM. At start it schedules `--deadline` at the plan's worst-case VM hours less the
-hours earlier sessions used, so a hung driver still stops the VM.
+is retried `retries` times (the plan's), then the driver stops. A run still going once its wall time passes its
+reservation's `max_hours + overhead_hours` is killed and fails without a retry. It writes `driver/status.json` to the
+store after every run and every sync tick, copies its logs to `driver/logs/`, and always ends with the `--power-off`
+command, on success, on error and on SIGTERM. At start it schedules `--deadline` at the plan's worst-case VM hours
+less the hours earlier sessions used, so a hung driver still stops the VM.
 
 `--smoke STEPS --scratch DIR` runs the CLI's synthetic CPU smoke instead, with every path under DIR; with a local
 directory as `--store` it exercises the same restart logic without the cloud.
@@ -20,6 +21,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,7 +125,6 @@ class Driver:
                 self.store.delete(key)
         if report is not None and report.exists():
             self.store.put(report, self.key(report))
-        return uploaded
 
     def restore(self, directory):
         """Pull the newest checkpoints and the identity back from the store when the local directory has none."""
@@ -159,6 +160,7 @@ class Driver:
             self.log(f"skip {key}: its report exists")
             self.save_status()
             return
+        began, limit = time.monotonic(), (reservation["max_hours"] + reservation["overhead_hours"]) * 3600
         for _ in range(1 + self.plan["retries"]):
             self.restore(directory)
             resume = bool(list(directory.glob("ckpt-*.pt")))
@@ -174,8 +176,13 @@ class Driver:
                         code = process.wait(timeout=self.args.sync_seconds)
                         break
                     except subprocess.TimeoutExpired:
-                        if directory.exists() and self.sync(directory):
-                            self.save_status()
+                        if directory.exists():
+                            self.sync(directory)
+                        self.save_status()
+                        if time.monotonic() - began > limit:
+                            process.kill()
+                            state |= {"state": "failed", "exit_codes": state["exit_codes"] + [process.wait()]}
+                            raise RuntimeError(f"{key} ran past its reserved {limit / 3600:.4f} h")
             state["exit_codes"].append(code)
             if code == 0 and report.exists():
                 self.sync(directory, report)

@@ -171,6 +171,47 @@ def test_the_driver_powers_off_and_publishes_its_logs_when_a_run_keeps_failing(s
     assert "ended_at" in status["sessions"][0]
 
 
+
+def hung(tmp_path):
+    """A `--python` whose every run hangs: it ignores its arguments and sleeps for an hour."""
+    path = tmp_path / "hang.sh"
+    path.write_text("#!/bin/sh\nexec sleep 3600\n")
+    path.chmod(0o755)
+    return path
+
+
+def test_a_hard_killed_session_is_measured_to_within_a_few_sync_ticks(synthetic, tmp_path):
+    vm, bucket, marks = vm_tree(tmp_path, synthetic)
+    _, digest = make_plan(synthetic[1], F.read_json(ROOT / LEDGER), RUNS[:1], bucket, tmp_path / "plan.json")
+    command = driver(vm, bucket, tmp_path / "plan.json", digest, marks, smoke="2", scratch=tmp_path / "scratch",
+                     python=hung(tmp_path))
+    child = subprocess.Popen(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(6)
+    os.killpg(child.pid, signal.SIGKILL)
+    child.wait()
+    session = json.loads((bucket / "driver/status.json").read_text())["sessions"][-1]
+    assert "ended_at" not in session and G.session_hours(session, 0) * 3600 > 4
+
+
+def test_a_hung_run_is_killed_once_it_passes_its_reserved_hours(synthetic, tmp_path):
+    vm, bucket, marks = vm_tree(tmp_path, synthetic)
+    plan, _ = make_plan(synthetic[1], F.read_json(ROOT / LEDGER), RUNS[:1], bucket, tmp_path / "plan.json")
+    plan["runs"][0] |= {"max_hours": 0.0005, "overhead_hours": 0.0}
+    (tmp_path / "plan.json").write_text(dump(plan))
+    command = driver(vm, bucket, tmp_path / "plan.json", F.sha256(tmp_path / "plan.json"), marks, smoke="2",
+                     scratch=tmp_path / "scratch", python=hung(tmp_path))
+    try:
+        done = subprocess.run(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, capture_output=True,
+                              text=True, timeout=60, start_new_session=True)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["pkill", "-f", str(tmp_path / "hang.sh")])
+        pytest.fail("the driver still waits on a hung run 60 s after its 1.8 s reservation")
+    assert done.returncode == 1 and (marks / "power-off").read_text() == "off\n"
+    status = json.loads((bucket / "driver/status.json").read_text())
+    assert status["error"] == f"RuntimeError: {RUNS[0]} ran past its reserved 0.0005 h"
+    assert status["runs"][RUNS[0]] == {"state": "failed", "attempts": 1, "exit_codes": [-signal.SIGKILL]}
+
 def test_the_driver_refuses_a_plan_whose_hash_differs_and_still_powers_off(tmp_path):
     plan = tmp_path / "plan.json"
     plan.write_text("{}\n")
