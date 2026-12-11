@@ -82,9 +82,10 @@ def test_dispatch_requires_exact_running_ledger_reservation_and_available_budget
     with pytest.raises(ValueError, match="budget or protected reserves"):
         M.validate_dispatch(job, overbudget)
     concurrent = copy.deepcopy(ledger)
-    second = dict(job["reservation"], job_id="another-job")
-    concurrent["replication_budget"]["reservations"].append(second)
-    with pytest.raises(ValueError, match="one paid worker"):
+    concurrent["replication_budget"]["reservations"].append(dict(job["reservation"], job_id="second-job"))
+    M.validate_dispatch(job, concurrent)
+    concurrent["replication_budget"]["reservations"] += [dict(job["reservation"], job_id=f"job-{i}") for i in range(8)]
+    with pytest.raises(ValueError, match="At most 9 paid workers"):
         M.validate_dispatch(job, concurrent)
 
 
@@ -221,8 +222,9 @@ def test_production_passes_resume_and_cumulative_limit_to_the_same_runner(staged
         assert entry["resources"]["reservation"] == reservation
         checkpoint = save_checkpoint(root / "data/processed/phase7/pilot-fixture/pbmc/fold1/main_reg/seed0")
         kwargs["checkpoint_callback"](checkpoint)
-        report = {"status": "budget_stopped", "stopped_by": "budget"}
-        path = root / "results/phase7/pilot-fixture/pbmc/fold1/main_reg/seed0.json"
+        report = {"status": "budget_stopped", "stopped_by": "budget",
+                  "report_path": "results/phase7/pilot-fixture/pbmc/fold1/main_reg/seed0.json"}
+        path = root / report["report_path"]
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps(report))
         return report

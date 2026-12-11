@@ -41,14 +41,25 @@ def test_incomplete_or_underpriced_reservation_is_rejected(field, value):
         B.validate_reservation(r)
 
 
-def test_jobs_cannot_share_identity_or_run_concurrently():
+def test_jobs_cannot_share_identity_and_at_most_nine_run_concurrently():
     x, _ = reserve(ledger())
     with pytest.raises(ValueError):
         reserve(x)
     x, _ = reserve(x, "pilot-l4", gpu="L4")
     x, _ = B.dispatch(x, "pilot-t4")
-    with pytest.raises(ValueError, match="worker"):
-        B.dispatch(x, "pilot-l4")
+    x, _ = B.dispatch(x, "pilot-l4")
+    assert B.accounting(x)["running_workers"] == 2
+    full = copy.deepcopy(x)
+    running = full["replication_budget"]["reservations"]
+    running += [dict(running[0], job_id=f"extra-{i}") for i in range(7)]
+    assert B.accounting(full)["running_workers"] == 9
+    extra = copy.deepcopy(full)
+    extra["replication_budget"]["reservations"].append(dict(running[0], job_id="tenth", status="reserved"))
+    with pytest.raises(ValueError, match="9 paid workers are already running"):
+        B.dispatch(extra, "tenth")
+    extra["replication_budget"]["reservations"][-1]["status"] = "running"
+    with pytest.raises(ValueError, match="At most 9 paid workers"):
+        B.accounting(extra)
     with pytest.raises(ValueError):
         B.validate_reservation(x["replication_budget"]["reservations"][0], gpu="L4")
 

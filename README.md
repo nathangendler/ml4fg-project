@@ -110,6 +110,8 @@ After the runs, freeze a selection and score each (size, fold) on the replicatio
 .venv/bin/python -I scripts/final_evaluate.py --selection results/final/experiments/pbmc-v2/snapshots/<id>/model_selection.json --summary
 ```
 
+`scripts/v2_jobs.py` writes one schema-2 Modal job per pilot run (one T4, two CPU cores, 8 GiB, timeout from the run's cap) and prints each job's maximum cost and whether the ledger would admit them. It reserves and dispatches nothing. Up to nine jobs may run at once.
+
 ## Controlled TF interpretation
 
 The final three-fold controlled analysis is complete: see [findings](results/interpretability/pbmc-controlled-2026-11-30/FINDINGS.md), [tables](results/interpretability/pbmc-controlled-2026-11-30/README.md) and [verification](results/interpretability/pbmc-controlled-2026-11-30/verification.json). All 25 eligible interventions are present, both figures passed visual review, and eight saved outputs regenerate byte for byte. It lives in `src/ml4fg/interpretation/`, preserving the frozen top-level training and evaluation sources. It does not repeat the existing predictive evaluation or bootstrap comparisons. Paired baseline/intervention inference is a separate, focused analysis of `main_reg` seed 0 in each selected fold.

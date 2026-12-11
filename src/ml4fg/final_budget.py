@@ -7,6 +7,9 @@ GPU_RATES = {"T4": 0.000164, "L4": 0.000222}
 CPU_RATE, RAM_RATE = 0.0000131, 0.00000222
 CAPS = {"pilot": 2.0, "training": 20.0, "inference": 5.0}
 TERMINAL = {"complete", "failed", "cancelled"}
+# A training call may run to Modal's 24-hour function limit; its reservation still covers the whole timeout.
+TIMEOUT_LIMITS = {"pilot": 600, "training": 86400, "inference": 3600}
+MAX_WORKERS = 9
 
 
 def _number(value, label, minimum=0):
@@ -31,7 +34,7 @@ def validate_reservation(reservation, *, gpu=None, timeout_seconds=None, run_key
         if expected is not None and r.get(key) != expected:
             raise ValueError(f"Reservation {key} mismatch")
     timeout = _number(r.get("timeout_seconds"), "timeout_seconds", 1)
-    if timeout > (600 if r["purpose"] == "pilot" else 3600):
+    if timeout > TIMEOUT_LIMITS[r["purpose"]]:
         raise ValueError("Reservation exceeds bounded task timeout")
     if r.get("startup_timeout_seconds") != 120 or r.get("shutdown_seconds") != 10:
         raise ValueError("Startup and shutdown must be reserved")
@@ -86,8 +89,8 @@ def accounting(ledger):
         else:
             raise ValueError("Unknown reservation status")
         totals[r["purpose"]] += cost
-    if running > 1:
-        raise ValueError("Only one paid worker may run at a time")
+    if running > MAX_WORKERS:
+        raise ValueError(f"At most {MAX_WORKERS} paid workers may run at a time")
     prior = _number(b.get("prior_accounted_usd"), "prior allowance")
     total = prior + sum(totals.values())
     future_inference = max(0, CAPS["inference"] - totals["inference"])
@@ -104,20 +107,27 @@ def _refresh(ledger):
     return ledger
 
 
+def reservation(job_id, *, purpose, run_key, gpu, timeout_seconds, price_verified_date, overhead_usd=0.10):
+    """A reservation covering the whole timeout, startup, shutdown and overhead; not yet in any ledger."""
+    r = {"schema_version": 1, "job_id": job_id, "purpose": purpose, "run_key": run_key,
+         "gpu": gpu, "cpu": 2, "memory_gib": 8, "timeout_seconds": timeout_seconds,
+         "startup_timeout_seconds": 120, "shutdown_seconds": 10, "overhead_usd": overhead_usd,
+         "rate_usd_per_second": rate(gpu), "status": "reserved",
+         "price_verified_date": price_verified_date,
+         "reserved_at_utc": datetime.now(timezone.utc).isoformat()}
+    r["reserved_usd"] = round((timeout_seconds + 130) * rate(gpu) + overhead_usd, 9)
+    validate_reservation(r)
+    return r
+
+
 def reserve(ledger, job_id, *, purpose, run_key, gpu, timeout_seconds, overhead_usd=0.10):
     """Return a new ledger and reservation, admitting only fully bounded work."""
     out = copy.deepcopy(ledger)
     b = out["replication_budget"]
     if purpose not in CAPS or any(r["job_id"] == job_id for r in b["reservations"]):
         raise ValueError("Invalid purpose or duplicate job ID")
-    r = {"schema_version": 1, "job_id": job_id, "purpose": purpose, "run_key": run_key,
-         "gpu": gpu, "cpu": 2, "memory_gib": 8, "timeout_seconds": timeout_seconds,
-         "startup_timeout_seconds": 120, "shutdown_seconds": 10, "overhead_usd": overhead_usd,
-         "rate_usd_per_second": rate(gpu), "status": "reserved",
-         "price_verified_date": b["price_verified_date"],
-         "reserved_at_utc": datetime.now(timezone.utc).isoformat()}
-    r["reserved_usd"] = round((timeout_seconds + 130) * rate(gpu) + overhead_usd, 9)
-    validate_reservation(r)
+    r = reservation(job_id, purpose=purpose, run_key=run_key, gpu=gpu, timeout_seconds=timeout_seconds,
+                    price_verified_date=b["price_verified_date"], overhead_usd=overhead_usd)
     b["reservations"].append(r)
     a = accounting(out)
     if (a["accounted_usd"] + a["future_inference_reserve_usd"] > 27 + 1e-9
@@ -127,10 +137,10 @@ def reserve(ledger, job_id, *, purpose, run_key, gpu, timeout_seconds, overhead_
 
 
 def dispatch(ledger, job_id):
-    """Bind a reservation to the one active worker before calling Modal."""
+    """Bind a reservation to an active worker before calling Modal; at most MAX_WORKERS run at once."""
     out = copy.deepcopy(ledger)
-    if accounting(out)["running_workers"]:
-        raise ValueError("Another paid worker is running")
+    if accounting(out)["running_workers"] >= MAX_WORKERS:
+        raise ValueError(f"{MAX_WORKERS} paid workers are already running")
     r = next(r for r in out["replication_budget"]["reservations"] if r["job_id"] == job_id)
     if r["status"] != "reserved":
         raise ValueError("Job is not reserved")

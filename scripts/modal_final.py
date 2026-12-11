@@ -3,8 +3,9 @@
 Use ``modal run scripts/modal_final.py --job results/phase7/.../job.json``.
 The existing ml4fg-pbmc-replication Volume holds project-relative input paths.
 This module never creates a Volume, uploads inputs, trains on import, or retries.
-Each invocation runs one GPU job; the shared budget ledger permits one active job.
+Each invocation runs one GPU job; the shared budget ledger permits up to nine active jobs.
 Pilot jobs run the three primary models sequentially in isolated scratch paths.
+Schema-2 jobs train one data-v2 run in a single call whose timeout follows its max_hours cap.
 Download the job result and checkpoint/identity files, then call verify_checkpoint
 on those downloaded files to verify persistence independently of the writer.
 
@@ -29,7 +30,18 @@ VOLUME_NAME = "ml4fg-pbmc-replication"
 MODELS = ("main_reg", "adaln_reg", "xchrom_tf")
 PILOT_TIMEOUT = 600
 TRAIN_TIMEOUT = 3600
+LONG_TRAIN_TIMEOUT = 86400
+TIMEOUT_MARGIN = 540
 STARTUP_TIMEOUT = 120
+MAX_CONTAINERS = 9
+INPUT_PREFIXES = ("data/processed/pbmc/", "data/processed/pbmc_v2/", "data/processed/phase7/", "results/phase7/",
+                  "results/final/")
+
+
+def train_timeout(max_hours):
+    """A schema-2 call's timeout: the cumulative cap plus the margin for preparation, sampler replay, checkpoint and
+    validation work and stop-boundary overshoot that the replication's chunks used."""
+    return math.ceil(max_hours * 3600) + TIMEOUT_MARGIN
 
 
 def relative_path(value):
@@ -75,12 +87,13 @@ def copy_verified(source, destination, expected, *, replace=False):
 def validate_job(job):
     from ml4fg.final_budget import validate_reservation
 
-    if job.get("schema_version") != 1 or not re.fullmatch(r"[a-zA-Z0-9_-]+", job.get("job_id", "")):
+    schema = job.get("schema_version")
+    if schema not in (1, 2) or not re.fullmatch(r"[a-zA-Z0-9_-]+", job.get("job_id", "")):
         raise ValueError("Invalid job schema or ID")
     mode, gpu, timeout = job.get("mode"), job.get("gpu"), job.get("timeout_seconds")
-    if mode not in ("pilot", "train") or gpu not in ("T4", "L4"):
-        raise ValueError("Only pilot/train jobs on T4 or L4 are supported")
-    maximum = PILOT_TIMEOUT if mode == "pilot" else TRAIN_TIMEOUT
+    if mode not in ("pilot", "train") or gpu not in ("T4", "L4") or (schema == 2 and mode != "train"):
+        raise ValueError("Only pilot/train jobs on T4 or L4 are supported, and schema 2 only trains")
+    maximum = PILOT_TIMEOUT if mode == "pilot" else TRAIN_TIMEOUT if schema == 1 else LONG_TRAIN_TIMEOUT
     if type(timeout) is not int or not 1 <= timeout <= maximum:
         raise ValueError("Job timeout exceeds its bounded mode")
     runs = job.get("runs", [])
@@ -102,6 +115,13 @@ def validate_job(job):
             raise ValueError("Training dispatch requires exactly one run")
         r = runs[0]
         run_key = f"fold{r['fold']}/{r['model']}/seed{r['seed']}"
+        if schema == 2:
+            from ml4fg.final_eval import variant_key
+            from ml4fg.final_v2 import check_variant
+
+            run_key += f"/{variant_key(check_variant(r.get('variant')))}"
+            if timeout != train_timeout(r["resources"]["max_hours"]):
+                raise ValueError("A schema-2 timeout must be its max_hours cap plus the fixed margin")
     reservation = job.get("reservation", {})
     validate_reservation(reservation, gpu=gpu, timeout_seconds=timeout, run_key=run_key)
     if (reservation.get("job_id") != job["job_id"]
@@ -114,7 +134,7 @@ def validate_job(job):
         raise ValueError("Explicit hashed inputs are required")
     for path, digest in job["inputs"].items():
         relative_path(path)
-        if not path.startswith(("data/processed/pbmc/", "data/processed/phase7/", "results/phase7/", "results/final/")):
+        if not path.startswith(INPUT_PREFIXES):
             raise ValueError("Job inputs must be data or result artifacts, never executable source")
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("Invalid input SHA-256")
@@ -124,7 +144,7 @@ def validate_job(job):
 
 def validate_dispatch(job, ledger):
     """A detached reservation is insufficient: require the current cumulative ledger."""
-    from ml4fg.final_budget import accounting
+    from ml4fg.final_budget import MAX_WORKERS, accounting
 
     validate_job(job)
     totals = accounting(ledger)
@@ -132,8 +152,8 @@ def validate_dispatch(job, ledger):
     matches = [entry for entry in budget["reservations"] if entry["job_id"] == job["job_id"]]
     if len(matches) != 1 or matches[0] != job["reservation"]:
         raise ValueError("Job reservation does not exactly match the cumulative ledger")
-    if matches[0]["status"] != "running" or totals["running_workers"] != 1:
-        raise ValueError("Job must be the ledger's single dispatched running worker")
+    if matches[0]["status"] != "running" or not 1 <= totals["running_workers"] <= MAX_WORKERS:
+        raise ValueError(f"Job must be one of at most {MAX_WORKERS} dispatched running workers")
     if (totals["accounted_usd"] + totals["future_inference_reserve_usd"]
             > ledger["budget_usd"] - budget["contingency_usd"] + 1e-9
             or any(totals["by_purpose_usd"][purpose] > cap + 1e-9
@@ -211,8 +231,7 @@ def execute_job(job_relative, job_sha256, commit):
                              checkpoint_callback=publish, smoke=job["smoke_steps"] if pilot else None,
                              scratch_dir=scratch, pilot=pilot)
             reports.append(report)
-            report_path = scratch / "report.json" if pilot else PROJECT_ROOT / (
-                f"results/phase7/{protocol['experiment_id']}/pbmc/fold{run['fold']}/{run['model']}/seed{run['seed']}.json")
+            report_path = scratch / "report.json" if pilot else PROJECT_ROOT / report["report_path"]
             copy_verified(report_path, VOLUME_ROOT / report_path.relative_to(PROJECT_ROOT),
                           file_hash(report_path), replace=not pilot)
             commit()
@@ -252,7 +271,7 @@ if modal is not None:
 
     @app.function(image=image, gpu="T4", cpu=(2, 2), memory=(8192, 8192),
                   volumes={str(VOLUME_ROOT): volume}, timeout=PILOT_TIMEOUT, startup_timeout=STARTUP_TIMEOUT,
-                  retries=0, max_containers=1, min_containers=0, buffer_containers=0,
+                  retries=0, max_containers=MAX_CONTAINERS, min_containers=0, buffer_containers=0,
                   scaledown_window=2, single_use_containers=True)
     def run_job(job_relative: str, job_sha256: str):
         return execute_job(job_relative, job_sha256, volume.commit)
