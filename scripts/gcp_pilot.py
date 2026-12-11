@@ -322,7 +322,7 @@ def collect(args):
     plan = next((p for p in ledger["plans"] if p["plan_id"] == args.plan_id), None)
     if plan is None:
         raise ValueError(f"No plan {args.plan_id} in the ledger")
-    store = open_store(args.store or plan["store"])
+    store = open_store(plan["store"])
     with tempfile.TemporaryDirectory() as scratch:
         if store.get("driver/status.json", Path(scratch) / "status.json"):
             status = json.loads((Path(scratch) / "status.json").read_text())
@@ -392,7 +392,6 @@ def main(argv=None):
     one.add_argument("--vm-python", default="python3")
     two = sub.add_parser("collect")
     two.add_argument("--plan-id", required=True)
-    two.add_argument("--store", help="Defaults to the plan's store")
     two.add_argument("--final", action="store_true",
                      help="Close the plan although the driver did not complete (the VM must be TERMINATED)")
     args = parser.parse_args(argv)

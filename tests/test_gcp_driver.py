@@ -100,7 +100,9 @@ def make_plan(protocol, ledger, keys, store, path):
 def driver(root, store, plan_path, digest, marks, **extra):
     args = [root / "scripts/gcp_driver.py", "--store", store, "--plan", plan_path, "--plan-sha256", digest,
             "--device", "cpu", "--sync-seconds", "0.1", "--power-off", f"echo off >> {marks / 'power-off'}",
-            "--deadline", f"echo {{minutes}} >> {marks / 'deadline'}"]
+            "--deadline", f"echo {{minutes}} >> {marks / 'deadline'}", "--uptime", marks / "uptime"]
+    if not (marks / "uptime").exists():
+        (marks / "uptime").write_text("0.00 0.00\n")
     for key, value in extra.items():
         args += [f"--{key}", value]
     return [sys.executable, "-s", *map(str, args)]
@@ -174,6 +176,19 @@ def test_the_driver_powers_off_and_publishes_its_logs_when_a_run_keeps_failing(s
     assert status["runs"][RUNS[0]] == {"state": "failed", "attempts": 2, "exit_codes": [2, 2]}
     assert "Scratch runs require 1–10 steps" in (bucket / f"driver/logs/{RUNS[0].replace('/', '_')}.log").read_text()
     assert "ended_at" in status["sessions"][0]
+
+
+def test_a_session_starts_at_kernel_boot_and_its_deadline_counts_the_time_before_the_driver(synthetic, tmp_path):
+    vm, bucket, marks = vm_tree(tmp_path, synthetic)
+    plan, digest = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
+    (marks / "uptime").write_text("600.00 1200.00\n")
+    command = driver(vm, bucket, tmp_path / "plan.json", digest, marks, smoke="11", scratch=tmp_path / "scratch")
+    done = subprocess.run(command, cwd=vm, env=os.environ | {"PYTHONPATH": str(vm / "src")}, capture_output=True,
+                          text=True, timeout=300)
+    assert done.returncode == 1 and (marks / "power-off").read_text() == "off\n"
+    assert int((marks / "deadline").read_text()) == math.ceil((plan["worst_case"]["vm_hours"] - 0.05) * 60) - 10 == 287
+    session = json.loads((bucket / "driver/status.json").read_text())["sessions"][0]
+    assert 600 <= G.session_hours(session, 0) * 3600 < 900
 
 
 

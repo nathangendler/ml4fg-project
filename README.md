@@ -119,7 +119,7 @@ The pilot runs on the Google Cloud T4 VM `ml4fg-t4` instead, one run at a time. 
 .venv/bin/python -I scripts/gcp_pilot.py collect --plan-id <plan id>
 ```
 
-After a host maintenance stop, a failed run or a failed launch, the plan stays admitted. `launch --restart <plan id> --execute` runs the start commands again under the admitted worst case; the driver skips finished runs and resumes the partial one. To give up on a plan, stop the VM and run `collect --plan-id <plan id> --final`. That closes it at the driver's measured sessions plus 0.3 VM hours for each start the driver never recorded, and works when the store has no driver status at all.
+After a host maintenance stop, a failed run or a failed launch, the plan stays admitted. `launch --restart <plan id> --execute` runs the start commands again under the admitted worst case; the driver skips finished runs and resumes the partial one. A restart does not re-check credit, and each start the driver never recorded adds 0.3 VM hours ($0.17) beyond the admitted worst case. To give up on a plan, stop the VM and run `collect --plan-id <plan id> --final`. That closes it at the driver's measured sessions plus 0.3 VM hours for each start the driver never recorded, and works when the store has no driver status at all.
 
 The startup script stays in the VM's metadata after a plan closes, so any later boot, including a manual one, powers off after 15 minutes. Remove it before using the VM by hand: `gcloud compute instances remove-metadata ml4fg-t4 --project=ml4fg-scatac --zone=us-central1-a --keys=startup-script`.
 

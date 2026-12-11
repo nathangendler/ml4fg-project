@@ -284,6 +284,21 @@ def test_collect_final_closes_a_plan_whose_driver_never_ran_at_its_boot_deadline
     assert closed.returncode == 0, closed.stderr
     assert ledger_plan()["status"] == "closed" and ledger_plan()["measured"]["vm_hours"] == pytest.approx(2 * 0.3)
 
+
+def test_collect_reads_only_the_plans_own_store(closing, tmp_path):
+    collect, ledger_plan = closing
+    sessions = [{"started_at": "2026-12-11T00:00:00+00:00", "last_seen_at": "2026-12-12T06:00:00+00:00",
+                 "ended_at": "2026-12-12T06:00:00+00:00"}]
+    (tmp_path / "bucket/driver/status.json").write_text(dump({"plan_id": ledger_plan()["plan_id"], "state": "failed",
+                                                              "sessions": sessions, "runs": {}}))
+    (tmp_path / "vm-status").write_text("TERMINATED\n")
+    (tmp_path / "typo").mkdir()
+    typo = collect("--store", str(tmp_path / "typo"), "--final")
+    assert typo.returncode == 2 and ledger_plan()["status"] == "admitted" and "measured" not in ledger_plan()
+    closed = collect("--final")
+    assert closed.returncode == 0 and ledger_plan()["measured"]["vm_hours"] == pytest.approx(30.05 + 0.3)
+
+
 def test_the_head_fingerprints_cover_the_files_the_protocol_fingerprints():
     assert set(P.head_fingerprints()) == set(F.source_fingerprints())
 
@@ -302,7 +317,7 @@ def test_the_collector_rebuilds_the_results_layout_for_freeze_selection(syntheti
     for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
                                                  "commit", "-qm", "fixture"]):
         subprocess.run(["git", *args], cwd=mac, check=True)
-    collect = [mac / "scripts/gcp_pilot.py", "collect", "--plan-id", plan["plan_id"], "--store", bucket]
+    collect = [mac / "scripts/gcp_pilot.py", "collect", "--plan-id", plan["plan_id"]]
     gcloud = fake_gcloud(tmp_path, "TERMINATED")
     collected = python(mac, *collect, env=gcloud)
     assert collected.returncode == 0, collected.stderr

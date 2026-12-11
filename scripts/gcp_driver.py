@@ -7,8 +7,9 @@ resumes a partial run from its checkpoints, pulled back from the store when the 
 is retried `retries` times (the plan's), then the driver stops. A run still going once its wall time passes its
 reservation's `max_hours + overhead_hours` is killed and fails without a retry. It writes `driver/status.json` to the
 store after every run and every sync tick, copies its logs to `driver/logs/`, and always ends with the `--power-off`
-command, on success, on error and on SIGTERM. At start it schedules `--deadline` at the plan's worst-case VM hours
-less the hours earlier sessions used, so a hung driver still stops the VM.
+command, on success, on error and on SIGTERM. A session starts at kernel boot (`--uptime`). At start it schedules
+`--deadline` at the plan's worst-case VM hours less the hours its sessions used, this boot's included, so a hung
+driver still stops the VM.
 
 `--smoke STEPS --scratch DIR` runs the CLI's synthetic CPU smoke instead, with every path under DIR; with a local
 directory as `--store` it exercises the same restart logic without the cloud.
@@ -23,7 +24,7 @@ import subprocess
 import sys
 import time
 import traceback
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,7 +66,8 @@ class Driver:
             if old["plan_sha256"] != plan_sha256:
                 raise ValueError("The store holds another plan's status; use a new store prefix")
             self.status["sessions"], self.status["runs"] = old["sessions"], old["runs"]
-        self.status["sessions"].append({"started_at": now(), "last_seen_at": now()})
+        booted = datetime.now(timezone.utc) - timedelta(seconds=float(Path(args.uptime).read_text().split()[0]))
+        self.status["sessions"].append({"started_at": booted.isoformat(), "last_seen_at": now()})
 
     def log(self, message):
         line = f"{now()} {message}"
@@ -90,10 +92,10 @@ class Driver:
     def schedule_deadline(self):
         from ml4fg.gcp_budget import session_hours
         boot = self.plan["boot_hours_per_session"]
-        used = sum(session_hours(s, boot) for s in self.status["sessions"][:-1]) + boot
+        used = sum(session_hours(s, boot) for s in self.status["sessions"])
         remaining = self.plan["worst_case"]["vm_hours"] - used
         if remaining <= 0:
-            raise RuntimeError(f"Earlier sessions used {used:.2f} of the plan's {self.plan['worst_case']['vm_hours']:.2f} VM hours")
+            raise RuntimeError(f"Sessions used {used:.2f} of the plan's {self.plan['worst_case']['vm_hours']:.2f} VM hours")
         self.hook(self.args.deadline, minutes=math.ceil(remaining * 60))
 
     def paths(self, key):
@@ -241,6 +243,7 @@ def main(argv=None):
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--sync-seconds", type=float, default=60)
     parser.add_argument("--python", default=sys.executable)
+    parser.add_argument("--uptime", default="/proc/uptime", help="Seconds since kernel boot; a session starts at boot")
     parser.add_argument("--smoke", type=int, metavar="STEPS")
     parser.add_argument("--scratch", help="Smoke only: every local path goes under this directory")
     args = parser.parse_args(argv)
