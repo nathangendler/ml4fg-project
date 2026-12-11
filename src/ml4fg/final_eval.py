@@ -326,10 +326,7 @@ def score_rows(fold, model, seed, scored):
 
 
 def evaluate_selection(selection_path, number, out=None, from_predictions=False, device="cpu"):
-    from ml4fg.final_inference import infer_run
-    from ml4fg.final_scoring import fit_baselines, score_predictions, score_final_baselines, json_compatible
     from ml4fg.grid import cell_atac
-    from ml4fg.metrics import sigmoid
 
     selection_path = Path(selection_path).resolve()
     selection = read_json(selection_path)
@@ -354,22 +351,37 @@ def evaluate_selection(selection_path, number, out=None, from_predictions=False,
     if out is not None and Path(out).resolve() != output:
         raise ValueError(f"Output must belong to frozen snapshot: {output}")
     fold = load_fold(number, sequences=not from_predictions)
-    fitted = fit_baselines(fold)
     # Member alignment is independently checked against metacell counts before scoring.
     cells_atac = cell_atac(fold, ad.read_h5ad(PROCESSED / "atac.h5ad"))
-    ceiling_cache = {}
-    result = {"schema_version": SCHEMA, "fold": number, "heldout_lineage": FOLDS[number],
+    header = {"schema_version": SCHEMA, "fold": number, "heldout_lineage": FOLDS[number],
               "selection_sha256": sha256(selection_path), "protocol_sha256": selection["protocol_sha256"],
               "selected_complete": selection["selected_complete"], "reference_complete": selection["reference_complete"],
-              "descriptive_only": selection["descriptive_only"], "full_study_claim": None,
-              "fitted_baselines": fitted, "models": {}}
+              "descriptive_only": selection["descriptive_only"], "full_study_claim": None}
+    scored = [{"name": f"{run['model']}_s{run['seed']}", "label": run["model"], "seed": run["seed"],
+               "run": run | {"checkpoint_path": str(resolve(run["checkpoint_path"]))},
+               "provenance": {"model": run["model"], "seed": run["seed"], "fold": number, "data_identity": identity,
+                              "checkpoint_sha256": run["checkpoint_sha256"], "selection_sha256": sha256(selection_path),
+                              "protocol_sha256": selection["protocol_sha256"]}} for run in runs]
+    return score_fold(fold, number, scored, output, header, cells_atac=cells_atac,
+                      from_predictions=from_predictions, device=device)
+
+
+def score_fold(fold, number, runs, output, header, *, cells_atac, from_predictions=False, device="cpu"):
+    """Predict (or reload the saved predictions of) each of `runs` on the final grids, score them and the baselines
+    refitted on `fold`, and write evaluation.json and scores.tsv under `output`. Each run is a dict of `name` (file
+    stem), `label` (scores.tsv model), `seed`, `run` (the `final_inference.infer_run` input) and `provenance` (bound
+    into the prediction metadata)."""
+    from ml4fg.final_inference import infer_run
+    from ml4fg.final_scoring import fit_baselines, score_predictions, score_final_baselines, json_compatible
+    from ml4fg.metrics import sigmoid
+
+    output = Path(output)
+    ceiling_cache = {}
+    result = header | {"fitted_baselines": fit_baselines(fold), "models": {}}
     rows = []
-    for run in runs:
-        name = f"{run['model']}_s{run['seed']}"
+    for entry in runs:
+        name, provenance = entry["name"], entry["provenance"]
         path, metadata_path = output / "preds" / f"{name}.npz", output / f"{name}.metadata.json"
-        provenance = {"model": run["model"], "seed": run["seed"], "fold": number, "data_identity": identity,
-                      "checkpoint_sha256": run["checkpoint_sha256"], "selection_sha256": sha256(selection_path),
-                      "protocol_sha256": selection["protocol_sha256"]}
         if path.exists() and metadata_path.exists():
             logits = load_predictions(path, read_json(metadata_path), fold, provenance)
         elif path.exists() or metadata_path.exists():
@@ -377,15 +389,16 @@ def evaluate_selection(selection_path, number, out=None, from_predictions=False,
         elif from_predictions:
             raise ValueError(f"Missing saved predictions or metadata: {path}")
         else:
-            logits = infer_run(fold, run | {"checkpoint_path": str(resolve(run["checkpoint_path"]))}, device=device)
+            logits = infer_run(fold, entry["run"], device=device)
             metadata = save_predictions(path, logits, fold, provenance)
             metadata["runtime"] = {"python": platform.python_version(), "torch": torch.__version__, "device": device}
             write_once(metadata_path, metadata)
         scored = score_predictions(fold, sigmoid(logits), cells_atac=cells_atac, ceiling_cache=ceiling_cache)
         result["models"][name] = scored
-        rows.extend(score_rows(number, run["model"], run["seed"], scored))
+        rows.extend(score_rows(number, entry["label"], entry["seed"], scored))
         print(f"Scored fold {number}: {name}", flush=True)
-    baseline_scores = score_final_baselines(fold, fitted, cells_atac=cells_atac, ceiling_cache=ceiling_cache)
+    baseline_scores = score_final_baselines(fold, result["fitted_baselines"], cells_atac=cells_atac,
+                                            ceiling_cache=ceiling_cache)
     result.update(baseline_scores)
     for name, scored in baseline_scores["baselines"].items():
         rows.extend(score_rows(number, name, None, scored))
@@ -401,3 +414,29 @@ def evaluate_selection(selection_path, number, out=None, from_predictions=False,
         raise ValueError("Refusing to overwrite scores.tsv")
     tsv.write_text(buffer.getvalue())
     return output / "evaluation.json"
+
+
+HEADLINE = {"pearson": ("pearson_mean", "pearson_ceiling_mean"), "auroc": ("auroc_mean", "oracle_auroc_mean"),
+            "auprc": ("auprc_mean", "oracle_auprc_mean"), "bce": ("bce", "oracle_bce")}
+
+
+def heldout_headline(evaluation):
+    """One row per model or baseline and final grid: held-out-stratum per-region Pearson, AUROC, auPR and BCE over
+    all regions, the combined stratum's cross-fitted lineage contrast, and the matching ceilings (None where
+    unavailable)."""
+    rows = []
+    for name, scored in list(evaluation["models"].items()) + list(evaluation["baselines"].items()):
+        for grid_name, grid in scored["grids"].items():
+            held, combined = grid["strata"]["heldout"], grid["strata"]["combined"]
+            metrics = (held.get("metrics") or {}).get("all") or {}
+            ceilings = (held.get("ceilings") or {}).get("all") or {}
+            contrast = (combined.get("metrics") or {}).get("differential") or {}
+            contrast_ceiling = (combined.get("ceilings") or {}).get("differential") or {}
+            row = {"fold": evaluation["fold"], "model": name, "role": grid.get("role", "model"), "grid": grid_name,
+                   "status": held["status"], "n_heldout_units": held["n_units"]}
+            row |= {key: metrics.get(metric) for key, (metric, _) in HEADLINE.items()}
+            row["contrast"] = contrast.get("contrast")
+            row |= {f"{key}_ceiling": ceilings.get(ceiling) for key, (_, ceiling) in HEADLINE.items()}
+            row["contrast_ceiling"] = contrast_ceiling.get("contrast_ceiling")
+            rows.append(row)
+    return rows

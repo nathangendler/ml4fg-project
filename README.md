@@ -102,6 +102,14 @@ The final experiments train the three models on data v2 (`data/processed/pbmc_v2
 .venv/bin/python -I scripts/final_runs.py --protocol results/final/protocol-v2.json --dry-run
 ```
 
+After the runs, freeze a selection and score each (size, fold) on the replication's grids and strata. Each run's selection BCE is replayed before its test predictions; deviation models predict training chromosomes with the observed offset and chr8/chr9 with the mean head. Ceilings use the raw 10x matrix through v2's `atac_index`. `--summary` writes the held-out lineage headline table to the snapshot's `SUMMARY.md`.
+
+```bash
+.venv/bin/python -I scripts/final_evaluate.py --protocol results/final/protocol-v2.json --runs results/phase7/pbmc-v2/run_manifest.json --freeze-selection --snapshot <id>
+.venv/bin/python -I scripts/final_evaluate.py --selection results/final/experiments/pbmc-v2/snapshots/<id>/model_selection.json --size 30 --fold 1
+.venv/bin/python -I scripts/final_evaluate.py --selection results/final/experiments/pbmc-v2/snapshots/<id>/model_selection.json --summary
+```
+
 ## Controlled TF interpretation
 
 The final three-fold controlled analysis is complete: see [findings](results/interpretability/pbmc-controlled-2026-11-30/FINDINGS.md), [tables](results/interpretability/pbmc-controlled-2026-11-30/README.md) and [verification](results/interpretability/pbmc-controlled-2026-11-30/verification.json). All 25 eligible interventions are present, both figures passed visual review, and eight saved outputs regenerate byte for byte. It lives in `src/ml4fg/interpretation/`, preserving the frozen top-level training and evaluation sources. It does not repeat the existing predictive evaluation or bootstrap comparisons. Paired baseline/intervention inference is a separate, focused analysis of `main_reg` seed 0 in each selected fold.

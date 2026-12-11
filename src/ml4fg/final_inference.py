@@ -8,12 +8,31 @@ import torch
 
 from ml4fg import train as T
 from ml4fg import train_xchrom as tx
-from ml4fg.model import AdaLNModel, CrossAttnModel, SEQ_LEN
+from ml4fg.folds import fraction_open
+from ml4fg.model import AdaLNModel, CrossAttnModel, SEQ_LEN, region_offsets
 from ml4fg.xchrom import DROPOUT, XChrom
 
 TRANSFORMERS = {"main": CrossAttnModel, "main_reg": CrossAttnModel,
                 "adaln": AdaLNModel, "adaln_reg": AdaLNModel}
 XCHROM_INPUT = {"xchrom": "rna", "xchrom_tf": "tf"}
+OFFSETS = {"test_metacells_x_train_chroms": "observed training-metacell offset",
+           "test_metacells_x_chr8_chr9": "sequence-only mean head"}
+
+
+def deviation(run):
+    return bool((run.get("variant") or {}).get("deviation", False))
+
+
+def offset_sources(run):
+    """Which offset each final grid's predictions add, for a deviation run; None for a plain run."""
+    return dict(OFFSETS) if deviation(run) else None
+
+
+def training_offsets(fold, cols):
+    """The observed offsets of region columns `cols`, from the fold's training metacells only."""
+    mc = fold["metacells"]
+    train = np.flatnonzero((mc.obs["split"] == "train").to_numpy())
+    return region_offsets(fraction_open(mc).tocsr()[train][:, cols].toarray())[1]
 
 
 def _selected_loop(state, model):
@@ -102,26 +121,28 @@ def _prepare_inference(fold, run, units, cols, device):
         n_tf = len(mc.uns["tfs"])
         if cells.shape[1] != n_tf:
             raise ValueError("TF inputs disagree with the fold's ordered TF list")
-        model = TRANSFORMERS[name](n_tf, dropout=dropout)
+        model = TRANSFORMERS[name](n_tf, dropout=dropout, **({"deviation": True} if deviation(run) else {}))
     else:
         if config.get("cell_input", kind) != kind:
             raise ValueError("run cell_input config disagrees with XChrom model family")
-        model = XChrom(cells.shape[1])
+        model = XChrom(cells.shape[1], deviation=deviation(run))
     model.load_state_dict(weights, strict=True)
     model.to(dev).eval()
     return name, model, seqs, cells, dev, info
 
 
-def _predict(name, model, seqs, cells, dev, amp=False):
+def _predict(name, model, seqs, cells, dev, amp=False, offset=None):
+    """A deviation model adds `offset` (regions,), or its mean head's logits where that is None."""
     with torch.inference_mode():
         if name in TRANSFORMERS:
             # Pairs.y is used only for its shape by the existing prediction delegate.
             data = T.Pairs(torch.as_tensor(seqs, device=dev),
                            torch.empty((len(cells), len(seqs)), device=dev),
-                           torch.as_tensor(cells, device=dev))
+                           torch.as_tensor(cells, device=dev),
+                           offset=None if offset is None else torch.as_tensor(offset, device=dev))
             logits = T.predict_logits(model, data, amp=amp)
         else:
-            logits = tx.predict_logits(model, seqs, cells, dev)
+            logits = tx.predict_logits(model, seqs, cells, dev, offset=offset)
     logits = np.asarray(logits, dtype=np.float32)
     if logits.shape != (len(cells), len(seqs)) or not np.isfinite(logits).all():
         raise ValueError("inference did not produce finite, aligned logits")
@@ -134,28 +155,44 @@ def infer_run(fold, run: dict, device="cpu") -> np.ndarray:
     ``run`` requires canonical ``model``, ``checkpoint_path`` and ``checkpoint_sha256``.
     Optional ``config`` is the frozen training-report config; any model, dropout,
     augmentation or XChrom input fields must agree with the selected model family.
-    ATAC targets are not read. Stored BatchNorm buffers are used without recalibration.
+    Optional ``variant`` with ``deviation`` builds the deviation model: training-chromosome columns add their
+    observed offsets, from training-metacell ATAC only, and chr8/chr9 columns its mean head (``OFFSETS``).
+    No test or validation ATAC is read. Stored BatchNorm buffers are used without recalibration.
     """
     units = np.flatnonzero((fold["metacells"].obs["split"] == "test").to_numpy())
     cols = np.flatnonzero(fold["regions"]["split"].isin(["train", "test"]).to_numpy())
     name, model, seqs, cells, dev, _ = _prepare_inference(fold, run, units, cols, device)
-    return _predict(name, model, seqs, cells, dev)
+    if not deviation(run):
+        return _predict(name, model, seqs, cells, dev)
+    seen = (fold["regions"]["split"].to_numpy()[cols] == "train")
+    logits = np.empty((len(units), len(cols)), np.float32)
+    logits[:, seen] = _predict(name, model, seqs[seen], cells, dev, offset=training_offsets(fold, cols[seen]))
+    logits[:, ~seen] = _predict(name, model, seqs[~seen], cells, dev)
+    return logits
 
 
-def validation_replay(fold, run: dict, device="cpu", tolerance=0.001) -> dict:
-    """Replay selection BCE on validation metacells x chr16 before test inference.
+def validation_replay(fold, run: dict, device="cpu", tolerance=0.001, columns=None) -> dict:
+    """Replay selection BCE on validation metacells x chr16, or x training-chromosome region `columns` (the v2
+    selection grid, where a deviation model adds the observed offsets), before test inference.
 
     The historical precision is the gate; FP32 BCE is additionally recorded because
-    final predictions use FP32. Only validation ATAC rows/columns enter the loss.
-    No BatchNorm statistics are updated and no checkpoint is chosen or modified.
+    final predictions use FP32. Validation ATAC enters only the loss; a deviation model's offsets
+    come from training-metacell ATAC. No BatchNorm statistics are updated and no checkpoint is chosen or modified.
     """
     if not math.isfinite(tolerance) or tolerance < 0:
         raise ValueError("validation replay tolerance must be finite and nonnegative")
     mc, regions = fold["metacells"], fold["regions"]
     units = np.flatnonzero((mc.obs["split"] == "val").to_numpy())
-    cols = np.flatnonzero((regions["chrom"] == "chr16").to_numpy())
-    if np.any(regions.iloc[cols]["split"].to_numpy() != "val"):
-        raise ValueError("chr16 must be the validation chromosome")
+    offset = None
+    if columns is None:
+        cols = np.flatnonzero((regions["chrom"] == "chr16").to_numpy())
+        if np.any(regions.iloc[cols]["split"].to_numpy() != "val"):
+            raise ValueError("chr16 must be the validation chromosome")
+    else:
+        cols = np.asarray(columns)
+        if np.any(regions.iloc[cols]["split"].to_numpy() != "train"):
+            raise ValueError("selection columns must be training-chromosome regions")
+        offset = training_offsets(fold, cols) if deviation(run) else None
     name, model, seqs, cells, dev, info = _prepare_inference(fold, run, units, cols, device)
     expected = info["best"]
     if "selected" in run and not math.isclose(run["selected"]["val_bce"], expected, rel_tol=0, abs_tol=1e-9):
@@ -169,13 +206,14 @@ def validation_replay(fold, run: dict, device="cpu", tolerance=0.001) -> dict:
     if not np.isfinite(targets).all() or np.any((targets < 0) | (targets > 1)):
         raise ValueError("validation fractions must be finite and within [0, 1]")
     amp = bool(run.get("config", {}).get("amp", False)) if name in TRANSFORMERS else False
-    historical = _predict(name, model, seqs, cells, dev, amp=amp)
+    historical = _predict(name, model, seqs, cells, dev, amp=amp, offset=offset)
     historical_bce = float(torch.nn.functional.binary_cross_entropy_with_logits(
         torch.from_numpy(historical), torch.from_numpy(targets)))
-    fp32 = _predict(name, model, seqs, cells, dev) if amp else historical
+    fp32 = _predict(name, model, seqs, cells, dev, offset=offset) if amp else historical
     fp32_bce = float(torch.nn.functional.binary_cross_entropy_with_logits(
         torch.from_numpy(fp32), torch.from_numpy(targets)))
-    audit = {"grid": "val_metacells_x_chr16", "n_units": len(units), "n_regions": len(cols),
+    grid = "val_metacells_x_chr16" if columns is None else "val_metacells_x_selection"
+    audit = {"grid": grid, "n_units": len(units), "n_regions": len(cols),
              "reported_bce": expected, "historical_amp": amp, "device": str(dev),
              "historical_precision_bce": historical_bce, "float32_bce": fp32_bce,
              "historical_absolute_difference": abs(historical_bce - expected),
