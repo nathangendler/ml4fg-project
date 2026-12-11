@@ -207,8 +207,9 @@ def motif_region_pearson(model, train, test):
 @pytest.mark.slow
 @pytest.mark.parametrize("name, min_gain", [("cross_attention", 0.05), ("adaln", 0.025)])
 def test_the_deviation_model_learns_the_planted_tf_effect_faster_on_held_out_units(name, min_gain):
-    """Measured on the Mac CPU (150 steps, one layer): cross-attention 0.879 plain against 0.981 deviation, adaLN
-    0.935 plain against 0.991 deviation. The thresholds keep about half of each gap."""
+    """Measured on the Mac CPU (150 steps, one layer): adaLN 0.935 plain against 0.991 deviation in three runs;
+    cross-attention varies between runs, 0.860 to 0.887 plain (four runs) against 0.976 to 0.981 deviation (three
+    runs). The thresholds keep about half of each gap."""
     train, test = synthetic_regions()
     plain = motif_region_pearson(build(name, deviation=False), train, test)
     deviation = motif_region_pearson(build(name, deviation=True), train, test)
