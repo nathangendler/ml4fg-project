@@ -6,12 +6,12 @@
     "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
     "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
     "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd",
-    "results/final/protocol-v2.json": "6f9ec1f5a839786ac371c222f130a8b89c55c694ee9c175d9a2f901fbdfe0ebf"
+    "results/final/protocol-v2.json": "78643cae867655b157ebe4a11c8c44a809b879040c39d72ceb656375c92b3ae2"
   },
   "job_id": "v2-f1-xchrom_tf-v2-size10-deviation-s0",
   "mode": "train",
   "protocol_path": "results/final/protocol-v2.json",
-  "protocol_sha256": "6f9ec1f5a839786ac371c222f130a8b89c55c694ee9c175d9a2f901fbdfe0ebf",
+  "protocol_sha256": "78643cae867655b157ebe4a11c8c44a809b879040c39d72ceb656375c92b3ae2",
   "reservation": {
     "cpu": 2,
     "gpu": "T4",
@@ -21,7 +21,7 @@
     "price_verified_date": "2026-12-01",
     "purpose": "training",
     "rate_usd_per_second": 0.00020796,
-    "reserved_at_utc": "2026-12-11T08:38:49.398065+00:00",
+    "reserved_at_utc": "2026-12-11T09:37:13.235857+00:00",
     "reserved_usd": 0.6885268,
     "run_key": "fold1/xchrom_tf/seed0/v2-size10-deviation",
     "schema_version": 1,
@@ -46,6 +46,6 @@
     }
   ],
   "schema_version": 2,
-  "source_sha256": "0b57f01431a5ab8f715d41e93ad0b2b13d61e5537b7269060a631cbb3bbf8071",
+  "source_sha256": "6a4d0883155ef364fb4a435006c3df9fc0a401c1a155a033f88857dbe00eeeaf",
   "timeout_seconds": 2700
 }
