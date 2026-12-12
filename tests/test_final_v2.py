@@ -146,6 +146,9 @@ def test_each_pilot_run_trains_saves_resumes_and_is_scored_on_a_synthetic_fold(p
     assert report["variant"] == report["identity"]["variant"] == variant
     assert report["identity"]["architecture"]["deviation"] is variant["deviation"]
     assert report["model_of_record"] == V.SELECTION["rule"]
+    if model == "xchrom_tf":
+        opt = torch.load(report["checkpoint_path"], map_location="cpu", weights_only=False)["opt"]
+        assert [g["initial_lr"] for g in opt["param_groups"]] == [1e-3] and report["config"]["lr"] == 1e-3
     selection = report["selection"]
     assert (selection["n_units"], selection["n_regions"], selection["seed"]) == (4, 16, 0)
     fold, atac = R.synthetic_atac(1)

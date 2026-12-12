@@ -173,7 +173,7 @@
     "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
     "variant": null
   },
-  "frozen_at_utc": "2026-12-11T23:52:43.863253+00:00",
+  "frozen_at_utc": null,
   "pilot_matrix": [
     {
       "fold": 1,
@@ -293,7 +293,7 @@
     "seed": 0,
     "units": "val"
   },
-  "status": "frozen",
+  "status": "draft",
   "training": {
     "completion_rule": "budget_allowed",
     "data_seed": 0,
@@ -307,7 +307,7 @@
       "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
       "src/ml4fg/final_eval.py": "ddd37fbc66e34af11078940dd54a57c99005e7751f0426b21f5e06286634deb6",
       "src/ml4fg/final_inference.py": "fc7c3bb0dd8f35cb67e80c5910640e25d5f5da95b1da107c2e10af85efccfd7f",
-      "src/ml4fg/final_runs.py": "a5835edb8c0d396d545e30706c8de88a5feac2d84531b7673b6b0485713f7a88",
+      "src/ml4fg/final_runs.py": "81ba218455f0689f309042964ba7f62816e7fd65c13db4ced3997543e2ed106d",
       "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
       "src/ml4fg/final_v2.py": "c5a96c51f374f57236a5da150de62878e21b2a22993ff22e15fbb7d22df870da",
       "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
@@ -321,7 +321,7 @@
       "src/ml4fg/seqs.py": "29897ae34b04330a5a753240362877aa0b64acece6fdde2b20cf39f379d781bd",
       "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
       "src/ml4fg/train.py": "2ee09e5b5e4d09016e8b2fdd53269dd3df2506be80b294dae9432f44133189c9",
-      "src/ml4fg/train_xchrom.py": "0fc4418b67946a76dffe31957f8e713955b2cfb9463289e6d4f556c8f6d2fde9",
+      "src/ml4fg/train_xchrom.py": "715780ade026bfe67ba7ffe4dbf7e63af0449b8e9213322d4af3d4299ef74d60",
       "src/ml4fg/xchrom.py": "ffa27d65bfd00c655fe515fbd148ab3d39c5b19c0c41e17f35b5f0f4f1edc85b"
     }
   }

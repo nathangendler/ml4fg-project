@@ -6,12 +6,12 @@
     "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
     "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
     "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd",
-    "results/final/protocol-v2.json": "8c01a4fb0d60aebec4ff1f052e33487583ea2a93a7d7c5f06b7d3d138e3a479a"
+    "results/final/protocol-v2.json": "82511bda438b4eb0c50343900a37878fa7c5b2343a4b904720af8e20b9c4a916"
   },
   "job_id": "v2-f1-xchrom_tf-v2-size10-deviation-s0",
   "mode": "train",
   "protocol_path": "results/final/protocol-v2.json",
-  "protocol_sha256": "8c01a4fb0d60aebec4ff1f052e33487583ea2a93a7d7c5f06b7d3d138e3a479a",
+  "protocol_sha256": "82511bda438b4eb0c50343900a37878fa7c5b2343a4b904720af8e20b9c4a916",
   "reservation": {
     "cpu": 2,
     "gpu": "T4",
@@ -21,7 +21,7 @@
     "price_verified_date": "2026-12-01",
     "purpose": "training",
     "rate_usd_per_second": 0.00020796,
-    "reserved_at_utc": "2026-12-11T23:52:45.713792+00:00",
+    "reserved_at_utc": "2026-12-12T01:25:12.975850+00:00",
     "reserved_usd": 0.6885268,
     "run_key": "fold1/xchrom_tf/seed0/v2-size10-deviation",
     "schema_version": 1,
@@ -46,6 +46,6 @@
     }
   ],
   "schema_version": 2,
-  "source_sha256": "382e8a67c5ebadbfaa1c7f3b6eb4758be7fc7c9a55f1aef269de34cc77737710",
+  "source_sha256": "d8cb1d85fa6315876b73c0c13f6cfd5d0d2b7d9da22d4c272d3c15ea6f866628",
   "timeout_seconds": 2700
 }

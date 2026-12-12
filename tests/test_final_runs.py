@@ -138,6 +138,9 @@ def test_bounded_synthetic_smoke_uses_real_trainers_and_never_reads_production_d
     assert F.sha256(Path(report["checkpoint_path"])) == report["checkpoint_sha256"]
     assert report["identity"]["mode"] == "smoke" and report["identity"]["data_files"] == {}
     assert 0 < report["validation_baseline_bce"] < 2
+    if model == "xchrom_tf":
+        opt = torch.load(report["checkpoint_path"], map_location="cpu", weights_only=False)["opt"]
+        assert [g["initial_lr"] for g in opt["param_groups"]] == [0.01] and report["config"]["lr"] == 0.01
     with pytest.raises(ValueError, match="explicit resume"):
         R.run_one(protocol, {"fold": 2, "model": model, "seed": 0}, smoke=1, scratch_dir=tmp_path / model)
 

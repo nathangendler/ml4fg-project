@@ -175,7 +175,7 @@ def synthetic_units(n, g):
     return expr, planted
 
 
-def synthetic_regions():
+def synthetic_regions(units=synthetic_units):
     """Training and held-out units on the same 64 random sequences. Each region has its own base logit in [-4, 1];
     the first 32 carry the motif and open by GAIN x planted / E_MAX on top of it, so across units only the planted TF
     moves accessibility, and only in motif regions of units that express it."""
@@ -189,7 +189,7 @@ def synthetic_regions():
     seqs = F.one_hot(codes, 4).to(torch.uint8)
     base = torch.rand(SYNTH_REGIONS, generator=g) * 5 - 4
     target = lambda planted: torch.sigmoid(base[None] + GAIN * (planted[:, None] / E_MAX) * has[None].float())
-    (expr, planted), (expr_test, planted_test) = synthetic_units(SYNTH_TRAIN_UNITS, g), synthetic_units(SYNTH_TEST_UNITS, g)
+    (expr, planted), (expr_test, planted_test) = units(SYNTH_TRAIN_UNITS, g), units(SYNTH_TEST_UNITS, g)
     train = T.Pairs.of(seqs, target(planted), expr, CPU, target(planted))
     return train, T.Pairs(seqs, target(planted_test), expr_test, train.mean, train.offset)
 
@@ -214,3 +214,36 @@ def test_the_deviation_model_learns_the_planted_tf_effect_faster_on_held_out_uni
     plain = motif_region_pearson(build(name, deviation=False), train, test)
     deviation = motif_region_pearson(build(name, deviation=True), train, test)
     assert deviation > 0.95 and deviation - plain > min_gain
+
+
+SHARED_TFS, SHARED_SPREAD = 100, 0.2
+
+
+def shared_profile_units(n, g):
+    """Like real metacells, every unit shares one TF profile up to small noise; the planted TF as in
+    `synthetic_units`. Here XChrom's 0.01 kills the deviation model's cell-layer ReLUs, as it did on the fold-1 pilot."""
+    base = torch.log1p(torch.rand(SHARED_TFS, generator=torch.Generator().manual_seed(1)) * 50)
+    expr = (base + SHARED_SPREAD * torch.randn(n, SHARED_TFS, generator=g)).clamp(min=0)
+    planted = torch.where(torch.arange(n) < n // 2, torch.rand(n, generator=g) * E_MAX, torch.zeros(n))
+    expr[:, PLANTED] = planted
+    return expr, planted
+
+
+def test_the_xchrom_deviation_model_keeps_its_cell_units_alive_and_learns_the_planted_tf_effect():
+    """At the v2 rate. Measured on the Mac CPU after 2 epochs of 8 steps: at lr 1e-3, 49 of 64 units alive and held-out
+    Pearson 0.90; at XChrom's 0.01, 10 alive and Pearson 0.0 (constant predictions)."""
+    train, test = synthetic_regions(shared_profile_units)
+    seqs, y, cells = train.seqs.numpy(), train.y.numpy(), train.expr.numpy()
+    torch.manual_seed(0)
+    model = tx.build(SHARED_TFS, deviation=True)
+    tx.train(model, seqs, y, cells, (seqs[:8], y[:, :8], cells), CPU, max_epochs=2, batch=16, lr=tx.V2_LR,
+             log=lambda h: None)
+    model.eval()
+    with torch.no_grad():
+        alive = int((model.cell[1](model.cell[0](test.expr)) > 0).any(0).sum())
+    logits = tx.predict_logits(model, seqs, test.expr.numpy(), CPU, offset=train.offset.numpy())
+    pred = torch.sigmoid(torch.from_numpy(logits))[:, : SYNTH_REGIONS // 2]
+    obs = test.y[:, : SYNTH_REGIONS // 2]
+    pred, obs = pred - pred.mean(0), obs - obs.mean(0)
+    pearson = ((pred * obs).sum(0) / ((pred**2).sum(0) * (obs**2).sum(0)).sqrt()).nan_to_num().mean().item()
+    assert alive > 32 and pearson > 0.5

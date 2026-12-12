@@ -15,6 +15,8 @@ from ml4fg.model import region_offsets
 from ml4fg.xchrom import XChrom, zero_cell_output
 
 LR, BETAS, ADAM_EPS, CLIPNORM = 0.01, (0.95, 0.9995), 1e-7, 1.0
+# The v2 runs, plain and deviation, train at 1e-3: at 0.01 their cell-layer ReLUs die (docs/DEVIATIONS.md).
+V2_LR = 1e-3
 DECAY_STEPS, DECAY_RATE = 10000, 0.9
 
 

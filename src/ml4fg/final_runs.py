@@ -507,6 +507,7 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
     else:
         d = tx.gate_data(fold, "tf", smoke * 128 if scratch else np.iinfo(np.int64).max, 0)
         model = tx.build(d["train"][2].shape[1], **deviation)
+        lr = tx.LR if variant is None else tx.V2_LR
         if variant is None:
             from ml4fg.grid import grid_cell
             val, selection = d["val"], None
@@ -546,7 +547,7 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         tx.predict_logits = timed_predict
         try:
             _, history, stopped = tx.train(model, *d["train"], val, dev,
-                                          1 if scratch else training["max_passes"], patience=10, seed=seed,
+                                          1 if scratch else training["max_passes"], patience=10, lr=lr, seed=seed,
                                           checkpoints=ck, max_hours=max_hours, pearson=variant is not None)
         finally:
             tx.predict_logits = original_predict
@@ -557,7 +558,7 @@ def run_one(protocol, run, device="cpu", max_hours=None, checkpoint_callback=Non
         hours = state["loop"]["hours"]
         best = {"epoch": min(history, key=lambda h: h["val_bce"])["epoch"]} if history else None
         config |= {"cell_input": "tf", "max_epochs": 1 if scratch else training["max_passes"],
-                   "lr": tx.LR, "batch_regions": 128, "amp": False,
+                   "lr": lr, "batch_regions": 128, "amp": False,
                    "n_train_chroms_regions": len(d["fit"]), "n_chr16_regions": d["val"][1].shape[1]}
         y = val[1]
         full_pass_steps = math.ceil(int((fold["regions"].split == "train").sum()) / 128)
