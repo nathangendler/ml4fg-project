@@ -173,7 +173,7 @@
     "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
     "variant": null
   },
-  "frozen_at_utc": null,
+  "frozen_at_utc": "2026-12-12T02:02:21.702066+00:00",
   "pilot_matrix": [
     {
       "fold": 1,
@@ -293,7 +293,7 @@
     "seed": 0,
     "units": "val"
   },
-  "status": "draft",
+  "status": "frozen",
   "training": {
     "completion_rule": "budget_allowed",
     "data_seed": 0,

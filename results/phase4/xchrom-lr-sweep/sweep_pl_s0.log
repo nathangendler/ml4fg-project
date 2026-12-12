@@ -1,0 +1,32 @@
+{"label": "PL", "seed": 0, "step": 0, "alive": 56, "pearson": -0.02848935635525751, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 1, "alive": 54, "pearson": -0.030883270998299753, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 3, "alive": 47, "pearson": 0.0604834257077041, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 10, "alive": 34, "pearson": 0.0966767327527819, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 20, "alive": 24, "pearson": 0.04038852551940883, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 40, "alive": 17, "pearson": 0.10164060304886427, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 64, "alive": 11, "pearson": 0.10245845037070192, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 100, "alive": 9, "pearson": 0.14586418916351152, "n_constant": 0}
+{"label": "PL", "seed": 0, "step": 128, "alive": 10, "pearson": 0.15357498201702688, "n_constant": 0}
+{"label": "PL", "seconds": 46.2}
+{"label": "P", "seed": 0, "step": 0, "alive": 56, "pearson": -0.02848935635525751, "n_constant": 0}
+{"label": "P", "seed": 0, "step": 1, "alive": 24, "pearson": 0.0, "n_constant": 2048}
+/Users/nathangendler/vscode/ml4fg-project/src/ml4fg/metrics.py:371: RuntimeWarning: overflow encountered in exp
+  return 1 / (1 + np.exp(-np.asarray(x, np.float64)))
+{"label": "P", "seed": 0, "step": 3, "alive": 20, "pearson": 0.0, "n_constant": 2048}
+{"label": "P", "seed": 0, "step": 10, "alive": 8, "pearson": -0.016051359925971277, "n_constant": 27}
+{"label": "P", "seed": 0, "step": 20, "alive": 4, "pearson": -0.033548465483151185, "n_constant": 0}
+{"label": "P", "seed": 0, "step": 40, "alive": 4, "pearson": 0.07063485896712998, "n_constant": 0}
+{"label": "P", "seed": 0, "step": 64, "alive": 2, "pearson": 0.01969812425108139, "n_constant": 0}
+{"label": "P", "seed": 0, "step": 100, "alive": 1, "pearson": 0.06384710313058227, "n_constant": 0}
+{"label": "P", "seed": 0, "step": 128, "alive": 1, "pearson": -0.0712016134285774, "n_constant": 0}
+{"label": "P", "seconds": 49.1}
+{"label": "L", "seed": 0, "step": 0, "alive": 54, "pearson": 0.0, "n_constant": 2048}
+{"label": "L", "seed": 0, "step": 1, "alive": 54, "pearson": 0.16378583393968743, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 3, "alive": 53, "pearson": 0.177923819644297, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 10, "alive": 50, "pearson": 0.20465026660063382, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 20, "alive": 42, "pearson": 0.2067914508515193, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 40, "alive": 33, "pearson": 0.21856389704799342, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 64, "alive": 32, "pearson": 0.2260334410812739, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 100, "alive": 26, "pearson": 0.21229261605976274, "n_constant": 0}
+{"label": "L", "seed": 0, "step": 128, "alive": 25, "pearson": 0.23815090217951185, "n_constant": 0}
+{"label": "L", "seconds": 49.8}
