@@ -171,7 +171,11 @@
   "experiment_id": "pbmc-v2",
   "final_matrix": {
     "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
-    "variant": null
+    "variant": {
+      "data": "v2",
+      "deviation": false,
+      "size": 30
+    }
   },
   "frozen_at_utc": "2026-12-12T02:02:21.702066+00:00",
   "pilot_matrix": [

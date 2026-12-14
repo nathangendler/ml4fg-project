@@ -22,6 +22,9 @@ ORDER = ["fold1/xchrom_tf/seed0/v2-size30-deviation", "fold1/xchrom_tf/seed0/v2-
          "fold1/main_reg/seed0/v2-size30-deviation", "fold1/adaln_reg/seed0/v2-size30-deviation",
          "fold1/main_reg/seed0/v2-size30-plain", "fold1/adaln_reg/seed0/v2-size30-plain",
          "fold1/main_reg/seed0/v2-size10-deviation", "fold1/adaln_reg/seed0/v2-size10-deviation"]
+FINAL = ["fold2/xchrom_tf/seed0/v2-size30-plain", "fold3/xchrom_tf/seed0/v2-size30-plain",
+         "fold2/main_reg/seed0/v2-size30-plain", "fold2/adaln_reg/seed0/v2-size30-plain",
+         "fold3/main_reg/seed0/v2-size30-plain", "fold3/adaln_reg/seed0/v2-size30-plain"]
 
 
 def load_script(name):
@@ -132,11 +135,11 @@ def pilot(tmp_path, monkeypatch, frozen):
     for path in bin_dir.iterdir():
         path.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-    specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
-
     def behave(actions):
         """Each run key's actions, one per attempt: ok, fail (leaves a checkpoint, then exits 1), silent (exits 0
         without a report) or hang."""
+        written = json.loads((tmp_path / "results/final/protocol-v2.json").read_text())
+        specs = {F.run_key(r): r for r in V.declared_runs(written)}
         rows = {}
         for key, steps in actions.items():
             paths = R.run_paths(protocol, specs[key])
@@ -288,6 +291,36 @@ def test_the_runner_prints_a_draft_plan_but_trains_only_a_frozen_protocol(pilot,
     assert runner.main(args) == 2 and "freeze the protocol" in capsys.readouterr().err
     assert runner.main(args + ["--dry-run", "--runs", "fold1/main_reg/seed0/v2-size20-plain"]) == 2
     assert calls() == [] and not (marks / "caffeinate").exists()
+
+
+def test_the_plan_runs_the_pilot_then_the_final_runs_xchrom_first_at_their_mps_caps():
+    runner = load_script("local_pilot")
+    jobs = runner.plan(F.read_json(ROOT / "results/final/protocol-v2.json"))
+    assert [(j["run_key"], j["max_hours"]) for j in jobs] == [
+        *zip(ORDER, [0.6, 0.6, 0.6, 7.4, 7.4, 7.4, 7.4, 11.1, 11.1]), *zip(FINAL, [0.6, 0.6, 7.4, 7.4, 7.4, 7.4])]
+    assert jobs[10]["report"] == ROOT / "results/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0.json"
+
+
+def test_with_the_variant_chosen_the_runner_skips_the_reported_pilot_and_trains_the_final_runs(pilot, tmp_path, capsys):
+    runner, args, behave, calls, _ = pilot
+    path = tmp_path / "results/final/protocol-v2.json"
+    protocol = json.loads(path.read_text())
+    protocol["final_matrix"]["variant"] = {"data": "v2", "size": 30, "deviation": False}
+    path.write_text(json.dumps(protocol))
+    rows = behave({key: ["ok"] for key in ORDER + FINAL})
+    for key in ORDER:
+        os.makedirs(os.path.dirname(rows[key]["report"]), exist_ok=True)
+        open(rows[key]["report"], "w").write("{}")
+    assert runner.main(args + ["--dry-run"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [(line.split(":")[0], line.endswith("skip: its report exists")) for line in out[:-1]] == \
+        [(key, True) for key in ORDER] + [(key, False) for key in FINAL]
+    assert out[-1] == "total: 15 runs, at most 11.26 h; protocol frozen"
+    assert runner.main(args) == 0
+    assert run_calls(calls) == FINAL and not any("--resume" in c for c in calls())
+    status = json.loads((tmp_path / runner.WORK / "status.json").read_text())
+    assert sorted(status["runs"]) == sorted(ORDER + FINAL) and {r["state"] for r in status["runs"].values()} == {"done"}
+    assert [status["runs"][key]["attempts"] for key in ORDER + FINAL] == [0] * 9 + [1] * 6
 
 
 DRIVE = '''import importlib.util, signal, sys

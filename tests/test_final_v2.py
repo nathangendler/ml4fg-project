@@ -14,6 +14,7 @@ from ml4fg import metrics as M
 from ml4fg import grid as G, train as T, train_xchrom as tx
 from ml4fg.folds import fraction_open
 from ml4fg.model import AdaLNModel, CrossAttnModel
+from ml4fg.paths import ROOT
 
 CPU = torch.device("cpu")
 PILOT_VARIANTS = [{"data": "v2", "size": 30, "deviation": False},
@@ -65,6 +66,16 @@ def test_the_dry_run_manifest_lists_the_nine_pilot_runs_and_adds_the_final_matri
     changed["training"]["max_passes"] += 1
     with pytest.raises(ValueError, match="different scientific protocol"):
         R.write_manifest(changed, path)
+
+
+def test_the_committed_protocol_declares_the_pilot_then_size30_plain_on_folds_2_and_3_once():
+    protocol = F.read_json(ROOT / "results/final/protocol-v2.json")
+    V.check_protocol(protocol)
+    assert protocol["final_matrix"]["variant"] == {"data": "v2", "size": 30, "deviation": False}
+    keys = [F.run_key(r) for r in V.declared_runs(protocol)]
+    assert keys == [f"fold1/{m}/seed0/v2-{v}" for v in ("size30-plain", "size30-deviation", "size10-deviation")
+                    for m in V.MODELS] + [f"fold{k}/{m}/seed0/v2-size30-plain" for k in (2, 3) for m in V.MODELS]
+    assert len(set(keys)) == 15
 
 
 @pytest.mark.parametrize("change, message", [

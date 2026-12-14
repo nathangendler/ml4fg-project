@@ -1,4 +1,7 @@
-"""Train the v2 pilot on this Mac's GPU (MPS), one run at a time, in the GCP plan's order (`gcp_pilot.pilot_order`).
+"""Train every declared v2 run (`final_v2.declared_runs`) on this Mac's GPU (MPS), one run at a time: the pilot in the
+GCP plan's order (`gcp_pilot.pilot_order`), then, once `final_matrix.variant` is filled, the final runs on folds 2 and
+3, the short XChrom runs first, then main_reg and adaln_reg on fold 2, then on fold 3. The chosen variant's fold-1
+runs are pilot runs, so they run once.
 
 It first runs `scripts/final_runs.py --dry-run` to write or check the v2 manifest. Each run then goes through
 `scripts/final_runs.py --run KEY --device mps --reservation FILE` in its own process group, with a local reservation
@@ -43,12 +46,19 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def run_order(protocol):
+    pilot = pilot_order(protocol)
+    final = [run for run in V.declared_runs(protocol) if run not in pilot]
+    return pilot + sorted(final, key=lambda run: (run["model"] != "xchrom_tf", run["fold"],
+                                                  V.MODELS.index(run["model"])))
+
+
 def plan(protocol, keys=None):
-    """The pilot runs in GCP order, each with its mps cap and its checkpoint directory and report under ROOT."""
-    runs = pilot_order(protocol)
+    """Every declared run in `run_order`, each with its mps cap and its checkpoint directory and report under ROOT."""
+    runs = run_order(protocol)
     known = [F.run_key(run) for run in runs]
     if keys is not None and set(keys) - set(known):
-        raise ValueError(f"Not pilot runs: {', '.join(sorted(set(keys) - set(known)))}")
+        raise ValueError(f"Not declared runs: {', '.join(sorted(set(keys) - set(known)))}")
     jobs = []
     for run in runs:
         if keys is None or F.run_key(run) in keys:
@@ -156,7 +166,7 @@ def stop(signum, frame):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--protocol", default=PROTOCOL)
-    parser.add_argument("--runs", nargs="+", metavar="KEY", help="Only these pilot runs, still in plan order")
+    parser.add_argument("--runs", nargs="+", metavar="KEY", help="Only these declared runs, still in plan order")
     parser.add_argument("--work", default=WORK, help="Log, status and reservation directory, relative to the repo")
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--dry-run", action="store_true", help="Print the plan and exit")
