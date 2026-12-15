@@ -183,7 +183,7 @@ python -I bench/data_facts.py data/raw data/facts.json
 
 ## Phase 1 pipeline (Mac only)
 
-`make data` runs the PBMC pipeline in order (fetch, QC and doublets, CellTypist labels, TF list, sequences, folds and metacells) and writes `data/processed/pbmc/` plus summaries in `results/phase1/`. `make figures` regenerates `figures/phase1/`. Later phases load a fold with `ml4fg.folds.load_fold(k)`.
+`make data` runs the PBMC pipeline in order (fetch, QC and doublets, CellTypist labels, TF list, sequences, folds and metacells) and writes `data/processed/pbmc/` plus summaries in `results/phase1/`. `make figures` regenerates `figures/phase1/`. `make report-figures` writes the final report's five figures (`overview`, `data`, `pilot`, `heldout` and `curves`, each as PDF and PNG) and `numbers.json`, every number they show, to `figures/report/`. It reads the v2 run reports and the score tables of the `final-2026-12-15` snapshot; the `data` figure also needs the processed cells and the fold-1 v2 metacells on disk. Later phases load a fold with `ml4fg.folds.load_fold(k)`.
 
 ## XChrom port (steps 2.4 and 2.5)
 

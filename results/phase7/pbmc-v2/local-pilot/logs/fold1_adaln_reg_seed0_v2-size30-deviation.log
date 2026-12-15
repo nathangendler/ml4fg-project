@@ -1,0 +1,18 @@
+{"step": 21100, "pairs": 21606400, "lr": 0.001, "train_bce": 0.2134403490907208, "val_bce": 0.2140606939792633, "val_pearson": 0.240333527833569, "train_seconds": 2078.8031961917877, "train_pairs_per_s": 10393.6726860827, "eval_seconds": 18.201714992523193}
+{"step": 42200, "pairs": 43212800, "lr": 0.001, "train_bce": 0.2131462868285405, "val_bce": 0.21482031047344208, "val_pearson": 0.23205271345569098, "train_seconds": 2083.219094514847, "train_pairs_per_s": 10371.640725111458, "eval_seconds": 17.23048496246338}
+{"step": 63300, "pairs": 64819200, "lr": 0.001, "train_bce": 0.2132129557112947, "val_bce": 0.21466486155986786, "val_pearson": 0.23382671412073466, "train_seconds": 2081.2184674739838, "train_pairs_per_s": 10381.610742779982, "eval_seconds": 17.154356241226196}
+{"step": 84400, "pairs": 86425600, "lr": 0.001, "train_bce": 0.21305783140468654, "val_bce": 0.2148444503545761, "val_pearson": 0.19568769537906194, "train_seconds": 2081.458261489868, "train_pairs_per_s": 10380.414731225286, "eval_seconds": 17.16355586051941}
+{"step": 105500, "pairs": 108032000, "lr": 0.0005, "train_bce": 0.2120104283044971, "val_bce": 0.21324972808361053, "val_pearson": 0.251785977313695, "train_seconds": 2079.926590681076, "train_pairs_per_s": 10388.05893285154, "eval_seconds": 17.211815357208252}
+{"step": 126600, "pairs": 129638400, "lr": 0.0005, "train_bce": 0.21168015017399291, "val_bce": 0.2130260169506073, "val_pearson": 0.25373325042442246, "train_seconds": 2082.7500410079956, "train_pairs_per_s": 10373.97650922291, "eval_seconds": 17.22200083732605}
+{"step": 147700, "pairs": 151244800, "lr": 0.0005, "train_bce": 0.21177375651542893, "val_bce": 0.21386614441871643, "val_pearson": 0.22608162010252283, "train_seconds": 2082.6658730506897, "train_pairs_per_s": 10374.395758620147, "eval_seconds": 17.224056005477905}
+{"step": 168800, "pairs": 172851200, "lr": 0.0005, "train_bce": 0.21182105311249952, "val_bce": 0.2125246673822403, "val_pearson": 0.26353836925026414, "train_seconds": 2081.873204469681, "train_pairs_per_s": 10378.345786675243, "eval_seconds": 17.072484254837036}
+{"step": 189900, "pairs": 194457600, "lr": 0.0005, "train_bce": 0.21046742660315682, "val_bce": 0.21132655441761017, "val_pearson": 0.2886121235148667, "train_seconds": 2098.806571006775, "train_pairs_per_s": 10294.612328012507, "eval_seconds": 17.18469524383545}
+{"step": 211000, "pairs": 216064000, "lr": 0.0005, "train_bce": 0.20922297036796103, "val_bce": 0.20980314910411835, "val_pearson": 0.3191418877114214, "train_seconds": 2529.887259721756, "train_pairs_per_s": 8540.459626005759, "eval_seconds": 17.294503927230835}
+{"step": 232100, "pairs": 237670400, "lr": 0.0005, "train_bce": 0.20855139947121176, "val_bce": 0.20935097336769104, "val_pearson": 0.3290455853582889, "train_seconds": 2108.009961128235, "train_pairs_per_s": 10249.6669363156, "eval_seconds": 17.866026163101196}
+{"step": 253200, "pairs": 259276800, "lr": 0.0005, "train_bce": 0.20818253872130438, "val_bce": 0.20920705795288086, "val_pearson": 0.3300823576177717, "train_seconds": 2132.8693561553955, "train_pairs_per_s": 10130.203210827045, "eval_seconds": 17.926986932754517}
+{
+  "status": "budget_stopped",
+  "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0.json",
+  "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0/ckpt-000036.pt",
+  "stopped_by": "budget"
+}

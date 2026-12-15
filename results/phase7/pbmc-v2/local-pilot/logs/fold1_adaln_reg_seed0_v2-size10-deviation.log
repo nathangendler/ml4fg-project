@@ -1,0 +1,11 @@
+{"step": 62977, "pairs": 64488448, "lr": 0.001, "train_bce": 0.2110829433747729, "val_bce": 0.21785640716552734, "val_pearson": 0.12370716738125716, "train_seconds": 7608.935425519943, "train_pairs_per_s": 8475.357509765343, "eval_seconds": 49.93508195877075}
+{"step": 125954, "pairs": 128976896, "lr": 0.001, "train_bce": 0.21098923563180177, "val_bce": 0.2182132601737976, "val_pearson": 0.13179556299828596, "train_seconds": 7222.6767654418945, "train_pairs_per_s": 8928.607785489692, "eval_seconds": 45.693031787872314}
+{"step": 188931, "pairs": 193465344, "lr": 0.001, "train_bce": 0.21106859899603375, "val_bce": 0.21837162971496582, "val_pearson": 0.1280287448192683, "train_seconds": 6412.34001994133, "train_pairs_per_s": 10056.928952527698, "eval_seconds": 45.07007622718811}
+{"step": 251908, "pairs": 257953792, "lr": 0.001, "train_bce": 0.21094931795047206, "val_bce": 0.21732394397258759, "val_pearson": 0.13526026059388124, "train_seconds": 6319.156193971634, "train_pairs_per_s": 10205.23089166887, "eval_seconds": 43.71547317504883}
+{"step": 314885, "pairs": 322442240, "lr": 0.001, "train_bce": 0.21111587340007076, "val_bce": 0.21778197586536407, "val_pearson": 0.1341181300917284, "train_seconds": 6333.842971324921, "train_pairs_per_s": 10181.567224188735, "eval_seconds": 45.09058713912964}
+{
+  "status": "budget_stopped",
+  "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0.json",
+  "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0/ckpt-000048.pt",
+  "stopped_by": "budget"
+}

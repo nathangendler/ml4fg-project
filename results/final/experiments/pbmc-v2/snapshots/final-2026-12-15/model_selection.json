@@ -1,0 +1,1745 @@
+{
+  "cell_atac": {
+    "columns": "v2 regions.atac_index, a column among the raw matrix's Peaks features",
+    "path": "data/raw/pbmc.h5",
+    "sha256": "f6824171378787baab244f559b8b438f79db2eb39f78d17b2196f7ecd2c03549"
+  },
+  "code_revision": "0a995447eaa5465d3cb8e32312a6edaacc94d659",
+  "created_at": "2026-12-15T14:32:03.827182+00:00",
+  "data": {
+    "size10/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold1/cells.tsv.gz": "0da298df7610716e5a28df874d1f18505e3d8730b21524345a2572a6d058172a",
+        "data/processed/pbmc_v2/size10/fold1/fold.json": "5413d6ef01cf36a4315c2b66c56e0ffb06431cae1168f69aed7b381495df17cc",
+        "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
+        "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
+        "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      }
+    },
+    "size30/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold1/cells.tsv.gz": "b50a68c6c9b12f30ad952f53d00d69f0a414e190a798e6097b1246f1d948fb56",
+        "data/processed/pbmc_v2/size30/fold1/fold.json": "823de9f7bb97c72aaa1cbddd3bced8b1dec92c967854ea7c9989be660aa9a6b6",
+        "data/processed/pbmc_v2/size30/fold1/metacells.h5ad": "b2194812c9cf11aa6e6eda8d0aa555d38a50c10017990e5f620eaded8acb6400",
+        "data/processed/pbmc_v2/size30/fold1/regions.tsv.gz": "b3a832d5fbf4477ffbf54b1bf68e38fbcf077341db8de91217f27563e5a884b1",
+        "data/processed/pbmc_v2/size30/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      }
+    },
+    "size30/fold2": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold2/cells.tsv.gz": "d0d3527b9541a4d0fad547829a33505d2a64907e14d398ee06bfeb65143d0a74",
+        "data/processed/pbmc_v2/size30/fold2/fold.json": "ef9c2404da9ce2c354527676e538394bceb9192aef70b3c52d650594ede77378",
+        "data/processed/pbmc_v2/size30/fold2/metacells.h5ad": "f778e3fca40b06a85fa258a7e589d61eb3d173cc02f0b7a0851ffa3e4c38cdc9",
+        "data/processed/pbmc_v2/size30/fold2/regions.tsv.gz": "135fdb607d1db74799cb1f486432116e57494fb4fbeb6ea74dd76837d0849c3d",
+        "data/processed/pbmc_v2/size30/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+      },
+      "identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      }
+    },
+    "size30/fold3": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold3/cells.tsv.gz": "d3900d2d944d59912122ba62b7ff8553ac615f001ee49e29980e9fc67fb85792",
+        "data/processed/pbmc_v2/size30/fold3/fold.json": "d76c4c5eaf736e9ccd998e1c4674b0798cbe1a49bf4c1318417c03ca9dddb8cd",
+        "data/processed/pbmc_v2/size30/fold3/metacells.h5ad": "b4bbc7a3a9ca98108b6c98ac6678b53f93c6843225efe4367ee2cf70737287bb",
+        "data/processed/pbmc_v2/size30/fold3/regions.tsv.gz": "95b8087c43b6a46a68dcc658305939f70b097acd26d8cf587eec72321d536281",
+        "data/processed/pbmc_v2/size30/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+      },
+      "identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      }
+    }
+  },
+  "descriptive_only": true,
+  "experiment_id": "pbmc-v2",
+  "manifest_sha256": "c678041ff6f04a3d3379e98402996bd46d5a9d965eb7762c1a2cae93a5812577",
+  "missing": [],
+  "protocol": {
+    "caps_basis": "t4 is the T4 that Modal and GCP runs train on; mps is the owner's Mac (Apple M5 Pro, MPS, fp32, where the T4 trains in fp16 autocast). The mps transformer caps are the t4 caps x 1.85 = 1 / 0.54, so a Mac run gets about the training pairs a T4 run gets: scripts/phase4_timing.py measured 6,556 vs 12,129 training pairs/s for main (0.54) and 10,463 vs 19,084 for adaln (0.55) on the Mac vs the T4 (results/phase4/timing_mps.json, 60 s timing windows; results/phase4/timing_t4.json, 150 s timing windows). xchrom_tf ran at 217,516 vs 214,332 (1.01), so its cap is unchanged.",
+    "caps_hours": {
+      "mps": {
+        "adaln_reg": {
+          "10": 11.1,
+          "30": 7.4
+        },
+        "main_reg": {
+          "10": 11.1,
+          "30": 7.4
+        },
+        "xchrom_tf": {
+          "10": 0.6,
+          "30": 0.6
+        }
+      },
+      "t4": {
+        "adaln_reg": {
+          "10": 6.0,
+          "30": 4.0
+        },
+        "main_reg": {
+          "10": 6.0,
+          "30": 4.0
+        },
+        "xchrom_tf": {
+          "10": 0.6,
+          "30": 0.6
+        }
+      }
+    },
+    "cell_atac": {
+      "columns": "v2 regions.atac_index, a column among the raw matrix's Peaks features",
+      "path": "data/raw/pbmc.h5",
+      "sha256": "f6824171378787baab244f559b8b438f79db2eb39f78d17b2196f7ecd2c03549"
+    },
+    "data": {
+      "size10/fold1": {
+        "files": {
+          "data/processed/pbmc_v2/size10/fold1/cells.tsv.gz": "0da298df7610716e5a28df874d1f18505e3d8730b21524345a2572a6d058172a",
+          "data/processed/pbmc_v2/size10/fold1/fold.json": "5413d6ef01cf36a4315c2b66c56e0ffb06431cae1168f69aed7b381495df17cc",
+          "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
+          "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
+          "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+        },
+        "identity": {
+          "fold": 1,
+          "heldout_lineage": "B cells",
+          "n_tfs": 402,
+          "n_train_regions": 83104,
+          "n_train_units": 776,
+          "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+          "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+          "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+        }
+      },
+      "size10/fold2": {
+        "files": {
+          "data/processed/pbmc_v2/size10/fold2/cells.tsv.gz": "3a89767f7dc21309ae5541bec32c675fe3ba547dbcfe590eb1cbc4841fef8c0f",
+          "data/processed/pbmc_v2/size10/fold2/fold.json": "461e47c2dc111ddc9708f2e9cfce5339d337e711b2a84a0b780c6f0bd55972ba",
+          "data/processed/pbmc_v2/size10/fold2/metacells.h5ad": "4c4d70efcb8e2a9ba7e465a061a1c900cc2faba9b78928b049653dce9237bf12",
+          "data/processed/pbmc_v2/size10/fold2/regions.tsv.gz": "74430edf8a329331d22de6ef268a137051e94eb32e1c7cff862bc4d0fa95aa82",
+          "data/processed/pbmc_v2/size10/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+        },
+        "identity": {
+          "fold": 2,
+          "heldout_lineage": "Monocytes",
+          "n_tfs": 398,
+          "n_train_regions": 65110,
+          "n_train_units": 574,
+          "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+          "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+          "unit_ids_sha256": "39aeaa7810b94cfdc973e5d25218c602c5812756537ee9bfcdb2a13aea71082f"
+        }
+      },
+      "size10/fold3": {
+        "files": {
+          "data/processed/pbmc_v2/size10/fold3/cells.tsv.gz": "971f020af7a708d5f33368d925dcee0361769382cc85547de5235878e3fa826a",
+          "data/processed/pbmc_v2/size10/fold3/fold.json": "c79979fa9f8e6713715a232e5cbd4591bf3fd6e1942e67f8fadb01425c1678e5",
+          "data/processed/pbmc_v2/size10/fold3/metacells.h5ad": "1192fb55d21db076a92876fe010283400f112dd4716b7f546da332b1723fce0e",
+          "data/processed/pbmc_v2/size10/fold3/regions.tsv.gz": "993da432038a32ccb067de24429b20c951f424ee74dd886b9a7f3d275949e99b",
+          "data/processed/pbmc_v2/size10/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+        },
+        "identity": {
+          "fold": 3,
+          "heldout_lineage": "ILC",
+          "n_tfs": 406,
+          "n_train_regions": 84535,
+          "n_train_units": 799,
+          "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+          "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+          "unit_ids_sha256": "52668c1831ef6e415a8024cc74903c948326adbbf72391ad8a22685bfe6fc4db"
+        }
+      },
+      "size30/fold1": {
+        "files": {
+          "data/processed/pbmc_v2/size30/fold1/cells.tsv.gz": "b50a68c6c9b12f30ad952f53d00d69f0a414e190a798e6097b1246f1d948fb56",
+          "data/processed/pbmc_v2/size30/fold1/fold.json": "823de9f7bb97c72aaa1cbddd3bced8b1dec92c967854ea7c9989be660aa9a6b6",
+          "data/processed/pbmc_v2/size30/fold1/metacells.h5ad": "b2194812c9cf11aa6e6eda8d0aa555d38a50c10017990e5f620eaded8acb6400",
+          "data/processed/pbmc_v2/size30/fold1/regions.tsv.gz": "b3a832d5fbf4477ffbf54b1bf68e38fbcf077341db8de91217f27563e5a884b1",
+          "data/processed/pbmc_v2/size30/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+        },
+        "identity": {
+          "fold": 1,
+          "heldout_lineage": "B cells",
+          "n_tfs": 402,
+          "n_train_regions": 83104,
+          "n_train_units": 260,
+          "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+          "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+          "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+        }
+      },
+      "size30/fold2": {
+        "files": {
+          "data/processed/pbmc_v2/size30/fold2/cells.tsv.gz": "d0d3527b9541a4d0fad547829a33505d2a64907e14d398ee06bfeb65143d0a74",
+          "data/processed/pbmc_v2/size30/fold2/fold.json": "ef9c2404da9ce2c354527676e538394bceb9192aef70b3c52d650594ede77378",
+          "data/processed/pbmc_v2/size30/fold2/metacells.h5ad": "f778e3fca40b06a85fa258a7e589d61eb3d173cc02f0b7a0851ffa3e4c38cdc9",
+          "data/processed/pbmc_v2/size30/fold2/regions.tsv.gz": "135fdb607d1db74799cb1f486432116e57494fb4fbeb6ea74dd76837d0849c3d",
+          "data/processed/pbmc_v2/size30/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+        },
+        "identity": {
+          "fold": 2,
+          "heldout_lineage": "Monocytes",
+          "n_tfs": 398,
+          "n_train_regions": 65110,
+          "n_train_units": 191,
+          "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+          "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+          "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+        }
+      },
+      "size30/fold3": {
+        "files": {
+          "data/processed/pbmc_v2/size30/fold3/cells.tsv.gz": "d3900d2d944d59912122ba62b7ff8553ac615f001ee49e29980e9fc67fb85792",
+          "data/processed/pbmc_v2/size30/fold3/fold.json": "d76c4c5eaf736e9ccd998e1c4674b0798cbe1a49bf4c1318417c03ca9dddb8cd",
+          "data/processed/pbmc_v2/size30/fold3/metacells.h5ad": "b4bbc7a3a9ca98108b6c98ac6678b53f93c6843225efe4367ee2cf70737287bb",
+          "data/processed/pbmc_v2/size30/fold3/regions.tsv.gz": "95b8087c43b6a46a68dcc658305939f70b097acd26d8cf587eec72321d536281",
+          "data/processed/pbmc_v2/size30/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+        },
+        "identity": {
+          "fold": 3,
+          "heldout_lineage": "ILC",
+          "n_tfs": 406,
+          "n_train_regions": 84535,
+          "n_train_units": 265,
+          "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+          "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+          "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+        }
+      }
+    },
+    "evaluation": {
+      "baselines": "region mean, type mean and RNA nearest neighbours, refitted on each v2 fold",
+      "deviation_offsets": {
+        "test_metacells_x_chr8_chr9": "sequence-only mean head",
+        "test_metacells_x_train_chroms": "observed training-metacell offset"
+      },
+      "grids": [
+        "test_metacells_x_train_chroms",
+        "test_metacells_x_chr8_chr9"
+      ],
+      "headline": "held-out stratum per-region Pearson, AUROC, auPR and BCE on both grids, the cross-fitted lineage contrast, and their ceilings",
+      "strata": [
+        "combined",
+        "seen",
+        "heldout"
+      ]
+    },
+    "experiment_id": "pbmc-v2",
+    "final_matrix": {
+      "choice": "After the pilot, the owner chooses one variant from validation per-region Pearson on the selection grid at each run's selected checkpoint; the chosen variant's fold-1 runs are the pilot runs. Filling `variant` declares every model on folds 1 to 3, seed 0, with it; manifests and checkpoint identities leave this field out of the protocol hash.",
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    "frozen_at_utc": "2026-12-12T02:02:21.702066+00:00",
+    "pilot_matrix": [
+      {
+        "fold": 1,
+        "model": "main_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": false,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "adaln_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": false,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "xchrom_tf",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": false,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "main_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "adaln_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "xchrom_tf",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 30
+        }
+      },
+      {
+        "fold": 1,
+        "model": "main_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 10
+        }
+      },
+      {
+        "fold": 1,
+        "model": "adaln_reg",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 10
+        }
+      },
+      {
+        "fold": 1,
+        "model": "xchrom_tf",
+        "seed": 0,
+        "variant": {
+          "data": "v2",
+          "deviation": true,
+          "size": 10
+        }
+      }
+    ],
+    "previous_experiment": "pbmc-replication",
+    "resources": {
+      "cpu": 2,
+      "device_by_path": {
+        "gcp": "t4: the ml4fg-t4 VM",
+        "local": "mps: the owner's Mac, scripts/local_pilot.py",
+        "modal": "t4: gpu, cpu, memory_gib, max_containers and timeout"
+      },
+      "gpu": "T4",
+      "max_containers": 9,
+      "memory_gib": 8,
+      "timeout": "ceil(max_hours x 3600) + 540 seconds"
+    },
+    "schema_version": 2,
+    "scope": "Data v2 (training-cell 1% peak and TF filters per fold) with and without the deviation-from-mean option; a fold-1 seed-0 pilot chooses one variant on validation data, then the chosen variant runs for all three models on folds 1 to 3.",
+    "selection": {
+      "deviation_offsets": "observed training-metacell offsets",
+      "logged": [
+        "val_bce",
+        "val_pearson"
+      ],
+      "n_regions": 8000,
+      "region_split": "train",
+      "rule": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
+      "seed": 0,
+      "units": "val"
+    },
+    "status": "frozen",
+    "training": {
+      "completion_rule": "budget_allowed",
+      "data_seed": 0,
+      "max_passes": 50,
+      "patience": 10,
+      "source_sha256": {
+        "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+        "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+        "src/ml4fg/checkpoint.py": "c97be1166941aa61426b73e74d399368b703730132770fd4cbeca64f86f43143",
+        "src/ml4fg/final_budget.py": "f66a231dab845c5a0de54a03b4f9b03e0bc5f58043169bfbde9383d807019470",
+        "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+        "src/ml4fg/final_eval.py": "ddd37fbc66e34af11078940dd54a57c99005e7751f0426b21f5e06286634deb6",
+        "src/ml4fg/final_inference.py": "fc7c3bb0dd8f35cb67e80c5910640e25d5f5da95b1da107c2e10af85efccfd7f",
+        "src/ml4fg/final_runs.py": "81ba218455f0689f309042964ba7f62816e7fd65c13db4ced3997543e2ed106d",
+        "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+        "src/ml4fg/final_v2.py": "c5a96c51f374f57236a5da150de62878e21b2a22993ff22e15fbb7d22df870da",
+        "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
+        "src/ml4fg/gcp_budget.py": "a8a81e7e1108af83fbb7b8d9174ec59f0c403dd0e25095d8e92bdc4e50efc174",
+        "src/ml4fg/grid.py": "85ec0e63672ff77987e2c8edc99da8a9b9c3cbb4a6f8f5b8075b42906b12af37",
+        "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+        "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+        "src/ml4fg/model.py": "85a616ce4a8156f9fd24fb5579e7a41d7f1f9fbc3e45377de6c9f5849ef93df0",
+        "src/ml4fg/paths.py": "8b7affe53288131c30c1a794175e1a843e4895899f10f7e3308b8a9048da7dda",
+        "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+        "src/ml4fg/seqs.py": "29897ae34b04330a5a753240362877aa0b64acece6fdde2b20cf39f379d781bd",
+        "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+        "src/ml4fg/train.py": "2ee09e5b5e4d09016e8b2fdd53269dd3df2506be80b294dae9432f44133189c9",
+        "src/ml4fg/train_xchrom.py": "715780ade026bfe67ba7ffe4dbf7e63af0449b8e9213322d4af3d4299ef74d60",
+        "src/ml4fg/xchrom.py": "ffa27d65bfd00c655fe515fbd148ab3d39c5b19c0c41e17f35b5f0f4f1edc85b"
+      }
+    }
+  },
+  "protocol_content_sha256": "aa3dd0ed6a2d03112bdc6d69d8d875b3138ea615306e46724d2e5ba17f58bc80",
+  "protocol_sha256": "020b0b079ff03780cb2211b8cb38676e5ba7288217ae92a9f3d921ff06b9834a",
+  "runs": [
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_main_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "8e96baadf41c5d331130ad6134f952a29febc34c7b4ca5d34e24d2e141b4089e",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1080352000,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "main_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 21607040,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "371ba956fb7d047492f3598e7629d9c9dbb1e6b88fca6b7e572425ea5d1b51d4",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 147700,
+        "val_bce": 0.21964342892169952
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0/ckpt-000030.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400027359317163,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_adaln_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "4d2b7a77d1ea3d50f4ce350d141a756fe8c8b096ef9b4404d9e3af753efad4bb",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1080352000,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "adaln_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 21607040,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "7a06560af7ad4e0887292474389f61952f502a341047801899a4d01f63fb9b2b",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 232100,
+        "val_bce": 0.21498505771160126
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0/ckpt-000035.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400014645173398,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_xchrom_tf_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "8f116b47f40e3069eed50cdc8c56a629e2a914163734403d019d3b937ebfbb26",
+      "config": {
+        "amp": false,
+        "batch_regions": 128,
+        "cell_input": "tf",
+        "data_seed": 0,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_epochs": 50,
+        "max_hours": 0.6,
+        "max_passes": 50,
+        "model": "xchrom_tf",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "patience": 10,
+        "seed": 0,
+        "smoke_steps": null
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "a903995baef90a7763f7659c4f35751cdff5c197d0b381618de436a9fd54af24",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "epoch": 21,
+        "val_bce": 0.22506895661354065
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0/ckpt-000021.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6056065605786152,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_main_reg_s0_v2-size30-deviation.pt",
+      "checkpoint_sha256": "2a699240771fd2f00e0f42cf97acb0c7876c168f4407bfd422833f28825b04cb",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1080352000,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "main_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 21607040,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0.json",
+      "report_sha256": "c16c5e5859f79107a5919decc049cf9844a9ee13f03114a6c0cda9a6786eb100",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 126600,
+        "val_bce": 0.21463137865066528
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0/ckpt-000031.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400014260115515,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_adaln_reg_s0_v2-size30-deviation.pt",
+      "checkpoint_sha256": "4711ede544df736528295cb713dd94ba9adcab5f74f3481a7e481e52e0a90b9a",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1080352000,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "adaln_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 21607040,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0.json",
+      "report_sha256": "e6b9b12d8e8529eff14c8976de392c0062b65ea977281842ea616fd9c3f4ed29",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 253200,
+        "val_bce": 0.20920705795288086
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0/ckpt-000036.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400018179120487,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_xchrom_tf_s0_v2-size30-deviation.pt",
+      "checkpoint_sha256": "76621a68a7c94a86b59f45af7cce6c4aca22f056a34dd0ffc7ec5cebab8b9e84",
+      "config": {
+        "amp": false,
+        "batch_regions": 128,
+        "cell_input": "tf",
+        "data_seed": 0,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_epochs": 50,
+        "max_hours": 0.6,
+        "max_passes": 50,
+        "model": "xchrom_tf",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "patience": 10,
+        "seed": 0,
+        "smoke_steps": null
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0.json",
+      "report_sha256": "6026f4251e09266cd5f872b915a292d02b778be8447aab1af88528690f3a7b4d",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "epoch": 21,
+        "val_bce": 0.20771446824073792
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0/ckpt-000021.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6096185142594429,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_main_reg_s0_v2-size10-deviation.pt",
+      "checkpoint_sha256": "6190f42fa87b5668b8793230766ff10ce97aa36eca1dcc3090af32a92f94e24a",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 11.1,
+        "max_pairs": 3224435200,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "main_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 64488704,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0.json",
+      "report_sha256": "b16e2299e444c64904751712e591c34211bb1b78cd296a7bfae36aee4434ea25",
+      "required": true,
+      "resources": {
+        "max_hours": 11.1,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 11.1,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 251908,
+        "val_bce": 0.21404436230659485
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000045.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 11.100017060659532,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_adaln_reg_s0_v2-size10-deviation.pt",
+      "checkpoint_sha256": "17ce603f607c0e7c89749f6dfe6455cf8bf6b7f099c209f2cbea5fb6266b9cba",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 11.1,
+        "max_pairs": 3224435200,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "adaln_reg",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "pairs_per_pass": 64488704,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0.json",
+      "report_sha256": "b871ff8a45f794083b0334d606e2b12d5eb4364c3d30917005d0731dd46c48a1",
+      "required": true,
+      "resources": {
+        "max_hours": 11.1,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 11.1,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 251908,
+        "val_bce": 0.21732394397258759
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0/ckpt-000048.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 11.100029940080903,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold1_xchrom_tf_s0_v2-size10-deviation.pt",
+      "checkpoint_sha256": "b4a2c08b6d2ab0fff03f516d61f2a8f840eee43661c9df1413b222dc9eb8f348",
+      "config": {
+        "amp": false,
+        "batch_regions": 128,
+        "cell_input": "tf",
+        "data_seed": 0,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_epochs": 50,
+        "max_hours": 0.6,
+        "max_passes": 50,
+        "model": "xchrom_tf",
+        "n_chr16_regions": 3569,
+        "n_train_chroms_regions": 83104,
+        "patience": 10,
+        "seed": 0,
+        "smoke_steps": null
+      },
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0.json",
+      "report_sha256": "81adc8c4e2132e1ff81f5838d300db18c1192357c2f2f538480ccf2845049951",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "epoch": 18,
+        "val_bce": 0.21051421761512756
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0/ckpt-000020.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.614887502245272,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold2_main_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "9dbca144e2b13a09cce488a5a9fa85f2d82c9a68bfe6ffa39fb55efc306bcd9b",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 621800500,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "main_reg",
+        "n_chr16_regions": 2977,
+        "n_train_chroms_regions": 65110,
+        "pairs_per_pass": 12436010,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "8639c36e4aac2f2caa9f0c7ed023f8c14b792198799cad4d8291b830a6960108",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 157872,
+        "val_bce": 0.24992437660694122
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0/ckpt-000039.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400040096330966,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold2_adaln_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "cbb516811777092b894161917cb2d00318988ed560a3177e76b2b22ddc8a5c96",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 621800500,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "adaln_reg",
+        "n_chr16_regions": 2977,
+        "n_train_chroms_regions": 65110,
+        "pairs_per_pass": 12436010,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "661db54337b9229352d9e83c44211cfb87820fbdb453ffd9af8b68978a51a111",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 206448,
+        "val_bce": 0.24554404616355896
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0/ckpt-000038.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400026640706002,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold2_xchrom_tf_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "96ee666752f7cf45ae35d2603e85edd8de4930574f59380ab3e7aed26098a8f1",
+      "config": {
+        "amp": false,
+        "batch_regions": 128,
+        "cell_input": "tf",
+        "data_seed": 0,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_epochs": 50,
+        "max_hours": 0.6,
+        "max_passes": 50,
+        "model": "xchrom_tf",
+        "n_chr16_regions": 2977,
+        "n_train_chroms_regions": 65110,
+        "patience": 10,
+        "seed": 0,
+        "smoke_steps": null
+      },
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "e3f365a87169b0b3ddffff5f3306696d75c35dd76a44b5be88cb1c7025c06c38",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "epoch": 27,
+        "val_bce": 0.2508631646633148
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0/ckpt-000027.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6193727147452753,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold3_main_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "e228a6700c523a5a4595c53e0b1c03cadf1cca8af06fd77474ae89ce73f13a24",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1120088750,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "main_reg",
+        "n_chr16_regions": 3630,
+        "n_train_chroms_regions": 84535,
+        "pairs_per_pass": 22401775,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "cae39b96a5fc3a0b515cb98621b6b6e78b3cf57472909099e75725a4ca5722a0",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 131256,
+        "val_bce": 0.21777856349945068
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0/ckpt-000034.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.40002414868065,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold3_adaln_reg_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "823f840dd835da5b277cdc92877e97c785060f455f6bf0120f70ac9dc3002e91",
+      "config": {
+        "amp": false,
+        "augment": true,
+        "batch": {
+          "regions": 16,
+          "units": 64
+        },
+        "data_seed": 0,
+        "dropout": 0.2,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_hours": 7.4,
+        "max_pairs": 1120088750,
+        "max_passes": 50,
+        "min_lr": 1e-05,
+        "model": "adaln_reg",
+        "n_chr16_regions": 3630,
+        "n_train_chroms_regions": 84535,
+        "pairs_per_pass": 22401775,
+        "patience": 10,
+        "plateau_evals": 3,
+        "seed": 0,
+        "smoke_steps": null,
+        "tripwire": null,
+        "warmup_steps": 1000
+      },
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "cbf4cde46534a01ea4a10a0776dd1b585fe23666ecd90e1171582c54f7d1d6a3",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "step": 240636,
+        "val_bce": 0.2088545262813568
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0/ckpt-000033.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400010848414075,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "results/final/experiments/pbmc-v2/snapshots/final-2026-12-15/checkpoints/fold3_xchrom_tf_s0_v2-size30-plain.pt",
+      "checkpoint_sha256": "300e8c5d62003fbcd97ca3912f40fb75945d1d902dcb0d1ed94abf069ca03445",
+      "config": {
+        "amp": false,
+        "batch_regions": 128,
+        "cell_input": "tf",
+        "data_seed": 0,
+        "eval_every": "one pass over the training (metacell, region) pairs",
+        "lr": 0.001,
+        "max_epochs": 50,
+        "max_hours": 0.6,
+        "max_passes": 50,
+        "model": "xchrom_tf",
+        "n_chr16_regions": 3630,
+        "n_train_chroms_regions": 84535,
+        "patience": 10,
+        "seed": 0,
+        "smoke_steps": null
+      },
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "f1e02e367d36775b4ce09680e5255f46654f1830c8d9fe89c1d14a52adf4a41c",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "selected": {
+        "epoch": 18,
+        "val_bce": 0.22122716903686523
+      },
+      "source_checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0/ckpt-000020.pt",
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6019186176041613,
+      "training_runtime": {
+        "device": "mps",
+        "gpu": null,
+        "machine": "arm64",
+        "torch": "2.14.1"
+      },
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    }
+  ],
+  "schema_version": 2,
+  "selected_complete": true,
+  "snapshot": "final-2026-12-15",
+  "source_sha256": {
+    "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+    "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+    "src/ml4fg/checkpoint.py": "c97be1166941aa61426b73e74d399368b703730132770fd4cbeca64f86f43143",
+    "src/ml4fg/final_budget.py": "f66a231dab845c5a0de54a03b4f9b03e0bc5f58043169bfbde9383d807019470",
+    "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+    "src/ml4fg/final_eval.py": "ddd37fbc66e34af11078940dd54a57c99005e7751f0426b21f5e06286634deb6",
+    "src/ml4fg/final_inference.py": "fc7c3bb0dd8f35cb67e80c5910640e25d5f5da95b1da107c2e10af85efccfd7f",
+    "src/ml4fg/final_runs.py": "81ba218455f0689f309042964ba7f62816e7fd65c13db4ced3997543e2ed106d",
+    "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+    "src/ml4fg/final_v2.py": "c5a96c51f374f57236a5da150de62878e21b2a22993ff22e15fbb7d22df870da",
+    "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
+    "src/ml4fg/gcp_budget.py": "a8a81e7e1108af83fbb7b8d9174ec59f0c403dd0e25095d8e92bdc4e50efc174",
+    "src/ml4fg/grid.py": "85ec0e63672ff77987e2c8edc99da8a9b9c3cbb4a6f8f5b8075b42906b12af37",
+    "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+    "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+    "src/ml4fg/model.py": "85a616ce4a8156f9fd24fb5579e7a41d7f1f9fbc3e45377de6c9f5849ef93df0",
+    "src/ml4fg/paths.py": "8b7affe53288131c30c1a794175e1a843e4895899f10f7e3308b8a9048da7dda",
+    "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+    "src/ml4fg/seqs.py": "29897ae34b04330a5a753240362877aa0b64acece6fdde2b20cf39f379d781bd",
+    "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+    "src/ml4fg/train.py": "2ee09e5b5e4d09016e8b2fdd53269dd3df2506be80b294dae9432f44133189c9",
+    "src/ml4fg/train_xchrom.py": "715780ade026bfe67ba7ffe4dbf7e63af0449b8e9213322d4af3d4299ef74d60",
+    "src/ml4fg/xchrom.py": "ffa27d65bfd00c655fe515fbd148ab3d39c5b19c0c41e17f35b5f0f4f1edc85b"
+  }
+}

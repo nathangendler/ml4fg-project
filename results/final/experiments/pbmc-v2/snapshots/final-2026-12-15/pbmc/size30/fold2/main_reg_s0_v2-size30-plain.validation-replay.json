@@ -1,0 +1,14 @@
+{
+  "device": "mps",
+  "float32_absolute_difference": 0.0,
+  "float32_bce": 0.24992437660694122,
+  "grid": "val_metacells_x_selection",
+  "historical_absolute_difference": 0.0,
+  "historical_amp": false,
+  "historical_precision_bce": 0.24992437660694122,
+  "n_regions": 8000,
+  "n_units": 23,
+  "reported_bce": 0.24992437660694122,
+  "status": "pass",
+  "tolerance": 0.001
+}

@@ -1,0 +1,9 @@
+{
+  "device": "mps",
+  "max_hours": 7.4,
+  "provider": "local",
+  "purpose": "training",
+  "run_key": "fold3/main_reg/seed0/v2-size30-plain",
+  "schema_version": 1,
+  "status": "reserved"
+}

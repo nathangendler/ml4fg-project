@@ -1,0 +1,10 @@
+{"step": 62977, "pairs": 64488448, "lr": 0.001, "train_bce": 0.21225165318450018, "val_bce": 0.21763361990451813, "val_pearson": 0.12861328079828974, "train_seconds": 9716.926908016205, "train_pairs_per_s": 6636.712266179419, "eval_seconds": 58.31165409088135}
+{"step": 125954, "pairs": 128976896, "lr": 0.001, "train_bce": 0.21148299454588826, "val_bce": 0.21936655044555664, "val_pearson": 0.12259563570304245, "train_seconds": 9721.604483366013, "train_pairs_per_s": 6633.518994764894, "eval_seconds": 58.13567328453064}
+{"step": 188931, "pairs": 193465344, "lr": 0.001, "train_bce": 0.210591812288283, "val_bce": 0.21771852672100067, "val_pearson": 0.11180684345091703, "train_seconds": 9737.921434879303, "train_pairs_per_s": 6622.403808785638, "eval_seconds": 58.41796803474426}
+{"step": 251908, "pairs": 257953792, "lr": 0.001, "train_bce": 0.2082863282960345, "val_bce": 0.21404436230659485, "val_pearson": 0.1666968812633239, "train_seconds": 10325.37056851387, "train_pairs_per_s": 6245.630369591841, "eval_seconds": 76.7169189453125}
+{
+  "status": "budget_stopped",
+  "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0.json",
+  "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000045.pt",
+  "stopped_by": "budget"
+}

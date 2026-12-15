@@ -1,0 +1,9 @@
+{
+  "device": "mps",
+  "max_hours": 0.6,
+  "provider": "local",
+  "purpose": "training",
+  "run_key": "fold1/xchrom_tf/seed0/v2-size30-plain",
+  "schema_version": 1,
+  "status": "reserved"
+}

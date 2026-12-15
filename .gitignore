@@ -9,6 +9,7 @@ checkpoints/
 results/**/preds/
 results/**/checkpoints/
 results/phase7/pbmc-replication/recoveries/**/execution-archive/**/*.npz
+results/phase7/pbmc-v2/local-pilot/pilot.lock
 .env
 .venv/
 *credentials*.json

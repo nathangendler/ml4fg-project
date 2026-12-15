@@ -1,0 +1,13 @@
+{"step": 21100, "pairs": 21606400, "lr": 0.001, "train_bce": 0.24572662621100932, "val_bce": 0.24516381323337555, "val_pearson": 0.23375587223520417, "train_seconds": 3426.171651124954, "train_pairs_per_s": 6306.280653774519, "eval_seconds": 22.326618909835815}
+{"step": 42200, "pairs": 43212800, "lr": 0.001, "train_bce": 0.23815419517987146, "val_bce": 0.23686350882053375, "val_pearson": 0.2847460249521234, "train_seconds": 3455.2751286029816, "train_pairs_per_s": 6253.163408360996, "eval_seconds": 21.525268077850342}
+{"step": 63300, "pairs": 64819200, "lr": 0.001, "train_bce": 0.23188267182470498, "val_bce": 0.23261304199695587, "val_pearson": 0.31854888169924156, "train_seconds": 3454.604165792465, "train_pairs_per_s": 6254.377915115963, "eval_seconds": 21.46536087989807}
+{"step": 84400, "pairs": 86425600, "lr": 0.001, "train_bce": 0.22825059177786536, "val_bce": 0.2286941409111023, "val_pearson": 0.33049839436927037, "train_seconds": 3442.475977897644, "train_pairs_per_s": 6276.412715360545, "eval_seconds": 21.45253276824951}
+{"step": 105500, "pairs": 108032000, "lr": 0.001, "train_bce": 0.22501672934228775, "val_bce": 0.22533391416072845, "val_pearson": 0.3466861793037299, "train_seconds": 3436.5501868724823, "train_pairs_per_s": 6287.235403264528, "eval_seconds": 21.43965220451355}
+{"step": 126600, "pairs": 129638400, "lr": 0.001, "train_bce": 0.22231874090376624, "val_bce": 0.22140762209892273, "val_pearson": 0.361195389288784, "train_seconds": 3485.6819140911102, "train_pairs_per_s": 6198.614943220904, "eval_seconds": 22.127312898635864}
+{"step": 147700, "pairs": 151244800, "lr": 0.001, "train_bce": 0.22046947695314884, "val_bce": 0.21964342892169952, "val_pearson": 0.3572466183107108, "train_seconds": 3460.498311519623, "train_pairs_per_s": 6243.725051988797, "eval_seconds": 21.567754983901978}
+{
+  "status": "budget_stopped",
+  "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0.json",
+  "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0/ckpt-000030.pt",
+  "stopped_by": "budget"
+}

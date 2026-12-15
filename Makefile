@@ -1,7 +1,7 @@
 PY = python -I
 INTERPRET_SPEC ?= results/interpretability/pbmc-controlled-2026-11-30/analysis_spec.json
 
-.PHONY: data figures test baselines small-run interpret-figures
+.PHONY: data figures test baselines small-run interpret-figures report-figures
 
 data:
 	$(PY) scripts/fetch_data.py
@@ -17,6 +17,9 @@ figures:
 
 interpret-figures:
 	$(PY) scripts/interpretability.py report --spec "$(INTERPRET_SPEC)" --from-tables
+
+report-figures:
+	$(PY) scripts/report_figures.py
 
 test:
 	python -m pytest -q tests/

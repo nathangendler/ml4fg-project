@@ -1,0 +1,909 @@
+{
+  "completion_rule": "budget_allowed",
+  "data": {
+    "size10/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold1/cells.tsv.gz": "0da298df7610716e5a28df874d1f18505e3d8730b21524345a2572a6d058172a",
+        "data/processed/pbmc_v2/size10/fold1/fold.json": "5413d6ef01cf36a4315c2b66c56e0ffb06431cae1168f69aed7b381495df17cc",
+        "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
+        "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
+        "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      }
+    },
+    "size10/fold2": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold2/cells.tsv.gz": "3a89767f7dc21309ae5541bec32c675fe3ba547dbcfe590eb1cbc4841fef8c0f",
+        "data/processed/pbmc_v2/size10/fold2/fold.json": "461e47c2dc111ddc9708f2e9cfce5339d337e711b2a84a0b780c6f0bd55972ba",
+        "data/processed/pbmc_v2/size10/fold2/metacells.h5ad": "4c4d70efcb8e2a9ba7e465a061a1c900cc2faba9b78928b049653dce9237bf12",
+        "data/processed/pbmc_v2/size10/fold2/regions.tsv.gz": "74430edf8a329331d22de6ef268a137051e94eb32e1c7cff862bc4d0fa95aa82",
+        "data/processed/pbmc_v2/size10/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+      },
+      "identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 574,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "39aeaa7810b94cfdc973e5d25218c602c5812756537ee9bfcdb2a13aea71082f"
+      }
+    },
+    "size10/fold3": {
+      "files": {
+        "data/processed/pbmc_v2/size10/fold3/cells.tsv.gz": "971f020af7a708d5f33368d925dcee0361769382cc85547de5235878e3fa826a",
+        "data/processed/pbmc_v2/size10/fold3/fold.json": "c79979fa9f8e6713715a232e5cbd4591bf3fd6e1942e67f8fadb01425c1678e5",
+        "data/processed/pbmc_v2/size10/fold3/metacells.h5ad": "1192fb55d21db076a92876fe010283400f112dd4716b7f546da332b1723fce0e",
+        "data/processed/pbmc_v2/size10/fold3/regions.tsv.gz": "993da432038a32ccb067de24429b20c951f424ee74dd886b9a7f3d275949e99b",
+        "data/processed/pbmc_v2/size10/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+      },
+      "identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 799,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "52668c1831ef6e415a8024cc74903c948326adbbf72391ad8a22685bfe6fc4db"
+      }
+    },
+    "size30/fold1": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold1/cells.tsv.gz": "b50a68c6c9b12f30ad952f53d00d69f0a414e190a798e6097b1246f1d948fb56",
+        "data/processed/pbmc_v2/size30/fold1/fold.json": "823de9f7bb97c72aaa1cbddd3bced8b1dec92c967854ea7c9989be660aa9a6b6",
+        "data/processed/pbmc_v2/size30/fold1/metacells.h5ad": "b2194812c9cf11aa6e6eda8d0aa555d38a50c10017990e5f620eaded8acb6400",
+        "data/processed/pbmc_v2/size30/fold1/regions.tsv.gz": "b3a832d5fbf4477ffbf54b1bf68e38fbcf077341db8de91217f27563e5a884b1",
+        "data/processed/pbmc_v2/size30/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+      },
+      "identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      }
+    },
+    "size30/fold2": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold2/cells.tsv.gz": "d0d3527b9541a4d0fad547829a33505d2a64907e14d398ee06bfeb65143d0a74",
+        "data/processed/pbmc_v2/size30/fold2/fold.json": "ef9c2404da9ce2c354527676e538394bceb9192aef70b3c52d650594ede77378",
+        "data/processed/pbmc_v2/size30/fold2/metacells.h5ad": "f778e3fca40b06a85fa258a7e589d61eb3d173cc02f0b7a0851ffa3e4c38cdc9",
+        "data/processed/pbmc_v2/size30/fold2/regions.tsv.gz": "135fdb607d1db74799cb1f486432116e57494fb4fbeb6ea74dd76837d0849c3d",
+        "data/processed/pbmc_v2/size30/fold2/sequences.h5": "c5d58263dad970e18a77519e19fec0c5c90c360ebfb0d20e8f2f3e5b215bcbc0"
+      },
+      "identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      }
+    },
+    "size30/fold3": {
+      "files": {
+        "data/processed/pbmc_v2/size30/fold3/cells.tsv.gz": "d3900d2d944d59912122ba62b7ff8553ac615f001ee49e29980e9fc67fb85792",
+        "data/processed/pbmc_v2/size30/fold3/fold.json": "d76c4c5eaf736e9ccd998e1c4674b0798cbe1a49bf4c1318417c03ca9dddb8cd",
+        "data/processed/pbmc_v2/size30/fold3/metacells.h5ad": "b4bbc7a3a9ca98108b6c98ac6678b53f93c6843225efe4367ee2cf70737287bb",
+        "data/processed/pbmc_v2/size30/fold3/regions.tsv.gz": "95b8087c43b6a46a68dcc658305939f70b097acd26d8cf587eec72321d536281",
+        "data/processed/pbmc_v2/size30/fold3/sequences.h5": "47b41fae588607a9c59c21eea338730be17195863a9d0843030c64a798fa30a2"
+      },
+      "identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      }
+    }
+  },
+  "experiment_id": "pbmc-v2",
+  "final_variant": {
+    "data": "v2",
+    "deviation": false,
+    "size": 30
+  },
+  "protocol_sha256": "8ee06b1d205a61793d117019dba6e915fb725c1ba42cbb54d11133d985fa6ebb",
+  "runs": [
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0/ckpt-000030.pt",
+      "checkpoint_sha256": "8e96baadf41c5d331130ad6134f952a29febc34c7b4ca5d34e24d2e141b4089e",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "371ba956fb7d047492f3598e7629d9c9dbb1e6b88fca6b7e572425ea5d1b51d4",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400027359317163,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0/ckpt-000035.pt",
+      "checkpoint_sha256": "4d2b7a77d1ea3d50f4ce350d141a756fe8c8b096ef9b4404d9e3af753efad4bb",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "7a06560af7ad4e0887292474389f61952f502a341047801899a4d01f63fb9b2b",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400014645173398,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0/ckpt-000021.pt",
+      "checkpoint_sha256": "8f116b47f40e3069eed50cdc8c56a629e2a914163734403d019d3b937ebfbb26",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "a903995baef90a7763f7659c4f35751cdff5c197d0b381618de436a9fd54af24",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6056065605786152,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0/ckpt-000031.pt",
+      "checkpoint_sha256": "2a699240771fd2f00e0f42cf97acb0c7876c168f4407bfd422833f28825b04cb",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size30-deviation/seed0.json",
+      "report_sha256": "c16c5e5859f79107a5919decc049cf9844a9ee13f03114a6c0cda9a6786eb100",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400014260115515,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0/ckpt-000036.pt",
+      "checkpoint_sha256": "4711ede544df736528295cb713dd94ba9adcab5f74f3481a7e481e52e0a90b9a",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size30-deviation/seed0.json",
+      "report_sha256": "e6b9b12d8e8529eff14c8976de392c0062b65ea977281842ea616fd9c3f4ed29",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400018179120487,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0/ckpt-000021.pt",
+      "checkpoint_sha256": "76621a68a7c94a86b59f45af7cce6c4aca22f056a34dd0ffc7ec5cebab8b9e84",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 260,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "7167905822a7de2140b748430c613d1c1ee843b0adeb5299e9caad61237e444a"
+      },
+      "data_key": "size30/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size30-deviation/seed0.json",
+      "report_sha256": "6026f4251e09266cd5f872b915a292d02b778be8447aab1af88528690f3a7b4d",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size30-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6096185142594429,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000045.pt",
+      "checkpoint_sha256": "6190f42fa87b5668b8793230766ff10ce97aa36eca1dcc3090af32a92f94e24a",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0.json",
+      "report_sha256": "b16e2299e444c64904751712e591c34211bb1b78cd296a7bfae36aee4434ea25",
+      "required": true,
+      "resources": {
+        "max_hours": 11.1,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 11.1,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/main_reg/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 11.100017060659532,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0/ckpt-000048.pt",
+      "checkpoint_sha256": "17ce603f607c0e7c89749f6dfe6455cf8bf6b7f099c209f2cbea5fb6266b9cba",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/adaln_reg/v2-size10-deviation/seed0.json",
+      "report_sha256": "b871ff8a45f794083b0334d606e2b12d5eb4364c3d30917005d0731dd46c48a1",
+      "required": true,
+      "resources": {
+        "max_hours": 11.1,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 11.1,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/adaln_reg/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 11.100029940080903,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": true,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0/ckpt-000020.pt",
+      "checkpoint_sha256": "b4a2c08b6d2ab0fff03f516d61f2a8f840eee43661c9df1413b222dc9eb8f348",
+      "data_identity": {
+        "fold": 1,
+        "heldout_lineage": "B cells",
+        "n_tfs": 402,
+        "n_train_regions": 83104,
+        "n_train_units": 776,
+        "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+        "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+        "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+      },
+      "data_key": "size10/fold1",
+      "dataset": "pbmc",
+      "fold": 1,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold1/xchrom_tf/v2-size10-deviation/seed0.json",
+      "report_sha256": "81adc8c4e2132e1ff81f5838d300db18c1192357c2f2f538480ccf2845049951",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold1/xchrom_tf/seed0/v2-size10-deviation",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.614887502245272,
+      "variant": {
+        "data": "v2",
+        "deviation": true,
+        "size": 10
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0/ckpt-000039.pt",
+      "checkpoint_sha256": "9dbca144e2b13a09cce488a5a9fa85f2d82c9a68bfe6ffa39fb55efc306bcd9b",
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "8639c36e4aac2f2caa9f0c7ed023f8c14b792198799cad4d8291b830a6960108",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400040096330966,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0/ckpt-000038.pt",
+      "checkpoint_sha256": "cbb516811777092b894161917cb2d00318988ed560a3177e76b2b22ddc8a5c96",
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "661db54337b9229352d9e83c44211cfb87820fbdb453ffd9af8b68978a51a111",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400026640706002,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0/ckpt-000027.pt",
+      "checkpoint_sha256": "96ee666752f7cf45ae35d2603e85edd8de4930574f59380ab3e7aed26098a8f1",
+      "data_identity": {
+        "fold": 2,
+        "heldout_lineage": "Monocytes",
+        "n_tfs": 398,
+        "n_train_regions": 65110,
+        "n_train_units": 191,
+        "region_ids_sha256": "e74daa09b1af1670d5abd9f2d53228902bc5f3fe48e3705e2e911bb557d6f854",
+        "tf_order_sha256": "94c87ad30e97bb7ba4a38e0c83e0000f022cfcbc84375abbb4678b27ead42096",
+        "unit_ids_sha256": "794397bd487dc61b427afaf777887d5ad01abc8c3ca94fad5115ed92b5cd1d40"
+      },
+      "data_key": "size30/fold2",
+      "dataset": "pbmc",
+      "fold": 2,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold2/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "e3f365a87169b0b3ddffff5f3306696d75c35dd76a44b5be88cb1c7025c06c38",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold2/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6193727147452753,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.CrossAttnModel",
+        "model": "main_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0/ckpt-000034.pt",
+      "checkpoint_sha256": "e228a6700c523a5a4595c53e0b1c03cadf1cca8af06fd77474ae89ce73f13a24",
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "main_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/main_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "cae39b96a5fc3a0b515cb98621b6b6e78b3cf57472909099e75725a4ca5722a0",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/main_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.40002414868065,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.model.AdaLNModel",
+        "model": "adaln_reg"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0/ckpt-000033.pt",
+      "checkpoint_sha256": "823f840dd835da5b277cdc92877e97c785060f455f6bf0120f70ac9dc3002e91",
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "adaln_reg",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/adaln_reg/v2-size30-plain/seed0.json",
+      "report_sha256": "cbf4cde46534a01ea4a10a0776dd1b585fe23666ecd90e1171582c54f7d1d6a3",
+      "required": true,
+      "resources": {
+        "max_hours": 7.4,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 7.4,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/adaln_reg/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 7.400010848414075,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    },
+    {
+      "architecture": {
+        "augment": true,
+        "cell_input": "tf",
+        "depth": false,
+        "deviation": false,
+        "dropout": 0.2,
+        "implementation": "ml4fg.xchrom.XChrom",
+        "model": "xchrom_tf"
+      },
+      "checkpoint_dir": "data/processed/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0",
+      "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0/ckpt-000020.pt",
+      "checkpoint_sha256": "300e8c5d62003fbcd97ca3912f40fb75945d1d902dcb0d1ed94abf069ca03445",
+      "data_identity": {
+        "fold": 3,
+        "heldout_lineage": "ILC",
+        "n_tfs": 406,
+        "n_train_regions": 84535,
+        "n_train_units": 265,
+        "region_ids_sha256": "713cbf67e60cd8b2b4ce81229ddbe82685aa6cb471f99044acfb9f036754695e",
+        "tf_order_sha256": "5bfe8812bdd5067628116e8aaee5d2b5c0d9cba12bbe792ba17f1927785dc81c",
+        "unit_ids_sha256": "057cbf0f9b7994077a03ac8e7080c1f0d8062c8f1073301dcba076f9b4c47a5a"
+      },
+      "data_key": "size30/fold3",
+      "dataset": "pbmc",
+      "fold": 3,
+      "model": "xchrom_tf",
+      "report_path": "results/phase7/pbmc-v2/pbmc/fold3/xchrom_tf/v2-size30-plain/seed0.json",
+      "report_sha256": "f1e02e367d36775b4ce09680e5255f46654f1830c8d9fe89c1d14a52adf4a41c",
+      "required": true,
+      "resources": {
+        "max_hours": 0.6,
+        "reservation": {
+          "device": "mps",
+          "max_hours": 0.6,
+          "provider": "local",
+          "purpose": "training",
+          "run_key": "fold3/xchrom_tf/seed0/v2-size30-plain",
+          "schema_version": 1,
+          "status": "used"
+        }
+      },
+      "seed": 0,
+      "status": "budget_stopped",
+      "stopped_by": "budget",
+      "training_loop_hours": 0.6019186176041613,
+      "variant": {
+        "data": "v2",
+        "deviation": false,
+        "size": 30
+      }
+    }
+  ],
+  "schema_version": 2
+}

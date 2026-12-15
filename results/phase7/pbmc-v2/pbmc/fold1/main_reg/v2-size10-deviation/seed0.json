@@ -1,0 +1,519 @@
+{
+  "best": {
+    "step": 251908
+  },
+  "checkpoint_path": "data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000045.pt",
+  "checkpoint_sha256": "6190f42fa87b5668b8793230766ff10ce97aa36eca1dcc3090af32a92f94e24a",
+  "config": {
+    "amp": false,
+    "augment": true,
+    "batch": {
+      "regions": 16,
+      "units": 64
+    },
+    "data_seed": 0,
+    "dropout": 0.2,
+    "eval_every": "one pass over the training (metacell, region) pairs",
+    "lr": 0.001,
+    "max_hours": 11.1,
+    "max_pairs": 3224435200,
+    "max_passes": 50,
+    "min_lr": 1e-05,
+    "model": "main_reg",
+    "n_chr16_regions": 3569,
+    "n_train_chroms_regions": 83104,
+    "pairs_per_pass": 64488704,
+    "patience": 10,
+    "plateau_evals": 3,
+    "seed": 0,
+    "smoke_steps": null,
+    "tripwire": null,
+    "warmup_steps": 1000
+  },
+  "experiment_id": "pbmc-v2",
+  "fold": 1,
+  "history": [
+    {
+      "eval_seconds": 58.31165409088135,
+      "lr": 0.001,
+      "pairs": 64488448,
+      "step": 62977,
+      "train_bce": 0.21225165318450018,
+      "train_pairs_per_s": 6636.712266179419,
+      "train_seconds": 9716.926908016205,
+      "val_bce": 0.21763361990451813,
+      "val_pearson": 0.12861328079828974
+    },
+    {
+      "eval_seconds": 58.13567328453064,
+      "lr": 0.001,
+      "pairs": 128976896,
+      "step": 125954,
+      "train_bce": 0.21148299454588826,
+      "train_pairs_per_s": 6633.518994764894,
+      "train_seconds": 9721.604483366013,
+      "val_bce": 0.21936655044555664,
+      "val_pearson": 0.12259563570304245
+    },
+    {
+      "eval_seconds": 58.41796803474426,
+      "lr": 0.001,
+      "pairs": 193465344,
+      "step": 188931,
+      "train_bce": 0.210591812288283,
+      "train_pairs_per_s": 6622.403808785638,
+      "train_seconds": 9737.921434879303,
+      "val_bce": 0.21771852672100067,
+      "val_pearson": 0.11180684345091703
+    },
+    {
+      "eval_seconds": 76.7169189453125,
+      "lr": 0.001,
+      "pairs": 257953792,
+      "step": 251908,
+      "train_bce": 0.2082863282960345,
+      "train_pairs_per_s": 6245.630369591841,
+      "train_seconds": 10325.37056851387,
+      "val_bce": 0.21404436230659485,
+      "val_pearson": 0.1666968812633239
+    }
+  ],
+  "identity": {
+    "architecture": {
+      "augment": true,
+      "cell_input": "tf",
+      "depth": false,
+      "deviation": true,
+      "dropout": 0.2,
+      "implementation": "ml4fg.model.CrossAttnModel",
+      "model": "main_reg"
+    },
+    "data_files": {
+      "data/processed/pbmc_v2/size10/fold1/cells.tsv.gz": "0da298df7610716e5a28df874d1f18505e3d8730b21524345a2572a6d058172a",
+      "data/processed/pbmc_v2/size10/fold1/fold.json": "5413d6ef01cf36a4315c2b66c56e0ffb06431cae1168f69aed7b381495df17cc",
+      "data/processed/pbmc_v2/size10/fold1/metacells.h5ad": "8a239f66e3466a6313db48b52c3f9f67a71398dbe8d0e8430c88cdbb6de74e08",
+      "data/processed/pbmc_v2/size10/fold1/regions.tsv.gz": "af21680f20886b9aaa35158e37a8aee903e945dff4e68738344dd0202b1581c1",
+      "data/processed/pbmc_v2/size10/fold1/sequences.h5": "875b038589435daa1eb86a50b5c91b166a340d74c385cf1a25cbbdcef99f28cd"
+    },
+    "data_identity": {
+      "fold": 1,
+      "heldout_lineage": "B cells",
+      "n_tfs": 402,
+      "n_train_regions": 83104,
+      "n_train_units": 776,
+      "region_ids_sha256": "aee4635bbcfa9a4abee80b7b3a90afcebbc3dec4ecf7ffcb991d85ac65ffae8a",
+      "tf_order_sha256": "60ba387b2d9355c09daf9364683588e988c9edda3fd6a9aa665084d00576c7c0",
+      "unit_ids_sha256": "9998544cbff3471dd73805c5cdd5d6f0d9d949e352fd3717e59fbbd99efb8284"
+    },
+    "dataset": "pbmc",
+    "experiment_id": "pbmc-v2",
+    "fold": 1,
+    "mode": "production",
+    "model": "main_reg",
+    "protocol_sha256": "8ee06b1d205a61793d117019dba6e915fb725c1ba42cbb54d11133d985fa6ebb",
+    "schema_version": 1,
+    "seed": 0,
+    "selection": {
+      "deviation_offsets": "observed training-metacell offsets",
+      "logged": [
+        "val_bce",
+        "val_pearson"
+      ],
+      "n_regions": 8000,
+      "region_split": "train",
+      "rule": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
+      "seed": 0,
+      "units": "val"
+    },
+    "source_sha256": {
+      "src/ml4fg/__init__.py": "b172e1ee0dca0b84021717191814e91b6b1c47b866981b0c8eae8ba91a6d9118",
+      "src/ml4fg/baselines.py": "5ccf987323129f5d7f3b47b36cd2d91fb7794f8ef45b84e45d2d370f50ec36a5",
+      "src/ml4fg/checkpoint.py": "c97be1166941aa61426b73e74d399368b703730132770fd4cbeca64f86f43143",
+      "src/ml4fg/final_budget.py": "f66a231dab845c5a0de54a03b4f9b03e0bc5f58043169bfbde9383d807019470",
+      "src/ml4fg/final_compare.py": "d430044728c27b8418efe45d2bddf95ff1b55e1b5b2e7893dedfd27e8dc4e5b2",
+      "src/ml4fg/final_eval.py": "ddd37fbc66e34af11078940dd54a57c99005e7751f0426b21f5e06286634deb6",
+      "src/ml4fg/final_inference.py": "fc7c3bb0dd8f35cb67e80c5910640e25d5f5da95b1da107c2e10af85efccfd7f",
+      "src/ml4fg/final_runs.py": "81ba218455f0689f309042964ba7f62816e7fd65c13db4ced3997543e2ed106d",
+      "src/ml4fg/final_scoring.py": "7b564808b07837fb989c55fed15c51945279a3b3c9e04f0ead9dc493b1aab182",
+      "src/ml4fg/final_v2.py": "c5a96c51f374f57236a5da150de62878e21b2a22993ff22e15fbb7d22df870da",
+      "src/ml4fg/folds.py": "3e64baebbaba30b30121d596d48836e48815b7b97efcd30701c9770174919055",
+      "src/ml4fg/gcp_budget.py": "a8a81e7e1108af83fbb7b8d9174ec59f0c403dd0e25095d8e92bdc4e50efc174",
+      "src/ml4fg/grid.py": "85ec0e63672ff77987e2c8edc99da8a9b9c3cbb4a6f8f5b8075b42906b12af37",
+      "src/ml4fg/manifest.py": "3267916b850fe89c416758f32e5efbd0413229e729f14953a8798b5aebc8a4bc",
+      "src/ml4fg/metrics.py": "41ffaf0dcf889b4cd48f2d18ce6c553f80dc3a0fc6e783d8cf5835f910def885",
+      "src/ml4fg/model.py": "85a616ce4a8156f9fd24fb5579e7a41d7f1f9fbc3e45377de6c9f5849ef93df0",
+      "src/ml4fg/paths.py": "8b7affe53288131c30c1a794175e1a843e4895899f10f7e3308b8a9048da7dda",
+      "src/ml4fg/pbmc.py": "af08794a901b5425c6d8871f729bf3a409260f042e3c8659a1fb70ebaf497d48",
+      "src/ml4fg/seqs.py": "29897ae34b04330a5a753240362877aa0b64acece6fdde2b20cf39f379d781bd",
+      "src/ml4fg/tfs.py": "0d1db07882530c4f803cecc49929ebddca81799108359d4a328be6ea7f79d7ab",
+      "src/ml4fg/train.py": "2ee09e5b5e4d09016e8b2fdd53269dd3df2506be80b294dae9432f44133189c9",
+      "src/ml4fg/train_xchrom.py": "715780ade026bfe67ba7ffe4dbf7e63af0449b8e9213322d4af3d4299ef74d60",
+      "src/ml4fg/xchrom.py": "ffa27d65bfd00c655fe515fbd148ab3d39c5b19c0c41e17f35b5f0f4f1edc85b"
+    },
+    "variant": {
+      "data": "v2",
+      "deviation": true,
+      "size": 10
+    }
+  },
+  "identity_sha256": "13c6caac6bd3abb62ec03fce357fffce556f9bf19e564f3e6b55813f3b922903",
+  "model_of_record": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
+  "persistence": [
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000000.pt",
+      "persistence": "local_only",
+      "seconds": 0.12764099997002631,
+      "sha256": "0e4e992e361be47e4f3e7faaa55c5110504d4252a23e0b86b75b554cb6135b97"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000001.pt",
+      "persistence": "local_only",
+      "seconds": 0.12653312500333413,
+      "sha256": "bed13ef2a529f21600b04fc5f31f6e14587c8cc07f67975b8dda5f6a493efee7"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000002.pt",
+      "persistence": "local_only",
+      "seconds": 0.12900129199260846,
+      "sha256": "7347cd1292cadb3a6ddbdd31533ecb29a5ab50e5cfd58b71d687722c0549d4eb"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000003.pt",
+      "persistence": "local_only",
+      "seconds": 0.12994041701313108,
+      "sha256": "8299e655891ca99aebf84b8e3ce643de4c92bd2ae4933b04d4889227cbc0d0a3"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000004.pt",
+      "persistence": "local_only",
+      "seconds": 0.12836583302123472,
+      "sha256": "a45a8bb8cfeef683627631ef6df3b9d5bf36f073aa2d1602d93c4ac80075d19f"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000005.pt",
+      "persistence": "local_only",
+      "seconds": 0.13116129202535376,
+      "sha256": "10e6857f7ae65f8dfcf4803197e3f13ddef6c42616d44a2af9eeb3a6a24fba95"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000006.pt",
+      "persistence": "local_only",
+      "seconds": 0.13131675001932308,
+      "sha256": "1a296f525f007961ef1cffe62daa30ff91009e0b33e38ee106ac79505360086e"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000007.pt",
+      "persistence": "local_only",
+      "seconds": 0.13037570903543383,
+      "sha256": "439b8f5d7b1c8a94cf9d454c3f446d2465b24f1863aa042d5c7f4856582b93ba"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000008.pt",
+      "persistence": "local_only",
+      "seconds": 0.13013179099652916,
+      "sha256": "005cd72d0ca4dd031a1b20d1a64d51690916e501057041ab85a789a1cd6e8043"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000009.pt",
+      "persistence": "local_only",
+      "seconds": 0.12846587499370798,
+      "sha256": "71e4ed3dd1cb79818098ead4fce9449c41d3e7f77801ee4a7b7f1b84aa880dbd"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000010.pt",
+      "persistence": "local_only",
+      "seconds": 0.1399629579973407,
+      "sha256": "528f10fcd04d3a2c319ab4aee531086a148e84e1a31172c553b74145c7c4a0fe"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000011.pt",
+      "persistence": "local_only",
+      "seconds": 0.14638354198541492,
+      "sha256": "7b2f28bb124a2e91ce038e545c579bff8998db154adf70bfb34bab5fe9ce624b"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000012.pt",
+      "persistence": "local_only",
+      "seconds": 0.14733945799525827,
+      "sha256": "dedf21821a28366d11c670105e286c45a48e57ee88f349927e3606244b58ea4b"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000013.pt",
+      "persistence": "local_only",
+      "seconds": 0.14336295804241672,
+      "sha256": "88feddeb311c32e3da2330827064d73857b2f0afdea08dfb5eef6ba309bb7261"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000014.pt",
+      "persistence": "local_only",
+      "seconds": 0.14775558304972947,
+      "sha256": "a2442051c57c81a77c2e4fb0ce4e33ff7785f5852d2e1b1ce2b67297fae5e44f"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000015.pt",
+      "persistence": "local_only",
+      "seconds": 0.14996829198207706,
+      "sha256": "84c6d688c4ad798ad0bb2844d1cca0499cd105a510bf3620ea487b9d0801e2b2"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000016.pt",
+      "persistence": "local_only",
+      "seconds": 0.14174616697710007,
+      "sha256": "f7ee99934dd73b5c37d4714d3441553b03efb1626d29aad345c84b8beaa72364"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000017.pt",
+      "persistence": "local_only",
+      "seconds": 0.1460130420164205,
+      "sha256": "724a8a034fb1e70c0b9429c91f1e13c71ee75f3c1e0179a891252e016a8af76f"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000018.pt",
+      "persistence": "local_only",
+      "seconds": 0.14755291602341458,
+      "sha256": "2d3352123986821d242b6286dcb4aa1a0cbd20f8373faf7b2063a234a6a1a3ed"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000019.pt",
+      "persistence": "local_only",
+      "seconds": 0.15479916700860485,
+      "sha256": "428449c0c1ff6987f0b0a5231733eb5c49721b20333331ee8d9688649eac4af5"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000020.pt",
+      "persistence": "local_only",
+      "seconds": 0.14855804102262482,
+      "sha256": "a96e1b3a3edb79b58eb3366b670b8bcde1d1c69ae222f581a7fc7401ad9f7aec"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000021.pt",
+      "persistence": "local_only",
+      "seconds": 0.14467629202408716,
+      "sha256": "ec10f3a823cce6c2337a52f533c2109b9c9d9b31abb1b62a94ecac3d45376aa4"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000022.pt",
+      "persistence": "local_only",
+      "seconds": 0.15145733300596476,
+      "sha256": "dcd4e1523cc26081e750733410a412fc4f9f753c2ecae2904e867df64424c0f9"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000023.pt",
+      "persistence": "local_only",
+      "seconds": 0.1533596669905819,
+      "sha256": "f34ffb92c6818a604e84ee29fad5f089462ebb2922e183b9312e435bff01224d"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000024.pt",
+      "persistence": "local_only",
+      "seconds": 0.14883333299076185,
+      "sha256": "b902c4fa1b59d7056edc3408a3e6670a8ffc65d805f91b5dad4b7171c84ab484"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000025.pt",
+      "persistence": "local_only",
+      "seconds": 0.14467370801139623,
+      "sha256": "8b243618dac063c3fb78872c644c844a5d567ae7bf9aba74cab7ce383f2046b9"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000026.pt",
+      "persistence": "local_only",
+      "seconds": 0.14696929196361452,
+      "sha256": "2460fb0ac8c10ddc74670adb783a50b13e0d1089ee553ed20d3e55bbcdc8820a"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000027.pt",
+      "persistence": "local_only",
+      "seconds": 0.15465191699331626,
+      "sha256": "549fcfabcf0633468ccc43fa2affb1a8b5584b23115383891d9c1c3c58d19bce"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000028.pt",
+      "persistence": "local_only",
+      "seconds": 0.15346658299677074,
+      "sha256": "e032a94a772d4baeca4428e5323e6b9443d03308edd1890d5d9cce2f25046f87"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000029.pt",
+      "persistence": "local_only",
+      "seconds": 0.14546258398331702,
+      "sha256": "eb7506e7047743c9926fba12054ea1117de8a9e517f9e03382fe84a5fad52699"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000030.pt",
+      "persistence": "local_only",
+      "seconds": 0.15037375001702458,
+      "sha256": "f497ed09db51c50c8b2429456b2aad69d4008c169ea719437802513c25bc6416"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000031.pt",
+      "persistence": "local_only",
+      "seconds": 0.15491079102503136,
+      "sha256": "e29a3485c1a4ec63da0327ea11d9a3bdfc72a2c656b5db342c968de3f555733e"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000032.pt",
+      "persistence": "local_only",
+      "seconds": 0.14528899994911626,
+      "sha256": "7c4a72cfea19d74fa2797278939192706c05a33d3813520a1233f7a3b5ec93c0"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000033.pt",
+      "persistence": "local_only",
+      "seconds": 0.14857850002590567,
+      "sha256": "6b994e80a5c5d0a0c2ad1a9a08193b858aabd000a58e8606a82e5bc9baf88e9d"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000034.pt",
+      "persistence": "local_only",
+      "seconds": 0.1602149999816902,
+      "sha256": "266837511c2f923de274afd2610ee89366908a68d4daa26fdd39c7d9b8f5fd86"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000035.pt",
+      "persistence": "local_only",
+      "seconds": 0.15576824999880046,
+      "sha256": "039c2b846608fa68e6ae8418f3cef6217ac9fc6defbfadd415c802f3e73b3aa9"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000036.pt",
+      "persistence": "local_only",
+      "seconds": 0.15272020903648809,
+      "sha256": "d438e6b3a3c1f9b4fc2bcb8638289621d2100ffbae5524e1c915d1fcaaf73219"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000037.pt",
+      "persistence": "local_only",
+      "seconds": 0.15113941603340209,
+      "sha256": "466b57014c66aab256c18d44444b8524487ca337b6988f3ead7561e29a94d1e4"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000038.pt",
+      "persistence": "local_only",
+      "seconds": 0.1547187499818392,
+      "sha256": "dfb453ad4a351e339a9f7c1f2286570935d46a10b26e12a8a4227faee0af5a3d"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000039.pt",
+      "persistence": "local_only",
+      "seconds": 0.1582101669628173,
+      "sha256": "97a253f3f7ef4cfb7e96ff8f2600be9be15dd8e083be86d8d85d7893d82b1032"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000040.pt",
+      "persistence": "local_only",
+      "seconds": 0.15661537501728162,
+      "sha256": "e5b29197ba4cecb61bef627a48f05c470e5a18ce28be542f774f7d9209caf10b"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000041.pt",
+      "persistence": "local_only",
+      "seconds": 0.15476170898182318,
+      "sha256": "a0aa66b3920cad95b26ed2ca37a91624699fe0285b4c560df53d834acf8901d1"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000042.pt",
+      "persistence": "local_only",
+      "seconds": 0.15480604104232043,
+      "sha256": "00a293ab9647991b139c94a140f44cbec18e3cea690ac5ab1d51162fa97b5914"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000043.pt",
+      "persistence": "local_only",
+      "seconds": 0.26678762497613207,
+      "sha256": "b806b408a8ff75a786620a60522f8eff2e57d815fdcfcfe8b917ef1f4d03f620"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000044.pt",
+      "persistence": "local_only",
+      "seconds": 0.15021058300044388,
+      "sha256": "3ac96e4e5d59663e39d5bb5a6effeddf70a7cb099a00ef4b3ae1c85e166ae919"
+    },
+    {
+      "event": "checkpoint",
+      "path": "/Users/nathangendler/vscode/ml4fg-project/data/processed/phase7/pbmc-v2/pbmc/fold1/main_reg/v2-size10-deviation/seed0/ckpt-000045.pt",
+      "persistence": "local_only",
+      "seconds": 0.2033431670279242,
+      "sha256": "6190f42fa87b5668b8793230766ff10ce97aa36eca1dcc3090af32a92f94e24a"
+    }
+  ],
+  "runtime": {
+    "device": "mps",
+    "gpu": null,
+    "machine": "arm64",
+    "torch": "2.14.1"
+  },
+  "scope": "validation metacells x the selection grid only; no test scoring",
+  "selection": {
+    "grid": "val_metacells_x_train_chroms_subset",
+    "n_regions": 8000,
+    "n_units": 94,
+    "region_ids_sha256": "5aa026a791db8b046662976f4d256d7651569965de593afff15ee072d0d479db",
+    "rule": "minimum BCE on validation metacells x a seeded subset of training-chromosome regions",
+    "seed": 0,
+    "unit_ids_sha256": "d3ec16e306bb8e97557a2dc31bd58bef8b29cfd33593659652cd55bd947fc3a6"
+  },
+  "status": "budget_stopped",
+  "stopped_by": "budget",
+  "timing": {
+    "checkpoint_seconds": 6.8683742501889355,
+    "prepare_seconds": 2.5621017920202576,
+    "total_seconds": 39962.86586800002,
+    "training_scope": "completed evaluations in cumulative history",
+    "training_seconds": 39501.82339477539,
+    "validation_scope": "cumulative history including BN recomputation",
+    "validation_seconds": 251.58221435546875
+  },
+  "training_loop_hours": 11.100017060659532,
+  "validation_baseline_bce": 0.21946593230125921,
+  "variant": {
+    "data": "v2",
+    "deviation": true,
+    "size": 10
+  }
+}
