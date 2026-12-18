@@ -172,16 +172,15 @@ def model_handles():
     return [Patch(color=color, label=name) for name, color in MODELS.values()]
 
 
-def grouped_bars(ax, groups, values, horizontal=False):
+def grouped_bars(ax, groups, values):
     """One bar per model within each group, from `values[group][model name]`. Groups sit at 0, 1, 2, ..."""
     width = 0.26
     for g, group in enumerate(groups):
         for i, (name, color) in enumerate(MODELS.values()):
-            (ax.barh if horizontal else ax.bar)(g + (i - 1) * width, values[group][name], width * 0.92, color=color)
-    axis = "y" if horizontal else "x"
-    (ax.set_yticks if horizontal else ax.set_xticks)(range(len(groups)), groups)
-    ax.tick_params(axis=axis, length=0)
-    ax.grid(axis=axis, visible=False)
+            ax.bar(g + (i - 1) * width, values[group][name], width * 0.92, color=color)
+    ax.set_xticks(range(len(groups)), groups)
+    ax.tick_params(axis="x", length=0)
+    ax.grid(axis="x", visible=False)
 
 
 def pilot(numbers):
@@ -210,24 +209,24 @@ def heldout(numbers):
     panels = [("a  Seen cell types", "Per-region Pearson", "seen", "pearson", (-0.1, 0.62)),
               ("b  Held-out vs seen", "Lineage contrast", "contrast", "values", (-0.1, 1.05)),
               ("c  Within held-out", "Per-region Pearson", "heldout", "pearson", (-0.1, 0.62))]
-    fig, axes = plt.subplots(1, 3, figsize=(5.5, 2.1), sharey=True)
-    for ax, (title, xlabel, block, field, limits) in zip(axes, panels):
-        grouped_bars(ax, lineages, {lineage: numbers[lineage][block][field] for lineage in lineages}, horizontal=True)
-        for y, lineage in enumerate(lineages):
-            ax.vlines(numbers[lineage][block]["ceiling"], y - 0.42, y + 0.42, color=INK, linewidth=1.2, linestyle=(0, (2, 1.5)))
+    fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.3))
+    for ax, (title, ylabel, block, field, limits) in zip(axes, panels):
+        grouped_bars(ax, lineages, {lineage: numbers[lineage][block][field] for lineage in lineages})
+        for x, lineage in enumerate(lineages):
+            ax.hlines(numbers[lineage][block]["ceiling"], x - 0.42, x + 0.42, color=INK, linewidth=1.2, linestyle=(0, (2, 1.5)))
             if block == "seen":
-                ax.vlines(numbers[lineage][block]["cell_type_mean"], y - 0.42, y + 0.42, color=INK2, linewidth=1.2)
-        ax.axvline(0, color=INK2, linewidth=0.6)
-        ax.set_xlim(limits)
-        ax.set_xlabel(xlabel)
+                ax.hlines(numbers[lineage][block]["cell_type_mean"], x - 0.42, x + 0.42, color=INK2, linewidth=1.2)
+        ax.axhline(0, color=INK2, linewidth=0.6)
+        ax.set_xlim(-0.5, len(lineages) - 0.5)
+        ax.set_ylim(limits)
+        ax.set_ylabel(ylabel, labelpad=2)
         ax.set_title(title, loc="left", fontweight="bold")
-    axes[0].invert_yaxis()
-    axes[0].set_ylabel("Held-out lineage")
     fig.legend(handles=model_handles() + [
         Line2D([], [], color=INK2, linewidth=1.2, label="Cell-type mean (oracle)"),
         Line2D([], [], color=INK, linewidth=1.2, linestyle=(0, (2, 1.5)), label="Noise ceiling")],
         loc="lower center", bbox_to_anchor=(0.5, 0.97), ncol=5, columnspacing=1.2, handlelength=1.4)
-    fig.tight_layout(w_pad=1.0)
+    fig.tight_layout(w_pad=0.5, rect=(0, 0.06, 1, 1))
+    fig.supxlabel("Held-out lineage", y=0.02, fontsize=8)
     save(fig, "heldout")
 
 
