@@ -40,7 +40,6 @@ class Layer(nn.Module):
         q, k, v = self.qkv(self.n1(x)).chunk(3, -1)
         a = attend(self.heads(q), self.heads(k), self.heads(v))
         x = x + self.so(a.transpose(-3, -2).flatten(-2))
-        # TF keys carry no per-cell content, so project the TF table once and gather.
         ck, cv = self.ckv(tf_emb)[key_idx].chunk(2, -1)
         q = self.cq(self.n2(x))
         a = attend(self.heads(q), self.heads(ck), self.heads(cv), bias)

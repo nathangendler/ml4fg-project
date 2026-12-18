@@ -1,5 +1,3 @@
-"""The v2 pilot on the owner's Mac: per-device caps, the local reservation in `run_one`, MPS through the CLI, and
-`scripts/local_pilot.py` against a stub CLI, with every path under the test's directory."""
 import copy
 import importlib.util
 import json
@@ -114,8 +112,6 @@ def test_a_synthetic_smoke_step_trains_each_model_on_mps_in_fp32(frozen, tmp_pat
 
 @pytest.fixture
 def pilot(tmp_path, monkeypatch, frozen):
-    """The runner with ROOT at tmp_path, a stub CLI as `--python`, and stub caffeinate, poweroff, shutdown, halt,
-    reboot and pmset first on PATH, each recording its call under `marks`."""
     runner = load_script("local_pilot")
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     protocol = copy.deepcopy(frozen)
@@ -136,8 +132,6 @@ def pilot(tmp_path, monkeypatch, frozen):
         path.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     def behave(actions):
-        """Each run key's actions, one per attempt: ok, fail (leaves a checkpoint, then exits 1), silent (exits 0
-        without a report) or hang."""
         written = json.loads((tmp_path / "results/final/protocol-v2.json").read_text())
         specs = {F.run_key(r): r for r in V.declared_runs(written)}
         rows = {}

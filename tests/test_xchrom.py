@@ -73,7 +73,6 @@ def test_augment_is_reverse_complement_and_or_shift_with_quarter_padding():
 
 @pytest.mark.skipif(not WEIGHTS.exists(), reason="XChrom weights absent (data/raw/xchrom/2_cross_samples/E1000best_model.h5); run scripts/fetch_data.py to run the port against the TensorFlow logits")
 def test_port_matches_committed_tensorflow_logits():
-    """64 sequences (32 random, 32 PBMC) from the parity run, with the original model's logits."""
     m = XChrom(32, depth=True)
     load_keras_weights(m, checked_weights())
     m.eval()

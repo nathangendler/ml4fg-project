@@ -196,8 +196,6 @@ def test_each_pilot_run_trains_saves_resumes_and_is_scored_on_a_synthetic_fold(p
 
 @pytest.fixture
 def tiny():
-    """Train units 0 and 1 (two cells each), test units 2 and 3; regions chr1, chr8, chr1, chr9, chr16. Region 0's
-    training-metacell mean is 0.25 and region 2's is 0.5."""
     rows = [{"split": s, "cell_type": "T", "heldout": False} for s in ("train", "train", "test", "test")]
     zeros = np.zeros((2, 5), np.uint8)
     first, second = zeros.copy(), zeros.copy()

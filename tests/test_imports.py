@@ -49,9 +49,8 @@ MODAL_MODULES = ["ml4fg.folds", "ml4fg.train", "ml4fg.train_xchrom", "ml4fg.fina
 
 
 def test_modal_modules_import_without_scanpy():
-    """The Modal images install no scanpy, so the modules they import must not import it at module level. `-I`
-    keeps the editable install's path, so the subprocess puts this test's own src first and checks it imported
-    from there: in a worktree or an exported copy it checks that tree, not the main checkout."""
+    """`-I` keeps the editable install's path, so the subprocess puts this test's own src first and checks it
+    imported from there: in a worktree or an exported copy it checks that tree, not the main checkout."""
     src = Path(__file__).resolve().parents[1] / "src"
     code = (f"import importlib, sys; sys.path.insert(0, {str(src)!r}); sys.modules['scanpy'] = None\n"
             f"import ml4fg; assert ml4fg.__file__ == {str(src / 'ml4fg' / '__init__.py')!r}, ml4fg.__file__\n"

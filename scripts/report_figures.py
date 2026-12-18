@@ -52,8 +52,6 @@ def save(fig, name):
 
 
 def checks(report):
-    """A run's validation checks in order: cumulative training hours, validation BCE and per-region Pearson, and
-    the 1-based check that was selected. XChrom reports count epochs, the transformers steps."""
     history = report["history"]
     key = next(iter(report["best"]))
     return {"hours": (np.cumsum([row.get("train_seconds", row.get("seconds")) for row in history]) / 3600).tolist(),
@@ -68,7 +66,6 @@ def read_report(reports, fold, model, variant):
 
 
 def pilot_numbers(reports):
-    """Validation per-region Pearson at each fold-1 pilot run's selected checkpoint, with each variant's mean."""
     out = {}
     for variant, label in VARIANTS.items():
         row = {}
@@ -80,8 +77,6 @@ def pilot_numbers(reports):
 
 
 def curve_numbers(reports):
-    """Validation BCE at every check of the chosen variant's runs, by held-out lineage, with the fold's
-    region-mean baseline BCE."""
     out = {}
     for fold, lineage in FOLDS.items():
         runs, baselines = {}, set()
@@ -101,9 +96,6 @@ def read_tsv(path):
 
 
 def heldout_numbers(snapshot):
-    """Test-chromosome scores of the chosen variant's runs, by held-out lineage. `seen` and `heldout` are the
-    mean per-region Pearson over all regions within that stratum (scores.tsv and heldout_headline.tsv), `contrast`
-    is the combined stratum's cross-fitted lineage contrast (heldout_headline.tsv), each with its noise ceiling."""
     out = {}
     for fold, lineage in FOLDS.items():
         directory = Path(snapshot) / "pbmc" / "size30" / f"fold{fold}"
@@ -130,15 +122,10 @@ def heldout_numbers(snapshot):
 
 
 def openness_numbers(metacells):
-    """One fold's metacells at one size, reduced to the training metacells: how many there are, the cells in them,
-    each region's open fraction over those cells (its range and the histogram the figure draws), and the share of
-    (metacell, region) pairs by the fraction of the metacell's cells with the region open. That share is given for
-    exactly 0 and for ten bins of width 0.1, each closed on the right."""
     train = metacells[(metacells.obs["split"] == "train").values]
     counts, n_cells = train.X.tocsr(copy=True), train.obs["n_cells"].values
     counts.eliminate_zeros()
     pairs = train.n_obs * train.n_vars
-    # count / n_cells lies in (b / 10, (b + 1) / 10] exactly when (10 * count - 1) // n_cells == b.
     bins = (10 * counts.data - 1) // np.repeat(n_cells, np.diff(counts.indptr))
     share = np.bincount(bins, minlength=10) / pairs
     assert len(share) == 10, "a metacell has a region open in more cells than it has"
@@ -157,8 +144,6 @@ def data_inputs():
 
 
 def data_numbers():
-    """Cells by type, and fold 1's training metacells at both sizes. The region counts and per-region openness are
-    the 30-cell ones."""
     rna, *metacells = data_inputs()
     cells = ad.read_h5ad(rna, backed="r").obs["coarse_type"].value_counts()
     by_size = {size: openness_numbers(ad.read_h5ad(path)) for size, path in zip((30, 10), metacells)}
@@ -173,7 +158,6 @@ def model_handles():
 
 
 def grouped_bars(ax, groups, values):
-    """One bar per model within each group, from `values[group][model name]`. Groups sit at 0, 1, 2, ..."""
     width = 0.26
     for g, group in enumerate(groups):
         for i, (name, color) in enumerate(MODELS.values()):
@@ -259,7 +243,6 @@ def curves(numbers):
 
 
 def data(numbers):
-    """Cells by type, per-region openness over fold 1's training cells, and metacell openness at both sizes."""
     rna = ad.read_h5ad(PROCESSED / "rna.h5ad", backed="r")
     xy, coarse = rna.obsm["X_umap"], rna.obs["coarse_type"].astype(str).values
     fig = plt.figure(figsize=(4.7, 4.9))
@@ -311,7 +294,6 @@ def data(numbers):
 
 
 def overview():
-    """The cartoon: the task, the three ways TF expression enters, and what is held out. Units are inches."""
     width, height = 5.5, 2.75
     fig = plt.figure(figsize=(width, height))
     ax = fig.add_axes([0, 0, 1, 1])

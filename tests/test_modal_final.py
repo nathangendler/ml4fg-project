@@ -237,7 +237,7 @@ def test_pilot_is_sequential_persists_each_checkpoint_and_records_failure(staged
     result = M.execute_job(str(job_path.relative_to(volume)), M.file_hash(job_path), lambda: commits.append(True))
     assert calls == ["main_reg", "adaln_reg"]
     assert result["status"] == "failed" and len(result["checkpoints"]) == 2
-    assert result["reservation"] == job["reservation"]  # Failure does not release pending liability.
+    assert result["reservation"] == job["reservation"]
     saved = volume / "results/phase7/modal_jobs/pilot-t4.json"
     assert json.loads(saved.read_text())["error_type"] == "RuntimeError"
     with pytest.raises(ValueError, match="already has an outcome"):

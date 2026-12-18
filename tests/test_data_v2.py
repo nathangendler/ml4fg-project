@@ -12,7 +12,6 @@ TFS = ["SPI1", "PAX5", "JUN", "NOMOTIF"]
 
 
 def cells():
-    """200 cells: the first 50 train, the rest held out or in other splits."""
     train = np.zeros(200, bool)
     train[:50] = True
     return train
@@ -21,10 +20,10 @@ def cells():
 def test_peak_filter_uses_training_cells_only():
     train = cells()
     X = np.zeros((200, len(PEAKS)), np.uint8)
-    X[100:120, 0] = 1  # held-out cells only: 10% of all cells, 0% of training cells
-    X[:1, 1] = 1  # one training cell: 2% of training cells, 0.5% of all cells
+    X[100:120, 0] = 1
+    X[:1, 1] = 1
     X[:, 2] = 1
-    X[:, 3] = 1  # not autosomal
+    X[:, 3] = 1
     chrom = [p.split(":")[0] for p in PEAKS]
     kept = F.training_peaks(sp.csr_matrix(X), chrom, train)
     assert [p for p, k in zip(PEAKS, kept) if k] == ["chr2:100-600", "chr3:100-600"]
@@ -33,10 +32,10 @@ def test_peak_filter_uses_training_cells_only():
 def test_tf_filter_uses_training_cells_only():
     train = cells()
     X = np.zeros((200, len(TFS)), np.float32)
-    X[100:120, 0] = 3  # held-out cells only
-    X[:1, 1] = 1  # one training cell
+    X[100:120, 0] = 3
+    X[:1, 1] = 1
     X[:, 2] = 2
-    X[:, 3] = 2  # no JASPAR motif
+    X[:, 3] = 2
     rna = ad.AnnData(X=sp.csr_matrix(X), var=pd.DataFrame(index=TFS))
     motifs = pd.DataFrame([{"tf": t, "matrix_id": f"MA000{i}.1", "dimer": False} for i, t in enumerate(TFS[:3])])
     table = F.training_tfs(rna, train, set(TFS), motifs)
@@ -107,9 +106,6 @@ MONOCYTE_PEAK = "chr9:133855595-133856540"
 @needs_v2
 @pytest.mark.parametrize("size", [30, 10])
 def test_v2_keeps_a_monocyte_only_peak_only_in_folds_that_train_on_monocytes(size):
-    """In v1 atac.h5ad this peak is open in 17.9% of all cells, 56.0% of monocytes and 0.73% of other cells: the most
-    widely open of the 24,568 peaks in v1 and fold-1 v2 regions but not in fold-2 v2 regions. Fold 2 holds out
-    monocytes, so its training cells do not reach 1%."""
     assert MONOCYTE_PEAK in set(F.load_regions()["peak"])
     held = {k: MONOCYTE_PEAK in set(F.load_regions(fold_root("v2", size, k))["peak"]) for k in F.FOLDS}
     assert held == {1: True, 2: False, 3: True}
@@ -118,8 +114,6 @@ def test_v2_keeps_a_monocyte_only_peak_only_in_folds_that_train_on_monocytes(siz
 @needs_v2
 @pytest.mark.skipif(not (RAW / "pbmc.h5").exists(), reason="no raw 10x matrix")
 def test_v2_regions_are_open_in_one_percent_of_each_folds_training_cells():
-    """Read from the raw 10x matrix: metacell sums miss training cells of dropped small types, and v1 atac.h5ad lacks
-    the peaks v2 gained."""
     from ml4fg.pbmc import load_pbmc
 
     _, atac = load_pbmc(RAW / "pbmc.h5")

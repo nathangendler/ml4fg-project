@@ -35,8 +35,6 @@ from ml4fg import final_eval as F, final_runs as R, final_v2 as V  # noqa: E402
 
 DEVICE = "mps"
 RETRIES = 1
-# The GCP reservation's per-run overhead with one retry (gcp_budget.reservation): 0.25 h per attempt, x 2, plus
-# 0.25 h of lost work.
 OVERHEAD_HOURS = 0.75
 WORK = "results/phase7/pbmc-v2/local-pilot"
 CAFFEINATE = ["caffeinate", "-i", "-s", "-w"]
@@ -54,7 +52,6 @@ def run_order(protocol):
 
 
 def plan(protocol, keys=None):
-    """Every declared run in `run_order`, each with its mps cap and its checkpoint directory and report under ROOT."""
     runs = run_order(protocol)
     known = [F.run_key(run) for run in runs]
     if keys is not None and set(keys) - set(known):
@@ -69,7 +66,6 @@ def plan(protocol, keys=None):
 
 
 def hold_lock(work):
-    """An exclusive lock on `work/pilot.lock`, held while the returned file stays open, or None if it is taken."""
     work.mkdir(parents=True, exist_ok=True)
     stream = (work / "pilot.lock").open("a")
     try:
@@ -103,8 +99,6 @@ class Pilot:
                 *extra]
 
     def call(self, command, log_name, seconds=None):
-        """Run `command` in its own process group, its output appended to `logs/log_name`. Returns its exit code and
-        whether it was killed for outliving `seconds`. The group is also killed on Ctrl-C or a signal."""
         with (self.work / "logs" / log_name).open("a") as out:
             process = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=True,
                                        pass_fds=(self.lock.fileno(),),

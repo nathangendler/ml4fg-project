@@ -54,7 +54,6 @@ def test_transformer_uses_selected_weights_and_preserves_batchnorm(tmp_path, fol
     current = copy.deepcopy(selected)
     current["head.bias"].fill_(9.0)
     run, _ = checkpoint(tmp_path, name, selected, current)
-    # Return the real model so its inference mode and buffers can be checked afterwards.
     monkeypatch.setitem(F.TRANSFORMERS, name, lambda n_tf, dropout: model)
     got = F.infer_run(fold, run)
     assert got.shape == (2, 3) and got.dtype == np.float32

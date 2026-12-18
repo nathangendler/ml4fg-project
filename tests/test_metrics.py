@@ -77,7 +77,6 @@ def test_assign_halves_deals_whole_metacells_of_each_type():
 
 
 def toy_fold(seed=0, n_regions=60, cells_per_unit=(4, 6, 5, 3, 7, 4, 6, 5, 2, 8)):
-    """Units 0-3 held out (two types), 4-9 seen (three types); member cells with 0/1 labels."""
     rng = np.random.default_rng(seed)
     types = ["L1", "L1", "L2", "L2", "S1", "S1", "S2", "S2", "S3", "S3"]
     heldout = np.array([t.startswith("L") for t in types])
@@ -130,7 +129,6 @@ def test_variable_regions_weights_type_means_by_cells():
 
 
 def test_ceiling_is_one_when_member_cells_agree():
-    """Even sizes, so both halves weight every unit equally in the cell-weighted contrast."""
     rng = np.random.default_rng(0)
     types = ["L", "L", "S", "S", "S"]
     profiles = (rng.uniform(size=(5, 30)) < 0.4).astype(float)
@@ -223,8 +221,6 @@ def test_score_rejects_non_finite_predictions():
 
 
 def signed_fold():
-    """Every unit of a stratum has the same cells, so each half sees lineage minus seen of
-    [+0.75, -1, +0.25, -0.25, +0.5, 0]."""
     lineage = np.array([[1, 0, 1, 0, 1, 1], [1, 0, 0, 1, 1, 0], [1, 0, 1, 0, 1, 1], [1, 0, 0, 0, 0, 0]])
     seen = np.array([[1, 1, 1, 1, 1, 1], [0, 1, 0, 1, 0, 1], [0, 1, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0]])
     rows = [{"split": "test", "cell_type": t, "heldout": t[0] == "L"} for t in ["L1", "L1", "L2", "L2", "S1", "S1", "S2", "S2", "S3"]]
@@ -249,8 +245,6 @@ def test_selection_takes_largest_absolute_difference_and_halves_share_no_barcode
 
 
 class FixedRng:
-    """Stands in for numpy's Generator: returns preset stratum draws and region resamples (one per replicate,
-    or the same one every time), and fails on any other call."""
 
     def __init__(self, draws, ridx):
         self.draws = list(draws)
@@ -286,7 +280,6 @@ def test_bootstrap_replicate_equals_crossfit_on_explicit_copies():
 
 
 def independent_ceiling(obs, units, cells, cell_unit, seeds, pairs=None):
-    """Ceilings recomputed with numpy only: weighted half means written out, r averaged over splits."""
     held = units["heldout"].to_numpy()
     groups = [(np.ones(len(units), bool), np.where(obs.max(0) > obs.min(0))[0])] if pairs is None else [
         (s, sel[obs[s][:, sel].max(0) > obs[s][:, sel].min(0)]) for sel, s in pairs]
@@ -340,7 +333,6 @@ def test_differential_ceiling_skips_singletons_in_the_scoring_half():
 
 
 def test_ceiling_scores_the_same_regions_as_the_metric():
-    """The last region is half open in every metacell, so it is constant across units while halves vary."""
     obs, units, cells, cell_unit, _ = toy_fold(cells_per_unit=(4, 6, 4, 2, 6, 4, 6, 4, 2, 8))
     flat = np.concatenate([np.arange((cell_unit == u).sum()) % 2 for u in range(len(units))]).astype(float)
     cells = np.hstack([cells, flat[:, None]])

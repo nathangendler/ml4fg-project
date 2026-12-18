@@ -61,7 +61,6 @@ old = json.loads(OUT.read_text()) if OUT.exists() else {}
 
 
 def same_protocol(entry):
-    """An earlier model entry is kept only if it ran under this config (cell input and lr aside)."""
     run = {k: v for k, v in entry.get("config", {}).items() if k not in ("cell_input", "lr")}
     return run == config
 

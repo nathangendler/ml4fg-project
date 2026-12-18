@@ -120,7 +120,6 @@ def test_real_bootstrap_exact_targets_weights_probability_average_and_reproducib
     second, _ = C.compare(protocol, selection, diagnostic=True)
     assert result == second
     assert result["overall_claim"] == {f"{a}_minus_{b}": None for a, b in C.PAIRS}
-    # Averaging logits would produce different answers for these unequal seeds.
     assert not np.allclose(expected["main_reg"], M.sigmoid(np.mean(list(logits["main_reg"].values()), 0)[:, test_columns]))
 
 
@@ -154,7 +153,6 @@ def test_default_calls_10000_and_reduced_tier_cannot_claim(snapshot, monkeypatch
 @pytest.mark.parametrize("force_descriptive", [False, True])
 def test_three_distinct_folds_two_wins_and_zero_bound_rule(snapshot, monkeypatch, force_descriptive):
     protocol, selection, *_ = snapshot(seeds=(0, 1, 2), fold_numbers=(1, 2, 3), force_descriptive=force_descriptive)
-    # Pair 1 wins folds 1 and 3; pair 2 wins only fold 1. Lower=0 is not a win.
     bounds = iter([.1, .1, 0., 0., .1, -.1])
     def result(*args, **kwargs):
         lo = next(bounds)

@@ -79,7 +79,6 @@ def test_rng_states_survive_a_checkpoint(tmp_path):
 
 @pytest.fixture
 def fake_gsutil(tmp_path, monkeypatch):
-    """A gsutil on PATH that logs its arguments and fails `cp` when CP_FAILS is set, or sleeps CP_SLEEP seconds."""
     bin_dir, log = tmp_path / "bin", tmp_path / "gsutil.log"
     bin_dir.mkdir()
     (bin_dir / "gsutil").write_text('#!/bin/sh\necho "$@" >> "$GSUTIL_LOG"\n[ "$2" = cp ] || exit 0\n'

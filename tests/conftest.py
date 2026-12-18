@@ -5,10 +5,6 @@ import scipy.sparse as sp
 
 
 def build_fold(unit_rows, cell_profiles, chroms, pcs=None, seed=0):
-    """A fold in the layout of `ml4fg.folds.load_fold`, plus a per-cell ATAC AnnData whose cells and peaks are
-    shuffled relative to the fold, so code must map them through barcodes and `atac_index`.
-
-    unit_rows: dicts with split, cell_type, heldout; cell_profiles: one (cells, regions) 0/1 array per unit."""
     rng = np.random.default_rng(seed)
     barcodes, cell_rows, counts = [], [], []
     for u, (row, prof) in enumerate(zip(unit_rows, cell_profiles)):

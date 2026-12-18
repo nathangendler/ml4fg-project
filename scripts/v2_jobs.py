@@ -44,7 +44,6 @@ def build_jobs(protocol_path, ledger):
 
 
 def admission(ledger, jobs):
-    """Whether the cumulative ledger would reserve every job, without changing it."""
     for job in jobs:
         try:
             ledger, _ = B.reserve(ledger, job["job_id"], purpose="training", run_key=job["reservation"]["run_key"],

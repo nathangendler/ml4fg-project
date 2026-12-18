@@ -9,7 +9,6 @@ from ml4fg.interpretation import report as R
 
 @pytest.fixture
 def table_rows():
-    # Deliberately use scientific construction order, not JSON's sorted keys.
     return [
         {
             "tf": "SPI1",

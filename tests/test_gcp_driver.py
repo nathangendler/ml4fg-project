@@ -1,6 +1,3 @@
-"""The VM driver on a local directory standing in for the bucket: killed mid-run, restarted on a wiped disk, and
-powered off on success and on error. It runs as a subprocess in a copied tree, so every ROOT path it writes is
-inside the test's directory."""
 import hashlib
 import importlib.util
 import json
@@ -43,7 +40,6 @@ def write_fold(directory):
 
 @pytest.fixture(scope="module")
 def synthetic(tmp_path_factory):
-    """A frozen v2 protocol over one synthetic size-30 fold 1 (4 passes per run), and that fold's files."""
     base = tmp_path_factory.mktemp("synthetic")
     identity = write_fold(base / DATA)
     files = {f"{DATA}/{name}": F.sha256(base / DATA / name) for name in V.FILES}
@@ -64,12 +60,10 @@ def dump(value):
 
 
 def clean_ledger():
-    """The recorded prices and overheads with no plans and no spend, whatever plans the live ledger holds."""
     return F.read_json(ROOT / LEDGER) | {"plans": [], "spent_before_usd": 0.0}
 
 
 def tree(path, base, protocol, ledger, data=True):
-    """A copy of src and scripts with the protocol and ledger: a ROOT of its own."""
     ignore = shutil.ignore_patterns("__pycache__", "*.egg-info")
     for name in ("src", "scripts"):
         shutil.copytree(ROOT / name, path / name, ignore=ignore)
@@ -111,7 +105,6 @@ def driver(root, store, plan_path, digest, marks, **extra):
 
 
 def vm_tree(tmp_path, synthetic):
-    """The VM: code and protocol but no data; the bucket holds the inputs, as the launcher uploads them."""
     base, protocol = synthetic
     vm = tree(tmp_path.resolve() / "vm", base, protocol, clean_ledger(), data=False)
     (vm / "VERSION").write_text("fixture\n")
@@ -195,7 +188,6 @@ def test_a_session_starts_at_kernel_boot_and_its_deadline_counts_the_time_before
 
 
 def hung(tmp_path):
-    """A `--python` whose every run hangs: it ignores its arguments and sleeps for an hour."""
     path = tmp_path / "hang.sh"
     path.write_text("#!/bin/sh\nexec sleep 3600\n")
     path.chmod(0o755)
@@ -203,7 +195,6 @@ def hung(tmp_path):
 
 
 def reap(child):
-    """Kill the driver's process group, its hung run included, and check that none of the group is left."""
     try:
         os.killpg(child.pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -220,7 +211,6 @@ def reap(child):
 
 
 def hung_driver(synthetic, tmp_path, plan_change=None, child_python=None):
-    """A smoke driver, in its own process group, whose one run hangs (or runs `child_python`)."""
     vm, bucket, marks = vm_tree(tmp_path, synthetic)
     plan, _ = make_plan(synthetic[1], clean_ledger(), RUNS[:1], bucket, tmp_path / "plan.json")
     if plan_change:
@@ -259,7 +249,6 @@ def test_a_hung_run_is_killed_once_it_passes_its_reserved_hours(synthetic, tmp_p
 
 
 def shell(tmp_path, name, body):
-    """A `--python` running `body` under sh, with the run directory the driver passes after `--dir` in $2."""
     path = tmp_path / name
     path.write_text('#!/bin/sh\nwhile [ "$1" != "--dir" ]; do shift; done\n' + body)
     path.chmod(0o755)

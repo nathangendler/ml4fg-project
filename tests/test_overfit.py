@@ -20,10 +20,6 @@ EVAL_BATCHES = 8
 
 
 def synthetic_batch(g):
-    """Half the regions carry the motif; half the units express the planted TF at log1p(CP10k) ~ U(0, E_MAX).
-
-    Distractor TFs are redrawn every batch, so only the planted TF carries information.
-    """
     codes = torch.randint(0, 4, (R, 1344), generator=g)
     has = torch.arange(R) < R // 2
     motif = torch.tensor(["ACGT".index(c) for c in MOTIF])

@@ -18,7 +18,7 @@ def test_knockout_clones_removes_only_selected_keys_and_retains_null(tensor):
     np.testing.assert_array_equal(result, [[0., 0., 0.], [0., 2., 0.]])
     assert result is not expression
     keys, biases = build_keys(torch.as_tensor(result))
-    assert keys[:, 0].tolist() == [3, 3]  # Null key survives both all-zero and nonzero units.
+    assert keys[:, 0].tolist() == [3, 3]
     assert torch.isfinite(biases[:, 0]).all()
     np.testing.assert_array_equal(C.zero_columns(expression, []), original)
 
@@ -32,7 +32,6 @@ def test_knockout_rejects_invalid_inputs(expression, columns):
 
 def test_eligibility_uses_authoritative_fold_exclusions_not_metacell_detection():
     names = ["SPI1", "SPIB", "PAX5", "OTHER"]
-    # Even all-zero metacell expression cannot override the cell-level support definition.
     trained = C.intervention_eligibility(names, "SPI1", ["SPI1", "SPIB", "ABSENT"],
                                         untrained_tfs=["SPIB", "PAX5"], train_expression=np.zeros((2, 4)))
     assert trained["status"] == "ok"
@@ -128,8 +127,7 @@ def test_knockout_effect_components_equal_metacell_weight_and_random_null_adjust
 
 
 def test_knockout_unrelated_key_softmax_renormalization_is_not_zero_null():
-    # Removing a zero-valued distractor changes the normalization and hence prediction.
-    key_bias = np.array([0., 1., 2.])  # Null, focal, distractor.
+    key_bias = np.array([0., 1., 2.])
     motif = np.tile([True, False], 40)
     values = np.stack([np.zeros(len(motif)), np.where(motif, 2., .3), np.zeros(len(motif))])
     base = softmax(key_bias) @ values
@@ -170,7 +168,6 @@ def test_knockout_bootstrap_retains_duplicate_region_occurrences_and_rematches(m
     base, knockout, random, motif = _effect_fixture()
     C.controlled_effects(base[:1], knockout[:1], random[:, :1], motif, np.full(len(motif), .4),
                          ["B"], n_bootstrap=30)
-    # A fixed-pair bootstrap always preserves exactly 40 positives and 40 negatives.
     assert len(observed) == 31
     assert all(length == 80 for length, _, _ in observed)
     assert any(positives != 40 for _, positives, _ in observed[1:])
@@ -196,7 +193,6 @@ def test_knockout_no_matched_regions_is_unavailable_not_an_invented_zero():
 
 def test_attention_averages_units_before_auroc_and_handles_ties():
     labels = np.tile([True, False], (40, 1))
-    # Individual AUCs are 1 and 0, but their equally weighted mean attention has AUC1.
     scores = np.array([np.tile([.9, .1], (40, 1)), np.tile([.1, .2], (40, 1))])
     row = C.attention_association(scores, labels, np.full((40, 2), .4), [244, 244], [1, 1],
                                   ["mono", "mono"], n_bootstrap=30)[0]

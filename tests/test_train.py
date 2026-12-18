@@ -31,8 +31,6 @@ quiet = dict(log=lambda h: None)
 
 
 def synthetic_pairs(n_units=70, n_regions=40, seed=0, tf0_sets_y=False):
-    """Random sequences and TF inputs. With tf0_sets_y, every region is 0.6 open in units expressing TF 0 and 0.2
-    otherwise, so y depends only on the TF input."""
     g = torch.Generator().manual_seed(seed)
     seqs = F.one_hot(torch.randint(0, 4, (n_regions, 1344), generator=g), 4).to(torch.uint8)
     on = torch.rand(n_units, N_TF, generator=g) < 0.5
@@ -288,7 +286,6 @@ class Spy:
 
 
 class Clock:
-    """Stands in for the `time` module in `ml4fg.train`; `monotonic` reads `now`, which `timed` advances per step."""
     now, time = 0.0, staticmethod(time.time)
 
     def monotonic(self):
@@ -307,7 +304,6 @@ def timed(run, clock, seconds_per_step):
 
 
 def test_a_run_checkpoints_at_every_evaluation_and_15_minutes_after_the_last_save(monkeypatch):
-    """At 400 s per step and evaluations at steps 4 and 8, the clock passes 900 s since the last save at steps 3 and 7."""
     clock, spy = Clock(), Spy()
     monkeypatch.setattr(T, "time", clock)
     timed(trainer(steps=8, every=4), clock, 400).run(**quiet, checkpoints=spy)
@@ -331,7 +327,6 @@ class Killed(Exception):
 
 
 def recorded_steps(run, kill_at=None):
-    """Per-step losses and scaler states of `run`, which raises Killed when about to take step `kill_at` + 1."""
     losses, scalers, take = [], [], run.train_step
 
     def step():
@@ -354,8 +349,6 @@ def deterministic():
 
 @pytest.mark.parametrize("amp, reg", [(False, False), (True, False), (False, True)])
 def test_a_killed_run_resumes_from_its_newest_checkpoint_with_the_next_10_losses_unchanged(tmp_path, deterministic, amp, reg):
-    """Step 4.2 Check. The kill lands between evaluations, so only the wall-clock checkpoint holds the state; with
-    amp, the GradScaler runs on CPU under fp16 autocast; with reg, augmentation and dropout draw from the restored RNG."""
     kill, steps = 6, 16
     kw = dict(amp=amp, augment=reg, dropout=0.2 if reg else 0.0)
     full = trainer(steps=steps, every=4, **kw)
@@ -423,7 +416,6 @@ def test_without_regularization_outputs_and_trajectory_match_the_midcourse_code_
 
 
 def augmentations(x):
-    """Every output of XChrom's augmentation of `x` (R, L, 4): identity or reverse complement, shifted by -3 to 3."""
     out = []
     for s in (x, x.flip(1).flip(2)):
         for k in range(-3, 4):
@@ -456,8 +448,6 @@ def test_training_batches_are_augmented_and_evaluation_batches_are_not():
 
 
 def toy_fold():
-    """Units 0 to 3 train, 4 and 5 val, 6 test; regions 0 to 6 on train chromosomes, 7 to 9 on chr16, 10 and 11 on
-    chr8 (test). Returns the fold, the observed fraction open (units, regions) and the expected TF input."""
     rng = np.random.default_rng(0)
     rows = [{"split": s, "cell_type": t, "heldout": False} for s, t in
             [("train", "A"), ("train", "A"), ("train", "B"), ("train", "B"), ("val", "A"), ("val", "B"), ("test", "A")]]
@@ -563,8 +553,6 @@ class Started(Exception):
 
 
 def fold1_start(model, seed, tmp_path):
-    """Runs `fold1_runs.py MODEL --smoke 1 --seed SEED` in this process until training starts. Returns the training
-    seed, the starting weights, the region and metacell indices, and the arrays it trains and selects checkpoints on."""
     seen = {}
 
     def spy(load):

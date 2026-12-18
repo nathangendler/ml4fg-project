@@ -36,7 +36,6 @@ def test_tf_input_is_log1p_cp10k():
 
 
 def toy_fold():
-    """Metacell m has PC0 = m; region r's sequence has its first r + 1 positions set to A."""
     split = ["train", "val", "train", "val", "train", "test"]
     counts = np.arange(30, dtype=np.float32).reshape(6, 5) % 7
     mc = ad.AnnData(sp.csr_matrix(counts))
@@ -75,7 +74,6 @@ def test_gate_data_takes_training_and_validation_metacells_and_regions_in_order(
 
 
 class Bias(torch.nn.Module):
-    """One shared logit for every (metacell, region)."""
     deviation = False
 
     def __init__(self):
@@ -87,8 +85,6 @@ class Bias(torch.nn.Module):
 
 
 def test_train_keeps_the_best_validation_state_and_the_last_epoch_model():
-    """Training targets near 0.1 and validation targets near 0.9: training BCE falls every epoch while validation
-    BCE rises, so the best validation state is the first evaluation and the last epoch is the worst."""
     rng = np.random.default_rng(0)
     seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
     y = (0.2 * rng.random((6, 16))).astype(np.float32)
@@ -107,7 +103,6 @@ def test_train_keeps_the_best_validation_state_and_the_last_epoch_model():
 
 
 def test_train_stops_after_patience_evaluations_without_a_new_best():
-    """Validation BCE rises at every evaluation after the first, so patience 2 stops at the third."""
     rng = np.random.default_rng(0)
     seqs, cells = one_hot(rng, 16), rng.standard_normal((6, 30)).astype(np.float32)
     y = (0.2 * rng.random((6, 16))).astype(np.float32)
@@ -131,8 +126,6 @@ def test_predict_logits_runs_a_training_model_in_eval_mode():
 
 
 def test_train_learns_a_cell_dependent_target_with_every_parameter():
-    """Region r is open (0.9) in cells of its group and closed (0.05) elsewhere; regions r and 7 - r are in
-    different groups, so the per-region mean predicts 0.475 everywhere and only cell-specific predictions beat it."""
     rng = np.random.default_rng(1)
     seqs = one_hot(rng, 8)
     group = np.arange(6) % 2
@@ -153,9 +146,6 @@ def test_train_learns_a_cell_dependent_target_with_every_parameter():
 
 
 def test_train_resumes_from_its_newest_epoch_checkpoint_and_matches_an_uninterrupted_run(tmp_path):
-    """The run is cut after epoch 2 of 4. Augmentation, dropout and input noise draw from the torch RNG and the region
-    order from the numpy generator, so both must come back from the checkpoint. The resumed model starts from another
-    initialization, so only the checkpoint can make it match."""
     rng = np.random.default_rng(1)
     seqs, cells = one_hot(rng, 8), rng.standard_normal((6, 30)).astype(np.float32)
     y = (0.8 * rng.random((6, 8))).astype(np.float32)
@@ -179,8 +169,6 @@ def test_train_resumes_from_its_newest_epoch_checkpoint_and_matches_an_uninterru
 
 
 def test_train_stops_at_the_budget_and_a_resume_adds_to_the_hours_spent(tmp_path, monkeypatch):
-    """A fake clock makes each epoch take one hour; the budget of 2 hours ends the run after epoch 2, and a resume
-    with a budget of 3 hours runs one more epoch."""
 
     class Clock:
         now, time = 0, staticmethod(time.time)

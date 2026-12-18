@@ -217,7 +217,7 @@ def test_staging_only_creates_fresh_volume_and_never_invokes_gpu(collected, monk
         else:
             inputs = Z.stage_inputs(p["selection_path"], modal_command="modal", log=log, volume_created=created.append)
             assert created == [Z.I.VOLUME_NAME]
-            assert len(inputs) == 8  # Selection, shared sequence file, and exactly six checkpoints.
+            assert len(inputs) == 8
             assert not any("atac.h5ad" in path for path in inputs)
             assert all(args[-1] == "--force" for args in calls if args[2] == "put")
 

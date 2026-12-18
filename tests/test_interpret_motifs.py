@@ -24,8 +24,6 @@ def encoded(text):
 
 
 def test_nominal_footprints_match_independent_discrete_stem_propagation():
-    # Propagate input-coordinate support through each actual conv and pooling
-    # operation, dropping padded coordinates at every stage.
     bounds = [(i, i + 1) for i in range(1344)]
 
     def layer(bounds, width, stride, padding):
@@ -165,7 +163,7 @@ def test_loader_rejects_wrong_scientific_identity_even_with_valid_hash(tmp_path,
 
 def test_similarity_detects_shift_and_reverse_complement_and_rejects_uniform():
     a = matrix("ACGTAACG")
-    b = matrix("TTTCGTTACGTGG")  # Reverse complement of a at offset3.
+    b = matrix("TTTCGTTACGTGG")
     out = M.motif_similarity(a, b)
     assert out["pearson"] == pytest.approx(1)
     assert out["strand"] == "-" and out["overlap"] >= 7
@@ -181,7 +179,6 @@ def test_pinned_real_inputs_are_hash_valid_human_and_heterodimer_excluded():
     assert [m["matrix_id"] for m in loaded["TBX21"]] == ["MA0690.3"]
     assert "DDIT3" in data["groups"]["CEBPA"]
     assert "SPIC" in data["groups"]["SPI1"]
-    # Every retained real profile must survive threshold construction and scan.
     scan = M.scan_sequences(np.stack([encoded("ACGT" * 336)]), loaded, [.25] * 4)
     assert set(scan["region_labels"]) == set(loaded)
 

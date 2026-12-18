@@ -63,7 +63,6 @@ def inventory(tmp_path, monkeypatch):
     protocol_path, manifest_path = tmp_path / "protocol.json", tmp_path / "manifest.json"
     protocol_path.write_text(json.dumps(protocol))
     manifest_path.write_text(json.dumps(manifest))
-    # No git repo inside the fixture; only the recorded revision query is replaced.
     monkeypatch.setattr(F.subprocess, "check_output", lambda *a, **k: "fixture-revision\n")
     return fold, protocol, manifest, protocol_path, manifest_path
 

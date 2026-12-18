@@ -44,9 +44,6 @@ def test_timing_smoke_runs_every_model_on_cpu(tmp_path):
 
 
 def test_budget_from_a_made_up_timing(tmp_path):
-    """Fold 1 passes of 0.5 h (main, plus a 0.1 h evaluation), 0.25 h (adaLN) and 0.05 h (each XChrom); expected
-    values are computed by hand from the assumptions in the script's docstring and ASSUMPTIONS. The low scenario
-    totals under $80 and the high one over it."""
     def model(hours, evals, peak_key, peak_gb):
         return {"pairs_per_s": PASS_PAIRS / (hours * 3600), "eval_seconds": evals, peak_key: {"max_memory_allocated_gb": peak_gb}}
 

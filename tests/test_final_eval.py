@@ -223,11 +223,11 @@ def test_ceiling_cache_reuses_identical_pools_but_keeps_supported_type_subset_se
     monkeypatch.setattr(M, "ceilings", record)
     cache = {}
     assert F.score_predictions(fold, pred, cells_atac=aligned, ceiling_cache=cache) == expected
-    assert len(calls) == 6  # Two region grids, each with combined, seen and held-out pools.
+    assert len(calls) == 6
     assert F.score_predictions(fold, pred, cells_atac=aligned, ceiling_cache=cache) == expected
     assert len(calls) == 6
     assert F.score_final_baselines(fold, fitted, cells_atac=aligned, ceiling_cache=cache) == expected_baselines
-    assert len(calls) == 8  # Only type_mean's three supported units add one pool per grid.
+    assert len(calls) == 8
     assert calls[-2][1] == calls[-1][1] == ("mc9", "mc10", "mc11")
     assert F.score_final_baselines(fold, fitted, cells_atac=aligned, ceiling_cache=cache) == expected_baselines
     assert len(calls) == 8

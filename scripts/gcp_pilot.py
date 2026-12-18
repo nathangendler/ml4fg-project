@@ -62,13 +62,11 @@ def pilot_order(protocol):
 
 
 def head_fingerprints():
-    """`final_eval.source_fingerprints` of HEAD: every `src/ml4fg/*.py`, not the subpackages."""
     return {name: sha256_bytes(git("show", f"HEAD:{name}", binary=True))
             for name in git("ls-tree", "--name-only", "HEAD", "src/ml4fg/").split() if name.endswith(".py")}
 
 
 def preflight(protocol, inputs, ledger, plan):
-    """Every check as (name, passed, detail); launch refuses unless all pass."""
     checks = [("protocol frozen", protocol["status"] == "frozen",
                f"status {protocol['status']!r}; final_runs.run_one trains a v2 run only under a frozen protocol")]
     dirty = git("status", "--porcelain", "--", "src", "scripts", PROTOCOL).strip()
@@ -107,9 +105,6 @@ def build_plan(protocol, protocol_relative, protocol_sha256, ledger, runs, store
 
 
 def bootstrap(plan, plan_sha256, python):
-    """The script the VM runs over ssh: a check that the startup script's boot deadline is pending (waiting up to 5
-    min for it), then the verified code and plan, a GPU check, and the driver under nohup. Any failure before the
-    driver runs powers the VM off."""
     store, sha = plan["store"], plan["code_version"]
     q = shlex.quote
     return "\n".join([
@@ -144,7 +139,6 @@ def standard_scheduling(out):
 
 
 def start_commands(plan, plan_sha256, python):
-    """Every start, on launch and on restart."""
     vm, grace = plan["vm"], math.ceil(plan["worst_case"]["session_overhead_hours"] * 60)
     ssh = ["gcloud", "compute", "ssh", *vm_flags(vm), "--tunnel-through-iap", "--command"]
     return [
@@ -206,8 +200,6 @@ def run_tries(command, runner, sleep):
 
 
 def execute(commands, ledger_path, ledger, plan, runner, sleep=time.sleep):
-    """Run the commands in order. The VM counts as started from its start command on, so any exception, Ctrl-C,
-    SIGTERM or SIGHUP after that point stops it."""
     started = False
     previous = {s: signal.signal(s, interrupted) for s in (signal.SIGTERM, signal.SIGHUP)}
     try:
@@ -298,8 +290,6 @@ def launch(args, runner=run_command):
 
 
 def pull(store, key, path, sha256=None):
-    """Copy a store object to `path`, refusing an object whose hash differs from `sha256` and a different local
-    file."""
     path = Path(path)
     temporary = path.with_name(path.name + ".collect-tmp")
     if not store.get(key, temporary):

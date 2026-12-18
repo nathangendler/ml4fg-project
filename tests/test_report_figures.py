@@ -1,4 +1,3 @@
-"""The report figures' numbers, read from tiny fixtures in the layout of the v2 reports, snapshot and metacells."""
 import csv
 import importlib.util
 import json
@@ -24,9 +23,6 @@ CONTRAST = {1: (0.5, 0.51, 0.52), 2: (0.4, 0.42, 0.44), 3: (0.6, 0.61, 0.62)}
 
 
 def write_report(root, fold, model, variant, pearson):
-    """Three checks, the second selected. A transformer report counts steps and `train_seconds` per pass; an
-    XChrom report counts epochs and `seconds`. Validation BCE is 0.30, 0.20 and 0.22, plus 0.01 per place of the
-    model in MODELS and 0.001 per fold."""
     key, seconds = ("epoch", "seconds") if model == "xchrom_tf" else ("step", "train_seconds")
     shift = MODELS.index(model) / 100 + fold / 1000
     history = [{key: 10 * (i + 1), seconds: 360 if model == "xchrom_tf" else 1800, "eval_seconds": 600,
@@ -129,7 +125,6 @@ def test_heldout_numbers_read_the_chosen_runs_on_the_test_chromosomes(snapshot):
 
 
 def metacells(units):
-    """A fold's metacells from (split, cells, cells open per region) triples."""
     profiles = [(np.arange(n)[:, None] < np.array(counts)[None]).astype(int) for _, n, counts in units]
     rows = [{"split": split, "cell_type": "T cells", "heldout": False} for split, _, _ in units]
     return build_fold(rows, profiles, ["chr1"] * len(units[0][2]))[0]["metacells"]
@@ -157,7 +152,6 @@ def test_openness_numbers_count_training_metacells_with_exact_zero_apart_from_th
 
 @pytest.fixture
 def data_on_disk(tmp_path, monkeypatch):
-    """Processed cells and v2 metacells in the layout `data_numbers` reads. Fold 2 holds other values."""
     monkeypatch.setattr(R, "PROCESSED", tmp_path)
     monkeypatch.setattr(R, "fold_root", lambda version, size, fold: tmp_path / version / f"size{size}" / f"fold{fold}")
     cells = ["T cells"] * 3 + ["B cells"] * 2 + ["ILC"]

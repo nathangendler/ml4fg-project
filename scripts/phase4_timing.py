@@ -84,7 +84,6 @@ results = {}
 
 
 def recorded(draws, seen):
-    """Yields from `draws`, appending each batch to `seen`."""
     for batch in draws:
         seen.append(batch)
         yield batch
@@ -98,7 +97,6 @@ def git(*cmd):
 
 
 def code_version() -> dict:
-    """The git HEAD and dirty flag of a checkout; in a `git archive` shipped with a VERSION file, that file's commit."""
     head = git("rev-parse", "HEAD")
     if head is not None:
         return {"git_head": head, "git_dirty": bool(git("status", "--porcelain")), "source": "git"}

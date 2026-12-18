@@ -216,7 +216,6 @@ def test_dropout_changes_train_mode_outputs_and_leaves_eval_mode_alone():
 
 
 def test_dropout_acts_on_every_residual_branch_and_not_on_the_stem():
-    """At p = 1 every attention and feed-forward branch is zeroed, so the trunk passes the stem tokens through."""
     seq, idx, bias = one_hot(4), *build_keys(expression(6))
     torch.manual_seed(0)
     model = CrossAttnModel(N_TF, n_layers=2, dropout=1.0).train()

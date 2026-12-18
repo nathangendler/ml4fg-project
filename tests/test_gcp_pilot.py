@@ -1,5 +1,3 @@
-"""The launcher's plan, preflight and commands, and the collector feeding `final_v2.freeze_selection` from a local
-directory standing in for the bucket that a real driver run filled."""
 import hashlib
 import importlib.util
 import json
@@ -26,7 +24,6 @@ SPEC.loader.exec_module(P)
 STOP = ["gcloud", "compute", "instances", "stop"]
 START = ["gcloud", "compute", "instances", "start"]
 SCHEDULING = {"automaticRestart": False, "onHostMaintenance": "TERMINATE", "provisioningModel": "STANDARD"}
-# ml4fg-t4 as `gcloud compute instances describe --format=json(scheduling)` showed it on 2026-12-11.
 SPOT = SCHEDULING | {"instanceTerminationAction": "STOP", "maxRunDuration": {"nanos": 0, "seconds": "14400"},
                      "preemptible": True, "provisioningModel": "SPOT"}
 BOOTSTRAP = "bash -s"
@@ -40,15 +37,12 @@ def build(protocol, ledger, runs, store, path):
 
 
 def label(argv):
-    """What a command does: its verb, or for ssh the remote command."""
     if argv[:3] == ["gcloud", "compute", "ssh"]:
         return argv[-1]
     return argv[2] if argv[:2] == ["gcloud", "storage"] else argv[3]
 
 
 def gcp(calls, fail=None, scheduling=SCHEDULING, status="TERMINATED", inputs=None):
-    """A runner standing in for gcloud: it records each argv (and each stdin in `inputs`), raises what `fail` raises,
-    answers the scheduling describe with `scheduling` and the status describe with `status`."""
     def runner(argv, stdin):
         calls.append(argv)
         if inputs is not None:
@@ -69,7 +63,6 @@ def fails_on(predicate, exc):
 
 
 def fake_gcloud(tmp_path, status):
-    """A `gcloud` first on PATH that logs its arguments to `gcloud-calls` and prints the file `vm-status`."""
     (tmp_path / "bin").mkdir()
     (tmp_path / "vm-status").write_text(status + "\n")
     script = tmp_path / "bin/gcloud"
@@ -252,8 +245,6 @@ def test_a_start_is_refused_when_any_one_scheduling_field_is_not_standard(pilot,
 
 @pytest.fixture
 def closing(synthetic, tmp_path):
-    """A Mac tree whose ledger holds one admitted plan with two counted starts, a bucket with no driver status yet,
-    and a fake gcloud whose describe prints the file `vm-status` (RUNNING to begin with)."""
     base, protocol = synthetic
     ledger = clean_ledger()
     specs = {F.run_key(r): r for r in protocol["pilot_matrix"]}
@@ -395,8 +386,6 @@ def git(root, *args):
 
 @pytest.fixture
 def repo(synthetic, tmp_path):
-    """A committed repo in which every preflight check passes: the frozen synthetic protocol fingerprinting its own
-    copied source, that protocol's fold, a clean ledger and an empty store. Returns it, its launcher and launch args."""
     base, protocol = synthetic
     root = tree(tmp_path / "repo", base, protocol, clean_ledger())
     (root / ".gitignore").write_text("__pycache__/\n")
@@ -476,8 +465,6 @@ def test_a_restart_sends_the_uploaded_plan_hash_rechecks_the_vm_and_refuses_a_cl
 
 @pytest.fixture
 def finished(synthetic, tmp_path):
-    """A store holding one finished run's report, checkpoint and identity and a `running` driver status, a Mac tree
-    with that plan admitted, and a stub gcloud on PATH in case a collect ever asks the VM's state."""
     base, protocol = synthetic
     spec = next(r for r in protocol["pilot_matrix"] if F.run_key(r) == RUNS[0])
     bucket = tmp_path / "bucket"
@@ -534,8 +521,6 @@ STUBS = {
 
 
 def run_bootstrap(tmp_path, *, deadline=True, archive=True, cuda=True, lives=True):
-    """Run the VM bootstrap under bash with stub sudo, gsutil, sleep, seq and python first on PATH, and the store a
-    local directory. Returns the exit code, the output, the sudo log and whether the driver started."""
     stubs, bucket, marks, home = (tmp_path / n for n in ("stubs", "bucket", "marks", "home"))
     for directory in (stubs, bucket / "code", bucket / "driver/plans", marks, home):
         directory.mkdir(parents=True)

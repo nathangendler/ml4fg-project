@@ -44,7 +44,6 @@ def sha256(path):
 
 
 def checked_import():
-    """The shipped `src` must be the ml4fg this process and its children import, not an older editable install."""
     import ml4fg
     if not Path(ml4fg.__file__).resolve().is_relative_to(ROOT / "src"):
         raise RuntimeError(f"ml4fg imports from {ml4fg.__file__}, not {ROOT / 'src'}")
@@ -99,7 +98,6 @@ class Driver:
         self.hook(self.args.deadline, minutes=math.ceil(remaining * 60))
 
     def paths(self, key):
-        """(checkpoint dir, report) of a run; their store keys are the same paths relative to the base."""
         if self.smoke:
             run = self.base / "runs" / key
             return run / "checkpoints", run / "report.json"
@@ -113,8 +111,6 @@ class Driver:
         return str(Path(path).relative_to(self.base))
 
     def sync(self, directory, report=None):
-        """Upload new checkpoints, the identity and persistence records and the report; then remove the checkpoints
-        the run dropped from the store, so a failed upload never leaves the store without one."""
         prefix = self.key(directory) + "/"
         remote = set(self.store.list(prefix))
         local = sorted(directory.glob("ckpt-*.pt"))
@@ -129,7 +125,6 @@ class Driver:
             self.store.put(report, self.key(report))
 
     def restore(self, directory):
-        """Pull the newest checkpoints and the identity back from the store when the local directory has none."""
         if list(directory.glob("ckpt-*.pt")):
             return
         remote = sorted(k for k in self.store.list(self.key(directory) + "/") if Path(k).name.startswith("ckpt-"))

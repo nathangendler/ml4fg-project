@@ -55,9 +55,8 @@ def test_cached_forward_matches_original_and_attention_tf_axis(fold):
     torch.testing.assert_close(cached_explicit, explicit, rtol=0, atol=1e-6)
     torch.testing.assert_close(cached_explicit, ordinary, rtol=0, atol=2e-6)
     torch.testing.assert_close(attention, expected, rtol=0, atol=1e-7)
-    # TF2 is absent from unit 0's original TF axis, although that unit has a second key.
     torch.testing.assert_close(attention[1, 1], attention[0, 1], rtol=0, atol=0)
-    assert not attention[:, 2].any()  # All-zero unit has only the excluded null key.
+    assert not attention[:, 2].any()
 
 
 def test_interventions_match_direct_forward_and_preserve_model_inputs(fold, selected):
@@ -116,7 +115,6 @@ def test_chunk_invariance_and_no_accessibility_target_access(fold, selected):
     _, run, _ = selected
     units, cols, _, interventions, controls = inputs(fold)
     mc = fold["metacells"]
-    # No X member exists: target reads would fail immediately.
     fold["metacells"] = SimpleNamespace(obs=mc.obs, obsm=mc.obsm, uns=mc.uns)
     small = I.infer_interventions(fold, run, units, cols, interventions, controls,
                                  region_batch=1, condition_batch=1)
